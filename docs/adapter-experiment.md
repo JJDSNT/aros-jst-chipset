@@ -5,45 +5,17 @@ validate a small host-to-Rigel integration boundary before deciding the resident
 library ABI or proposing changes to m68kemu. All code identifiers use `chipset`;
 JST is the intended first consumer, not an ownership assumption in the adapter.
 
-## Run
+## Reproduce
 
-```sh
-./scripts/check.sh
-```
+Use the [host adapter build instructions](build.md#host-adapter) for requirements,
+commands, individual scenarios and sanitizer configuration. The
+[validation record](../AI_context/evidence/adapter-host.md) preserves the results.
 
-Requirements: Git, CMake >= 3.20, a C11 compiler, and the central AROS storage
-preflight in `~/aros-sdk`. `AROS_SDK_ROOT` can select its location. Register the
-workspace according to that SDK's workflow before building. The current run is
-host-only; it uses the Linux compiler, not an AROS SDK or guest image.
-
-The dependency is pinned to Rigel
-[`fba04250f5e9659709111aed3f2ae5eae6305971`](https://github.com/JJDSNT/rigel/tree/fba04250f5e9659709111aed3f2ae5eae6305971).
-The first invocation needs network access; later invocations reuse the checkout.
-CMake rejects a different revision or tracked local changes. Dependency sources,
-objects and executables stay in ignored `.work/`; no Rigel sources or artifacts
-are included in the tracked project. Rigel's CPU harness and submodules are not
-built. This experiment does not establish redistribution permissions.
-
-The build is `.work/build-codex/`. It produces `libchipset.a`, `librigel.a` and
-`test_adapter`. A single scenario can be run through CTest after the same storage
-preflight, for example:
-
-```sh
-~/aros-sdk/tools/disk-check.sh .work/build-codex
-ctest --test-dir .work/build-codex -R adapter_copper --output-on-failure
-```
-
-For memory instrumentation, reconfigure the same build:
-
-```sh
-./scripts/check.sh -DCHIPSET_SANITIZERS=ON
-```
-
-Use `-DCHIPSET_SANITIZERS=OFF` to return to the ordinary build. Both the adapter
-and Rigel are instrumented when enabled. None of these outputs is an AROS
-resident library. LeakSanitizer needs an environment without ptrace; the recorded
-instrumented run was performed outside the managed sandbox with permission.
-See [the validation record](../AI_context/evidence/adapter-host.md).
+This document describes the first adapter boundary. The later
+[m68kemu/JST investigation](state-of-the-art-integration.md) records what has
+since been connected and the current full-demo blocker. No Rigel source or
+artifact is tracked here; this experiment does not establish redistribution
+permissions.
 
 ## Exercised contract
 
@@ -90,7 +62,10 @@ check mapped addresses, lengths and completed store values. These tests validate
 adapter behavior against this revision, not every hardware access semantic or
 the fidelity of the emulated chips.
 
-## Next integration boundary
+## Integration questions at this stage
+
+The following records the adapter-stage investigation, before the later native
+and m68kemu experiments. It is not the current implementation checklist.
 
 The existing m68kemu sources were inspected read-only at AROS
 `24ae2bc768f9c9217ef56775b20a3ef91158e532`. Useful host entry points include

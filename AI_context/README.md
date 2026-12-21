@@ -11,9 +11,12 @@ preparation at the guest `GfxBase->ActiView` wait; demo frames/audio and F10
 exit remain unqualified.
 
 See [IN_PROGRESS.md](IN_PROGRESS.md), the
-[main README](../README.md#running-the-first-demo--state-of-the-art) and
-[technical handoff](../docs/state-of-the-art-integration.md) for reproducible
-commands, source entry points and pending work.
+[build guide](../docs/build.md), [demo guide](../examples/state-of-the-art/README.md)
+and [technical handoff](../docs/state-of-the-art-integration.md) for reproducible
+commands, source entry points and pending work. The main README now presents
+the project, component diagram, status and quick start; detailed procedures have
+moved to those guides. This editorial update changes no implementation or
+qualification result.
 
 Durable evidence includes eight host adapter scenarios, 35 native checks and
 the later [53 m68kemu/loader reports](evidence/m68kemu-jst-load/README.md), plus

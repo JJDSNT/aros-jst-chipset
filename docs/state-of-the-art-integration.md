@@ -1,21 +1,36 @@
-# State of the Art integration — continuation checkpoint
+# State of the Art integration investigation
 
-2026-12-21. Work directly on `main`, as requested by the user. The previous
-`codex/rigel-adapter` branch was merged and deleted locally and remotely.
-Original project code/documentation are MIT; external inputs keep their licenses.
+Implementation checkpoint: 2026-12-21. The demo is **not functional yet**.
+This document records the prototype mechanics, evidence boundaries, diagnosed
+video-preparation loop and proposed next experiments.
 
-The [main README](../README.md#running-the-first-demo--state-of-the-art) gives
-the build, asset preparation, guest setup and exact reproduction commands.
-The demo is **not functional yet**. This checkpoint preserves the working loader
-and the diagnosed video-preparation loop, without implementing a speculative fix.
+Use [the build guide](build.md) for requirements and compilation, and
+[the example guide](../examples/state-of-the-art/README.md) for asset preparation,
+installation, commands and reproduction of the blocker. Detailed outputs remain
+in [the evidence records](../AI_context/evidence/README.md).
+
+## Architectural status
+
+The optional native `chipset.library` backed by Rigel is the current experimental
+path, with JST/slave as the first explicitly selected consumer. The current
+launcher, private function table, ownership and scheduling arrangements are
+working hypotheses, not a stable public architecture. The existing m68kjit
+library is a modularity precedent, not proof that its CPU-engine ABI can serve
+as a chipset ABI.
+
+Static integration, a narrower shared boundary or reuse of individual Rigel
+components remain alternatives if evidence supports them. `rigel.library` was
+an implementation-specific naming alternative; `chipset.library` is the current
+preferred name, without a claim of an established generic chipset service.
+The [initial research brief](research-brief.md) retains the original trade-offs.
 
 ## Qualified boundary
 
-The [latest loader/integration evidence](../AI_context/evidence/m68kemu-jst-load/manifest.json)
-contains 53 reports: reference 3, absent provider 16, incompatible provider 8,
-installed provider 25, exact JST/slave `TEST` 1. These are report groups, some
-containing multiple fixture assertions. Earlier native-only evidence has 35
-checks; these counts are overlapping stages, not additive coverage claims.
+The [latest loader/integration evidence](../AI_context/evidence/m68kemu-jst-load/README.md)
+contains 52 independent integration reports and the exact JST/slave `TEST`
+report. Some reports contain several fixture assertions. The evidence record
+provides the per-guest breakdown; stages overlap and their counts are not additive
+coverage claims.
 
 The selected execution path is:
 
@@ -42,6 +57,21 @@ consistent `MaxLocMem`. The pinned setup otherwise allocated Chip RAM from the
 top of m68kemu's 2 MiB region while DMA aliased at 1 MiB. Restricting this
 experimental context fixed the actual blitter test. Unselected contexts retain
 2 MiB. Broader Rigel memory capability is outside this immediate issue.
+
+## Qualification scope
+
+| Area | Evidence at this checkpoint |
+| --- | --- |
+| JST/slave loading and argument handling | Exact original inputs pass `TEST`; full takeover not reached |
+| Chip RAM, MMIO, Copper, Blitter, IRQ/RTE | Passed independent real-Rigel/68k fixtures; demo-specific coverage not established |
+| Bitplanes, sprites and visible frames | No demo playback qualification; native presentation bridge pending |
+| Paula audio DMA/output, CIA/input and F10 | No end-to-end demo qualification; native routing and specific tests pending |
+| CPU/chipset synchronization | Interpreter cycle accounting implemented; fidelity, blocking waits and performance unqualified; selected JIT/auto refused |
+| Exit, restoration and repeatability | Loader return and library lifecycle fixtures pass; full demo F10, native view/audio restoration and repeated resource checks pending |
+
+Full OCS/ECS/AGA fidelity and broad WHDLoad compatibility remain longer-term
+questions, not established capabilities. Native library fixtures also do not
+qualify concurrent provider use or non-x86_64 targets.
 
 ## Loader fixes already present
 
@@ -117,8 +147,8 @@ Line numbers refer to this checkpoint and can shift. Search by symbol.
 
 ## Next experiments and completion criteria
 
-1. Implement a coherent guest view state for **explicitly selected contexts**.
-   Evaluate intercepting graphics `LoadView` so the requested emulated view and
+1. Evaluate a coherent guest view state for **explicitly selected contexts**.
+   One candidate is intercepting graphics `LoadView` so the emulated view and
    shadow `ActiView` agree without blanking/replacing the native AROS view.
    Handle non-NULL restoration and screen lifecycle as well as NULL takeover.
    Do not special-case the executable name or patch JST's busy loop.
@@ -149,17 +179,17 @@ fixtures establish narrower boundaries; they must not be relabeled as demo
 coverage. Selected JIT/auto is deliberately refused until a separate coherent
 scheduling strategy is implemented and tested.
 
-## Durable inputs and workstation dependencies
+## Reproduction and durable inputs
 
-All essential project sources, the final patch, asset preparation/lock,
-checksums and captured evidence are in Git. The patch can be applied directly
-by `scripts/prepare-m68kemu.py`; no `/tmp` editing helper is needed. Binaries,
-external Git objects, the qualified SDK/image and `genmodule` remain local or
-downloadable inputs, not bundled deliverables. See the README prerequisites
-for their exact paths and portability limitations.
+The [example guide](../examples/state-of-the-art/README.md#reproduce-the-full-execution-blocker)
+provides the bounded reproduction procedure and expected timeout. The
+[build guide](build.md#qualified-inputs-and-current-path-dependencies) records
+exact source/SDK inputs, path dependencies and portability follow-up.
 
-The central registry already assigns this repository and its `.work/` sources,
-builds and guests to Codex. Tests use private overlayfs guests, automatic Xvfb
-displays, no TAP/fixed port, and read-only external sources/reference image.
-Before new AROS builds or runs, follow the central registry/storage workflow.
-Nothing in this checkpoint authorizes changing another agent's AROS worktree.
+The tracked module patch and adjacent provider files are authoritative. No
+editing helper in `/tmp` is needed. Prepared sources and build products are
+disposable; captured [evidence](../AI_context/evidence/README.md) is retained in
+Git. External Git objects, SDK/image and `genmodule` must still be provisioned.
+Workspace ownership and central AROS workflow instructions are in
+[AGENTS.md](../AGENTS.md); no related upstream modification or submission is
+implied by these experiments.

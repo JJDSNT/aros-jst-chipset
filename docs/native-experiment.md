@@ -74,42 +74,10 @@ concurrent provider use has not been qualified.
 
 ## Reproduce
 
-```sh
-python3 scripts/check-aros.py
-```
-
-Requirements: the registered workspace, Python >= 3.11, CMake >= 3.20, Git,
-the qualified hosted x86_64 SDK pair, Linux user/mount namespaces with overlayfs,
-Xvfb (`xvfb-run`), and a host `genmodule` from the registered Codex AROS base
-build. The default generator is read-only input; this experiment does not run
-`make` in the AROS tree or build a new OS image/toolchain.
-
-`--pair /absolute/versioned/pair` and `--genmodule /absolute/path` can select
-those inputs. By default the driver resolves `~/aros-sdk/hosted-x86_64/current`
-once and pins the resolved path throughout the build and runs. The paired
-compiler wrappers supply their own SDK sysroot. `AROS_SDK_ROOT` selects the
-central storage-preflight location if needed.
-
-The build stays in `.work/aros-codex/`. It produces the native static test,
-`chipset.library`, the explicit-activation client and the provider test client.
-The incompatible library is a separate negative-control artifact, not the
-provider. No binary is installed outside the private stages/guests.
-
-The driver checks storage before building and before each guest. It creates
-content-keyed stages, keeps the current stage and its predecessor, and runs
-three fresh overlay guests over the read-only reference image. Each gets its
-own upper layer, 192 MiB guest RAM and an automatic Xvfb display. All use the
-reference kernel and bootstrap. The overlays are unmounted on success or
-failure; logs, upper layers and a manifest of lower layers remain under
-`.work/aros-runs-codex/`. No image is copied per run, and no TAP or fixed host
-port is used. Hosts whose sandbox prevents display/guest execution need to run
-the driver outside that sandbox; the successful recorded run did so with
-permission.
-
-`--run-only` reuses the retained artifacts after checking SDK and build-input
-identity. Run without this option after changing native build inputs. The
-driver uses timeouts, checks every expected guest result, checks for crash
-messages, and requires a clean guest shutdown.
+Follow [the native build instructions](build.md#native-provider-and-m68kemu).
+Running the driver without `--m68kemu` or demo options reproduces this native-only
+stage. The build guide lists requirements, path overrides, output locations,
+overlay isolation, storage preflight and cache-reuse instructions.
 
 ## Recorded results
 
@@ -135,7 +103,11 @@ and subsequent explicit use reloaded it successfully. The fixtures still use
 explicit CCK timestamps and the same modest memory configuration as the host
 experiment; neither is a CPU timing or hardware-fidelity qualification.
 
-## Remaining m68kemu work
+## Integration questions at this stage
+
+These were the next questions after native-only qualification. For the later
+implementation and remaining functional work, use the
+[current integration investigation](state-of-the-art-integration.md).
 
 The next boundary is a separately evaluated m68kemu integration proposal:
 an explicit per-context configuration, provider lifetime tied to that context,

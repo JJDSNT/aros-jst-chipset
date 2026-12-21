@@ -3,14 +3,19 @@
 Active branch: **main**, per user instruction. `codex/rigel-adapter` was merged
 and deleted locally/remotely. Original project code and docs are MIT.
 
-The user requested this documentation/commit/push checkpoint near quota end.
-Do not claim the full demo works. Resume implementation from the video boundary
-described below; no fix for it has been attempted in this checkpoint.
+The user requested a durable checkpoint followed by a documentation
+reorganization. Public documentation remains in English: README for the overview,
+`docs/build.md` for environment/builds, the example README for demo execution,
+and the integration investigation for diagnosis/decisions. No implementation
+or qualification changed during the reorganization. Do not claim the full demo
+works; resume from the video boundary below.
 
 ## Authoritative continuation material
 
-- [Main README](../README.md#running-the-first-demo--state-of-the-art): exact
-  prerequisites, builds, asset preparation, guest installation and commands.
+- [Main README](../README.md): purpose, component diagram, status and quick start.
+- [Build guide](../docs/build.md): prerequisites, qualified inputs and compilation.
+- [Demo guide](../examples/state-of-the-art/README.md): assets, guest installation,
+  commands, expected loader result and bounded blocker reproduction.
 - [Technical handoff](../docs/state-of-the-art-integration.md): implementation,
   source entry points, diagnosed loop, next experiments and pending subsystems.
 - [53 passing integration/loader reports](evidence/m68kemu-jst-load/README.md).
@@ -49,7 +54,7 @@ reads the pinned AROS/Moira Git objects and applies that patch into
 The SDK/reference guest and host genmodule are read-only inputs. The qualified
 pair is `2026-12-12-37ec9a91d0-image`; full identities are in the evidence.
 
-Commands (full paths/options and requirements in README):
+Commands (full paths/options and requirements in the build/demo guides):
 
 ```sh
 python3 scripts/check-aros.py --state-of-the-art
@@ -58,7 +63,9 @@ python3 scripts/check-aros.py --run-only --playback
 
 First command builds and checks the 53 report groups. Second currently exits
 with failure after a 45-second timeout, leaving traces under the printed run
-directory. Omit `--run-only` if cached input hashes/mode differ. Restrictive
+directory. Omit `--run-only` if cached input hashes/mode differ. Adding the
+example README invalidates earlier input snapshots because the driver scans
+all example files; rebuild once without that flag. Restrictive
 sandbox display/namespace execution requires normal host permissions.
 
 The central registry owns this repository/builds/guest overlays for Codex on

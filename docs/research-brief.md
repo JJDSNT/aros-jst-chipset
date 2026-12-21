@@ -6,8 +6,10 @@ Subsequent user direction requires explicit activation of `chipset.library`
 for an opted-in m68kemu context. Installing it or recognizing an executable name
 must not activate it, and an unsuccessful explicit request must not silently
 fall back. The launch/configuration mechanism remains open. The
-[native experiment](native-experiment.md) now tests that rule at the library
-client boundary; the historical observations below do not override it.
+[native experiment](native-experiment.md) tests that rule at the library
+client boundary. The later [integration investigation](state-of-the-art-integration.md)
+describes the explicit launcher and current JST/video checkpoint; the historical
+observations below do not override those findings or selection requirements.
 
 ## Desired result
 
