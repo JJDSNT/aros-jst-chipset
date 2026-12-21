@@ -10,12 +10,20 @@ AROS already provides a native environment for executing classic 68k application
 
 The desired outcome is to understand whether, and how, these projects can converge so that JST and suitable classic games or demos can execute inside AROS while the native operating system remains operational. Broader classic hardware compatibility is the underlying motivation; JST is the reference consumer, not the exclusive beneficiary or necessarily a component to be migrated.
 
+## Intended user experience and initial scope
+
+The intended deployment is a native AROS `LIBS:chipset.library` backed by Rigel, together with the original 68k JST executable installed in `C:`. The user should ideally be able to launch JST normally through m68kemu (for example, `JST SLAVE=Game.slave DATA=Data`) without the legacy application needing to know about or open the native chipset library.
+
+For the initial investigation, JST (including the slave executing in its guest context) is the only intended consumer of Rigel's chipset backend. Other 68k applications retain m68kemu's existing chipset behavior, even when the new library is installed. Broad hardware compatibility remains a longer-term motivation, not a reason to switch the default for all programs now.
+
+How m68kemu identifies or selects the JST context is deliberately open: a per-program configuration, launch profile, explicit opt-in, or another suitable mechanism could achieve the same result. Automatic detection from a register access alone is not assumed to be sufficient. The exact mechanism, behavior when the optional library cannot be loaded, and integration details are research questions. This describes the target experience, not functionality already available in AROS.
+
 ## Research hypothesis
 
 One promising possibility is to package the portable Rigel core as an optional native AROS runtime library:
 
-- `rigel.library`, preserving Rigel's identity; or
-- potentially `chipset.library`, if research supports a more general chipset abstraction.
+- `chipset.library` is now the author's preferred outward-facing AROS library name, with Rigel as the implementation candidate.
+- `rigel.library` remains an alternative if a generic chipset library is not justified.
 
 A shared library appears consistent with m68kemu's existing optional execution-engine architecture. Static integration, an alternative abstraction, and incremental reuse of Rigel components remain legitimate alternatives. The form, name, ABI, ownership model and integration point have not been decided.
 
