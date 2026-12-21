@@ -20,9 +20,14 @@ struct M68KChipsetProvider {
 
 /* Private capability vector used by the explicit native experiment launcher.
  * An old/unpatched m68kemu must never silently ignore the requested backend. */
-ULONG ChipsetExperimentABI(ULONG requested)
+AROS_LH1(ULONG, ChipsetExperimentABI,
+    AROS_LHA(ULONG, requested, D0),
+    struct M68KEmuLibBase *, M68KEmuBase, 7, M68kemu)
 {
+    AROS_LIBFUNC_INIT
+    (void)M68KEmuBase;
     return requested == 1u ? 0x43535001u : 0u;
+    AROS_LIBFUNC_EXIT
 }
 
 static void provider_failed(struct M68KEmuContext *ctx, const char *reason)

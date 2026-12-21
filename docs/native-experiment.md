@@ -1,5 +1,11 @@
 # Native chipset.library experiment
 
+This document records the native-only qualification stage. The later
+[m68kemu/JST checkpoint](state-of-the-art-integration.md) implements the explicit
+launcher and CPU/MMIO integration, passes the exact demo loader test, and
+records the current video-preparation blocker. Statements below about remaining
+m68kemu work describe the earlier native-only boundary.
+
 The adapter now also builds as an experimental native AROS `chipset.library`.
 Native clients exercise it through an AROS library vector and a private C
 function table. The complete path has run in hosted x86_64 AROS with the

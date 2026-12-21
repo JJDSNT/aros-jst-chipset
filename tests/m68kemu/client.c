@@ -49,6 +49,18 @@ static BOOL execute(const char *fixture, LONG expected, ULONG stack, BOOL hunk)
     return ok;
 }
 
+static BOOL arguments65(void)
+{
+    BPTR segment = LoadSeg((CONST_STRPTR)"SYS:Fixtures/readargs");
+    if (!segment)
+        return FALSE;
+    UBYTE arguments[] = "payload K63\n";
+    LONG result = RunCommand(segment, 65536, arguments, sizeof(arguments) - 1u);
+    UnLoadSeg(segment);
+    printf("M68K ARGUMENTS65 result=%ld expected=46 %s\n", (long)result, result == 46 ? "PASS" : "FAIL");
+    return result == 46;
+}
+
 int main(int argc, char **argv)
 {
     if (argc != 2)
@@ -62,15 +74,18 @@ int main(int argc, char **argv)
     BOOL ok = TRUE;
     if (strcmp(mode, "default") == 0) {
         BOOL before = loaded();
-        ok = execute("identity", 0, 0, FALSE) && execute("plain", 42, 0, TRUE) &&
+        ok = execute("identity", 0, 0, FALSE) && execute("plain", 42, 0, FALSE) &&
+            execute("plain", 42, 0, TRUE) &&
             loaded() == before;
     } else if (strcmp(mode, "selected") == 0) {
-        ok = choose("rigel") && execute("identity", 252, 0, FALSE) &&
+        ok = choose("rigel") && arguments65() && execute("identity", 252, 0, FALSE) &&
             execute("identity", 252, 0, TRUE) && execute("blitter", 43, 0, FALSE) &&
             execute("copper", 44, 0, FALSE) && execute("irq", 45, 0, FALSE) &&
             execute("copper", 44, 65536, FALSE);
         choose(NULL);
         ok = execute("identity", 0, 0, FALSE) && ok;
+    } else if (strcmp(mode, "arguments") == 0) {
+        ok = arguments65();
     } else if (strcmp(mode, "missing") == 0 || strcmp(mode, "incompatible") == 0) {
         ok = choose("rigel") && execute("plain", -1, 0, FALSE) &&
             execute("plain", -1, 0, TRUE);

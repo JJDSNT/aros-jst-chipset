@@ -1,0 +1,8 @@
+[Bootstrap] RAM memory block allocated: 0x40c75000 - 0x4cc75000 (201326592 bytes)
+[Bootstrap] Entering kernel at 0x4cc75000...
+[KRN] Protecting host process stack (0x00007fff7e46fe30 - 0x00007fff7e479e30)
+Xlib:  extension "XFree86-VidModeExtension" missing on display ":99".
+[m68kemu] chipset provider: M68KEMU_CHIPSET must be existing or rigel; the program is not run
+[m68kemu] chipset provider: M68KEMU_CHIPSET value is too long; the program is not run
+[m68kemu] chipset provider: explicit request found an incompatible chipset.library; the program is not run
+[m68kemu] chipset provider: explicit request found an incompatible chipset.library; the program is not run

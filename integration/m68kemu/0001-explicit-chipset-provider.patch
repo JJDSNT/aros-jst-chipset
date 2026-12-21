@@ -1,12 +1,11 @@
 --- a/rom/m68kemu/m68kemu.conf
 +++ b/rom/m68kemu/m68kemu.conf
-@@ -14,3 +14,6 @@
+@@ -13,4 +13,5 @@
+ ##begin functionlist
  LONG RunHunk(BPTR segList, ULONG stackSize, CONST_STRPTR argPtr, ULONG argSize) (D1, D2, D3, D4)
  LONG RunFile(CONST_STRPTR fileName, ULONG stackSize, CONST_STRPTR argPtr, ULONG argSize) (D1, D2, D3, D4)
- ##end functionlist
-+##begin cfunctionlist
 +ULONG ChipsetExperimentABI(ULONG requested) (D0)
-+##end cfunctionlist
+ ##end functionlist
 --- a/rom/m68kemu/m68kemu_chipset.c
 +++ b/rom/m68kemu/m68kemu_chipset.c
 @@ -221,6 +221,11 @@
@@ -300,6 +299,17 @@
      return m68k_chipset_wait_us(ctx, M68KEmu_GetVBR(cpu), (M68KEmu_GetSR(cpu) >> 8) & 7) != 0xFFFFFFFFu;
  }
  
+--- a/rom/m68kemu/m68kemu_thunks.c
++++ b/rom/m68kemu/m68kemu_thunks.c
+@@ -3037,7 +3037,7 @@
+     const char *tmpl = (const char *)m68k_to_host(ctx, THUNK_D(1));
+     ULONG m68k_array = THUNK_D(2);
+     ULONG m68k_rdargs = THUNK_D(3);
+-    UBYTE kind[64];
++    UBYTE kind[128];
+     IPTR *host_array;
+     struct RDArgs *result;
+     int nargs, i, slot;
 --- a/rom/m68kemu/mmakefile.src
 +++ b/rom/m68kemu/mmakefile.src
 @@ -56,6 +56,7 @@

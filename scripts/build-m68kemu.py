@@ -60,6 +60,10 @@ def main():
     config = source / "m68kemu.conf"
     for action, dest in (("writefiles", generated), ("writelibdefs", generated), ("writeincludes", includes)):
         run(generator, "-c", config, "-d", dest, action, "m68kemu", "library")
+    table = (generated / "m68kemu_start.c").read_text()
+    for name, index in (("RunHunk", 5), ("RunFile", 6), ("ChipsetExperimentABI", 7)):
+        if f"AROS_SLIB_ENTRY({name},M68kemu,{index})" not in table:
+            raise RuntimeError(f"Generated library lost the expected vector: {name}/{index}")
     flags = ["-O2", "-fno-pic", "-fno-pie", "-Wa,-mrelax-relocations=no", "-DNO_INLINE_STDARG",
              "-I", source, "-I", source / "Moira", "-I", generated, "-I", includes,
              "-I", ROOT / "include", "-I", ROOT / "native", "-I", ROOT / ".work/rigel/include",

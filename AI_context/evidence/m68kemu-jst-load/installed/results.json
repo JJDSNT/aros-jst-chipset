@@ -1,0 +1,102 @@
+[
+  {
+    "case": "activation-before",
+    "report": "ACTIVATION disabled PASS loaded_before=0 loaded_after=0"
+  },
+  {
+    "case": "activation-invalid",
+    "report": "ACTIVATION invalid PASS loaded_before=0 loaded_after=0"
+  },
+  {
+    "case": "activation-active",
+    "report": "ACTIVATION active PASS loaded_before=0 loaded_after=1"
+  },
+  {
+    "case": "activation-loaded",
+    "report": "ACTIVATION disabled PASS loaded_before=1 loaded_after=1"
+  },
+  {
+    "case": "activation-negotiation",
+    "report": "ACTIVATION negotiation PASS loaded_before=1 loaded_after=1"
+  },
+  {
+    "case": "activation-mixed",
+    "report": "ACTIVATION mixed PASS loaded_before=1 loaded_after=1"
+  },
+  {
+    "case": "provider-default",
+    "report": "PASS default"
+  },
+  {
+    "case": "provider-selection",
+    "report": "PASS selection"
+  },
+  {
+    "case": "provider-mmio",
+    "report": "PASS mmio"
+  },
+  {
+    "case": "provider-irq",
+    "report": "PASS irq"
+  },
+  {
+    "case": "provider-blitter",
+    "report": "PASS blitter"
+  },
+  {
+    "case": "provider-copper",
+    "report": "PASS copper"
+  },
+  {
+    "case": "provider-timing",
+    "report": "PASS timing"
+  },
+  {
+    "case": "provider-lifecycle",
+    "report": "PASS lifecycle"
+  },
+  {
+    "case": "activation-expunge",
+    "report": "ACTIVATION expunge PASS loaded_before=1 loaded_after=0"
+  },
+  {
+    "case": "activation-expunged",
+    "report": "ACTIVATION disabled PASS loaded_before=0 loaded_after=0"
+  },
+  {
+    "case": "reload-blitter",
+    "report": "PASS blitter"
+  },
+  {
+    "case": "reload-copper",
+    "report": "PASS copper"
+  },
+  {
+    "case": "activation-final-expunge",
+    "report": "ACTIVATION expunge PASS loaded_before=1 loaded_after=0"
+  },
+  {
+    "case": "m68k-default",
+    "report": "M68K fixture=identity path=RunFile stack=0 result=0 expected=0 ioerr=0 PASS\nM68K fixture=plain path=RunFile stack=0 result=42 expected=42 ioerr=0 PASS\nM68K fixture=plain path=RunHunk stack=0 result=42 expected=42 ioerr=205 PASS\nM68K INTEGRATION default PASS"
+  },
+  {
+    "case": "m68k-invalid",
+    "report": "M68K fixture=plain path=RunFile stack=0 result=-1 expected=-1 ioerr=122 PASS\nM68K fixture=plain path=RunFile stack=0 result=-1 expected=-1 ioerr=122 PASS\nM68K fixture=plain path=RunFile stack=0 result=42 expected=42 ioerr=0 PASS\nM68K INTEGRATION invalid PASS"
+  },
+  {
+    "case": "m68k-arguments",
+    "report": "M68K ARGUMENTS65 result=46 expected=46 PASS\nM68K INTEGRATION arguments PASS"
+  },
+  {
+    "case": "m68k-selected",
+    "report": "M68K ARGUMENTS65 result=46 expected=46 PASS\nM68K fixture=identity path=RunFile stack=0 result=252 expected=252 ioerr=0 PASS\nM68K fixture=identity path=RunHunk stack=0 result=252 expected=252 ioerr=205 PASS\nM68K fixture=blitter path=RunFile stack=0 result=43 expected=43 ioerr=0 PASS\nM68K fixture=copper path=RunFile stack=0 result=44 expected=44 ioerr=0 PASS\nM68K fixture=irq path=RunFile stack=0 result=45 expected=45 ioerr=0 PASS\nM68K fixture=copper path=RunFile stack=65536 result=44 expected=44 ioerr=1100691712 PASS\nM68K fixture=identity path=RunFile stack=0 result=0 expected=0 ioerr=0 PASS\nM68K INTEGRATION selected PASS"
+  },
+  {
+    "case": "m68k-engine",
+    "report": "M68K fixture=plain path=RunFile stack=0 result=-1 expected=-1 ioerr=122 PASS\nM68K fixture=plain path=RunFile stack=0 result=42 expected=42 ioerr=0 PASS\nM68K INTEGRATION engine PASS"
+  },
+  {
+    "case": "m68k-default-after",
+    "report": "M68K fixture=identity path=RunFile stack=0 result=0 expected=0 ioerr=0 PASS\nM68K fixture=plain path=RunFile stack=0 result=42 expected=42 ioerr=0 PASS\nM68K fixture=plain path=RunHunk stack=0 result=42 expected=42 ioerr=205 PASS\nM68K INTEGRATION default PASS"
+  }
+]

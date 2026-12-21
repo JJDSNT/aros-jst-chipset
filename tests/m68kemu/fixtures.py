@@ -168,10 +168,42 @@ def irq():
     return code.finish()
 
 
+def readargs():
+    code = Code()
+    code.words(0x2c78, 4, 0x7000)  # SysBase; version=0
+    code.relative(0x43fa, "dos")  # LEA dos(PC),A1
+    code.words(0x4eae, -552, 0x4a80)  # OpenLibrary
+    code.relative(0x6700, "failed")
+    code.words(0x2c40)  # DosBase -> A6
+    code.relative(0x41fa, "template")
+    code.words(0x2208)  # template -> D1
+    code.relative(0x43fa, "array")
+    code.words(0x2409, 0x7600, 0x4eae, -798, 0x4a80)  # array -> D2; rdargs=0; ReadArgs
+    code.relative(0x6700, "failed")
+    code.words(0x2a00)  # save RDArgs in D5
+    code.relative(0x43fa, "array")
+    code.words(0x4aa9, 256)  # field 65, last switch
+    code.relative(0x6700, "failed")
+    code.words(0x2051, 0x0c10, ord("p"))  # array[0] is the guest string "payload"
+    code.relative(0x6600, "failed")
+    code.words(0x2205, 0x4eae, -858, 0x702e, 0x4e75)  # FreeArgs; return 46
+    code.label("failed")
+    code.words(0x707f, 0x4e75)
+    code.label("dos")
+    code.data.extend(b"dos.library\0")
+    code.label("template")
+    code.data.extend(("VALUE/A," + ",".join(f"K{i}/S" for i in range(64))).encode() + b"\0")
+    if len(code.data) & 1:
+        code.data.append(0)
+    code.label("array")
+    code.data.extend(bytes(65 * 4))
+    return code.finish()
+
+
 def main(output):
     output.mkdir(parents=True, exist_ok=True)
     for name, fixture in (("plain", plain), ("identity", identity),
-                          ("blitter", blitter), ("copper", copper), ("irq", irq)):
+                          ("blitter", blitter), ("copper", copper), ("irq", irq), ("readargs", readargs)):
         (output / name).write_bytes(fixture())
 
 

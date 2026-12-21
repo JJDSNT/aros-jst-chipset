@@ -39,13 +39,13 @@ def build_inputs():
              ROOT / "scripts/prepare-rigel.sh", ROOT / "scripts/build-resident.sh"]
     paths.extend(ROOT / "scripts" / name for name in ("prepare-m68kemu.py", "build-m68kemu.py"))
     paths.append(ROOT / "deps/aros.rev")
-    for directory in ("include", "src", "native", "cmake", "tests", "integration"):
+    for directory in ("include", "src", "native", "cmake", "tests", "integration", "examples"):
         paths.extend(path for path in (ROOT / directory).rglob("*")
                      if path.is_file() and "__pycache__" not in path.parts)
     return {str(path.relative_to(ROOT)): sha256(path) for path in sorted(paths)}
 
 
-def build(pair, generator, m68kemu=False):
+def build(pair, generator, m68kemu=False, state_of_the_art=False):
     disk_check()
     with (BUILD / "build.log").open("w") as log:
         commands = (
@@ -62,20 +62,25 @@ def build(pair, generator, m68kemu=False):
             if m68kemu:
                 run(sys.executable, ROOT / "scripts/build-m68kemu.py", pair, generator,
                     stdout=log, stderr=subprocess.STDOUT)
+            if state_of_the_art:
+                run(sys.executable, ROOT / "examples/state-of-the-art/prepare.py",
+                    "--output", BUILD / "stage-demo", stdout=log, stderr=subprocess.STDOUT)
         except subprocess.CalledProcessError:
             print((BUILD / "build.log").read_text(errors="replace"), file=sys.stderr)
             raise
     (BUILD / "build-inputs.json").write_text(json.dumps(build_inputs(), indent=2) + "\n")
-    (BUILD / "build-mode.json").write_text(json.dumps({"m68kemu": m68kemu}) + "\n")
+    (BUILD / "build-mode.json").write_text(json.dumps({"m68kemu": m68kemu, "state_of_the_art": state_of_the_art}) + "\n")
     print(f"Native build: {BUILD / 'build.log'}", flush=True)
 
 
-def publish_stage(m68kemu=False):
+def publish_stage(m68kemu=False, state_of_the_art=False):
     """Small, immutable lower layers. Keep the published stage and predecessor."""
     files = {}
     names = ["stage-clients", "stage-library", "stage-incompatible"]
     if m68kemu:
         names.extend(("stage-m68kemu", "stage-m68k-clients"))
+    if state_of_the_art:
+        names.append("stage-demo")
     for name in names:
         for path in sorted((BUILD / name).rglob("*")):
             if path.is_file():
@@ -108,6 +113,10 @@ def cases(variant, m68kemu=False):
         return (f"C:chipset-activation-tests {mode}", f"activation-{label or mode}", f"ACTIVATION {mode} PASS")
     def emulated(mode, label=None):
         return (f"C:chipset-m68kemu-tests {mode}", f"m68k-{label or mode}", f"M68K INTEGRATION {mode} PASS")
+    if variant == "demo-full":
+        return [("C:ChipsetRun C:JST StateOfTheArt.Slave", "sota-full", "CHIPSET RUN result=0")]
+    if variant == "demo":
+        return [("C:ChipsetRun C:JST StateOfTheArt.Slave TEST", "sota-test", "Test mode, exiting")]
     if variant == "reference":
         return [activation("disabled", "before"), emulated("default"), activation("disabled", "after")]
     commands = [activation("disabled", "before"), activation("invalid")]
@@ -125,7 +134,7 @@ def cases(variant, m68kemu=False):
                      ("C:chipset-adapter-tests copper", "reload-copper", "PASS copper"),
                      activation("expunge", "final-expunge")]
     if m68kemu:
-        commands += [emulated("default"), emulated("invalid")]
+        commands += [emulated("default"), emulated("invalid"), emulated("arguments")]
         if variant in ("absent", "incompatible"):
             commands.append(emulated("missing" if variant == "absent" else "incompatible"))
         else:
@@ -145,6 +154,10 @@ def stop(process):
 
 def boot(guest, output, commands):
     startup = ["FailAt 21", "Stack 1048576", "Assign ENV: RAM:", "Assign T: RAM:"]
+    if output.name.startswith("demo"):
+        startup.append("CD SYS:Demos/StateOfTheArt")
+    if output.name == "demo-full":
+        startup.append("Set M68KEMU_TRACE 1")
     startup += [f"{command} >SYS:{label}.log" for command, label, _ in commands]
     startup += ["C:Shutdown"]
     (guest / "S/Startup-Sequence").write_text("\n".join(startup) + "\n")
@@ -197,11 +210,13 @@ def guest_worker(run_dir, variant):
     for path in (guest, upper, work):
         path.mkdir()
     layers = [stage / "stage-clients"]
+    if variant.startswith("demo"):
+        layers.insert(0, stage / "stage-demo")
     if m68kemu:
         layers.insert(0, stage / "stage-m68k-clients")
         if variant != "reference":
             layers.append(stage / "stage-m68kemu")
-    if variant in ("installed", "reference"):
+    if variant in ("installed", "reference", "demo", "demo-full"):
         layers.append(stage / "stage-library")
     elif variant == "incompatible":
         layers.append(stage / "stage-incompatible")
@@ -217,17 +232,31 @@ def guest_worker(run_dir, variant):
             # altering that layer. Today the reference has none.
             (guest / "Libs/chipset.library").unlink(missing_ok=True)
         results = boot(guest, output, cases(variant, m68kemu))
-        before = (output / "activation-before.log").read_text()
-        if "loaded_before=0 loaded_after=0" not in before:
-            raise RuntimeError("A disabled fresh context unexpectedly loaded the provider")
+        if not variant.startswith("demo"):
+            before = (output / "activation-before.log").read_text()
+            if "loaded_before=0 loaded_after=0" not in before:
+                raise RuntimeError("A disabled fresh context unexpectedly loaded the provider")
         if variant == "installed":
             after = (output / "activation-loaded.log").read_text()
             if "loaded_before=1 loaded_after=1" not in after:
                 raise RuntimeError("Disabled context changed the already resident library")
         (output / "results.json").write_text(json.dumps(results, indent=2) + "\n")
-        print(f"{variant}: {len(results)} checks passed", flush=True)
+        if variant == "demo-full":
+            print("demo-full: command returned; playback/presentation/audio remain unqualified", flush=True)
+        else:
+            print(f"{variant}: {len(results)} checks passed", flush=True)
     finally:
-        run("umount", guest)
+        # The bootstrap/X server can take a moment to release cwd references
+        # after a forced timeout. Keep the mount namespace until they finish.
+        for attempt in range(40):
+            unmount = subprocess.run(["umount", str(guest)], capture_output=True, text=True)
+            if unmount.returncode == 0:
+                break
+            if "busy" not in unmount.stderr.lower():
+                raise RuntimeError(f"Could not unmount guest: {unmount.stderr.strip()}")
+            time.sleep(0.05)
+        else:
+            raise RuntimeError(f"Guest mount stayed busy after bootstrap cleanup: {guest}")
 
 
 def main():
@@ -238,8 +267,10 @@ def main():
                         default=Path.home() / "aros-build-base-linux-x86_64-codex/bin/linux-x86_64/tools/genmodule")
     parser.add_argument("--run-only", action="store_true", help="reuse the existing native artifacts")
     parser.add_argument("--m68kemu", action="store_true", help="build/test the private m68kemu integration proposal")
+    parser.add_argument("--state-of-the-art", action="store_true", help="also prepare and attempt JST's demo test mode")
+    parser.add_argument("--playback", action="store_true", help="observe a bounded full demo attempt; does not imply qualification")
     parser.add_argument("--worker", type=Path, help=argparse.SUPPRESS)
-    parser.add_argument("--variant", choices=("absent", "incompatible", "installed", "reference"), help=argparse.SUPPRESS)
+    parser.add_argument("--variant", choices=("absent", "incompatible", "installed", "reference", "demo", "demo-full"), help=argparse.SUPPRESS)
     parser.add_argument("--bootstrap", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.bootstrap is not None:
@@ -249,6 +280,10 @@ def main():
         disk_check()
         guest_worker(args.worker.resolve(strict=True), args.variant)
         return
+    if args.playback:
+        args.state_of_the_art = True
+    if args.state_of_the_art:
+        args.m68kemu = True
     disk_check()
     pair = args.pair.resolve(strict=True)  # Resolve current once; retain this path.
     generator = args.genmodule.resolve(strict=True)
@@ -264,11 +299,12 @@ def main():
             recorded = json.loads((BUILD / "build-inputs.json").read_text())
             if recorded != build_inputs():
                 raise RuntimeError("Native build inputs changed; rerun without --run-only")
-            if json.loads((BUILD / "build-mode.json").read_text()) != {"m68kemu": args.m68kemu}:
+            if json.loads((BUILD / "build-mode.json").read_text()) != {
+                    "m68kemu": args.m68kemu, "state_of_the_art": args.state_of_the_art}:
                 raise RuntimeError("Native build mode changed; rerun without --run-only")
         else:
-            build(pair, generator, args.m68kemu)
-        stage, stage_key, files = publish_stage(args.m68kemu)
+            build(pair, generator, args.m68kemu, args.state_of_the_art)
+        stage, stage_key, files = publish_stage(args.m68kemu, args.state_of_the_art)
         RUNS.mkdir(parents=True, exist_ok=True)
         run_dir = RUNS / f"run-{time.time_ns()}"
         run_dir.mkdir()
@@ -281,16 +317,26 @@ def main():
             "bootstrap_sha256": sha256(pair / "guest/boot/linux/AROSBootstrap"),
             "build_inputs": build_inputs(), "runner_sha256": sha256(Path(__file__).resolve()),
             "m68kemu": args.m68kemu,
+            "state_of_the_art": args.state_of_the_art,
+            "playback_observation": args.playback,
         }
         (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
         print(f"AROS evidence: {run_dir}", flush=True)
         variants = (["reference"] if args.m68kemu else []) + ["absent", "incompatible", "installed"]
+        if args.state_of_the_art:
+            variants.append("demo")
+        if args.playback:
+            variants = ["demo-full"]
         for variant in variants:
             disk_check()
             run("unshare", "-Urm", sys.executable, Path(__file__).resolve(),
                 "--worker", run_dir, "--variant", variant)
-        (run_dir / "PASS").write_text("All native static, activation and resident-provider checks passed.\n")
-        print("PASS native AROS chipset integration boundary", flush=True)
+        if args.playback:
+            (run_dir / "OBSERVED").write_text("Full demo command observed; playback is not qualified.\n")
+            print("OBSERVED full demo command; inspect logs, not a playback qualification", flush=True)
+        else:
+            (run_dir / "PASS").write_text("All selected integration/loader checks passed.\n")
+            print("PASS selected AROS integration and loader checks", flush=True)
 
 
 if __name__ == "__main__":

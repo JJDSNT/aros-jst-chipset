@@ -1,97 +1,68 @@
 # Durable checkpoint — 2026-12-21
 
-Active task: implement the integration and make State of the Art the first
-complete reproducible JST workload. The user explicitly requested commits and
-pushes of suitable checkpoints. Keep the repository name; use `chipset` in code.
-Explicit activation per m68kemu context remains mandatory.
+Active branch: **main**, per user instruction. `codex/rigel-adapter` was merged
+and deleted locally/remotely. Original project code and docs are MIT.
 
-## Qualified so far
+The user requested this documentation/commit/push checkpoint near quota end.
+Do not claim the full demo works. Resume implementation from the video boundary
+described below; no fix for it has been attempted in this checkpoint.
 
-- Host adapter: eight real-Rigel scenarios; ASan/UBSan/LSan passed.
-- Native provider: 35 checks in fresh AROS guests; captured under
-  `AI_context/evidence/native-aros`.
-- First real m68kemu integration: 49 report groups passed, including original
-  68k HUNK fixtures through RunFile/RunHunk, shared Chip RAM blitter DMA, Copper,
-  guest autovector handler/RTE, a child-process run, absent/incompatible/invalid
-  selection and JIT rejection. Captured under
-  `AI_context/evidence/m68kemu-first-pass`. This is the preceding tested
-  checkpoint, before the latest MaxLocMem projection and capability-vector
-  additions; those changes require a fresh run.
+## Authoritative continuation material
 
-## Architecture and source isolation
+- [Main README](../README.md#running-the-first-demo--state-of-the-art): exact
+  prerequisites, builds, asset preparation, guest installation and commands.
+- [Technical handoff](../docs/state-of-the-art-integration.md): implementation,
+  source entry points, diagnosed loop, next experiments and pending subsystems.
+- [53 passing integration/loader reports](evidence/m68kemu-jst-load/README.md).
+- [Failed full-attempt trace and manifests](evidence/state-of-the-art-video-blocker/README.md).
+- [Pinned asset provenance](evidence/state-of-the-art-assets.json).
 
-`integration/m68kemu/0001-explicit-chipset-provider.patch` holds every hook into
-the pinned AROS module. The implementation is in the two adjacent
-`m68kemu_provider` files. `scripts/prepare-m68kemu.py` exports ONLY the module at
-`deps/aros.rev` (`37ec9a91d0`, the qualified pair revision), plus its exact Moira
-gitlink (`1efd69467ca13b27b2fb40febd5cb31dbecdea5f`), and applies the patch to an
-ignored private overlay. No external AROS/Moira worktree or base build was
-modified. `scripts/build-m68kemu.py` incrementally compiles that module with the
-paired SDK, keeping objects/dep hashes under `.work/aros-codex/m68kemu`.
+## State to preserve
 
-The prototype captures local `M68KEMU_CHIPSET=rigel` once per context before
-loading hunks. Absent/`existing` does not open the provider. Explicit errors
-refuse execution. Only the interpreter is supported: Moira's accounted CPU
-cycles advance CCK at /2, with sub-cycle phase and stepping at provider
-deadlines. JIT/auto are explicitly rejected for selected contexts; unselected
-contexts keep normal engine selection. This is not a timing-fidelity claim.
+The original JST 7.3 and State of the Art slave 1.3/API 10 pass `TEST` through
+the explicit native `ChipsetRun` launcher and patched m68kemu. The loader now
+uses native DOS `RunCommand` for proper argument injection. A generic ReadArgs
+65-field fixture protects the thunk-array fix required by JST's template.
+The private emulator capability vector is verified and vector numbering guarded.
 
-A real integration test found that m68kemu allocates MEMF_CHIP from the TOP of
-its 2 MiB region, whereas the pinned Rigel ECS DMA window mirrors at 1 MiB.
-The selected context now limits that region and its free-list header to 1 MiB
-before loading; this fixed blitter DMA and all 49 groups passed. A subsequent
-patch also projects selected MaxLocMem consistently. Others retain 2 MiB.
+The real Rigel core is already connected to selected m68kemu interpreter
+contexts: shared 1 MiB ECS Chip RAM, MMIO, CPU-cycle/CCK advancement, DMA
+notifications, interrupt delivery/acknowledgement. Default contexts retain the
+existing backend/2 MiB layout. Selection is explicit; installation/name/MMIO
+does not activate the provider, and explicit errors do not silently fall back.
+Selected JIT/auto is refused. Timing fidelity is not qualified.
 
-IRQ pending/enabled state is mirrored for the existing dispatcher and its
-acknowledgements reach the provider. Legacy wall-clock CIA/Paula/VBL stepping
-is skipped for selected contexts. Native interrupt waits do not advance the
-provider yet. Native graphics/audio bridge coherence and presentation remain
-unimplemented/unqualified.
+Full execution opens a native screen and stops before entering the demo:
+generated `LoadView(NULL)`, two `WaitTOF` calls, then JST's wait for shadow
+`GfxBase->ActiView` to become NULL. Recorded PCs are `00bfb5aa`/`00bfb5ae`.
+The immediate diagnosis is native/guest graphics-state incoherence. Next:
+evaluate selected-context LoadView/ActiView virtualization with native-view
+preservation and a separate 68k regression fixture, then retry takeover.
+Rigel frame presentation, audio output, input/F10, blocking-wait scheduling,
+full restoration and repeatability remain unfinished/unqualified.
 
-`native/chipset_run.c` is the explicit launcher being added: it sets local
-variables in its own native CLI process and invokes an unmodified 68k RunFile.
-It checks a private capability vector before use, so an old m68kemu cannot
-silently ignore selection. This last addition needs build/run verification.
+## Isolation and reproduction
 
-## State of the Art inputs and preparation
+Only tracked project files and a module patch are authoritative. The exporter
+reads the pinned AROS/Moira Git objects and applies that patch into
+`.work/aros-codex/m68kemu`; no external upstream worktree/build was changed.
+The SDK/reference guest and host genmodule are read-only inputs. The qualified
+pair is `2026-12-12-37ec9a91d0-image`; full identities are in the evidence.
 
-`examples/state-of-the-art/prepare.py` and `sources.lock.json` are implemented
-and the preparer ran successfully against the original URLs. Output:
-`.work/aros-codex/state-of-the-art/ready`, with `C/JST`, its license, and
-`Demos/StateOfTheArt/{StateOfTheArt.Slave,Disk.1}`. Source/asset hashes and
-redistribution findings are preserved in
-`AI_context/evidence/state-of-the-art-assets.json`.
+Commands (full paths/options and requirements in README):
 
-- JST Git `14ef776af3eb8ae61c5c2817b6ab0b87f6f45685`, executable identifies as
-  7.3. License permissive, include its notice. Compatibility list has the demo.
-- Installer: original WHDLoad LHA, slave 1.3/API 10, 3028 bytes, flags 7,
-  base memory 0xfc000, expansion 0x1000, F10/raw 0x59. Source explicitly says
-  Public Domain. Do not infer a license for every other archive asset.
-- Original author DMS `spb-sota.dms` unpacks with xDMS to raw `Disk.1`, 901120
-  bytes, as required by the original DIC installer. It is NOT an AmigaDOS
-  filesystem to extract. CRC-16/ARC of bytes 0x400..0x5ff is 0x5901, matching
-  the slave's normal-version identification and JST's CRC implementation.
-- The demo itself has no blanket redistribution permission established.
-  Download locally; do not add its data to Git. The same conservative approach
-  is used for all downloaded assets. `.work/` is ignored.
-- Installed host tools: `xdms` 1.3.2-7 and `unadf` 0.7.11a-6 via apt. Use
-  `lhasa pq` (NOT this machine's Java `lha pq`, which inserts a text banner).
+```sh
+python3 scripts/check-aros.py --state-of-the-art
+python3 scripts/check-aros.py --run-only --playback
+```
 
-The demo has NOT yet been executed. Do not label it functional. Next: finish
-the explicit launcher and bounded guest trial, diagnose JST/slave compatibility,
-then implement/qualify actual presentation, audio, exit and restoration.
-The main README still needs the exact requested
-`Running the First Demo — State of the Art` section with truthful status.
+First command builds and checks the 53 report groups. Second currently exits
+with failure after a 45-second timeout, leaving traces under the printed run
+directory. Omit `--run-only` if cached input hashes/mode differ. Restrictive
+sandbox display/namespace execution requires normal host permissions.
 
-## Reproduction and transient files
-
-Native tests: `python3 scripts/check-aros.py --m68kemu`. Managed sandbox display
-execution does not work; run with the normal host permissions already used.
-Run directories are `.work/aros-runs-codex`; stages are content-keyed and
-overlays are unmounted. `--run-only --m68kemu` requires matching input hashes.
-
-All essential sources, the patch, asset lock and captured evidence are in this
-repository. `/tmp/make-chipset-hooks.py` was an editing aid used to generate
-the already saved patch; builds do not use it. Temporary registry-edit scripts
-are also unnecessary: the central registry was committed under its lock for
-each resource change. Nothing required to reproduce depends on `/tmp`.
+The central registry owns this repository/builds/guest overlays for Codex on
+main. Follow `~/aros-sdk/{POLICY,WORKFLOW,WORKSPACES}.md` before new builds/runs.
+No fixed display/TAP/port is used. Downloaded JST/demo inputs stay ignored;
+the preparer recreates them from pinned original URLs and validates hashes.
+No essential build/reproduction input or generator depends on `/tmp`.

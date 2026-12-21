@@ -2,6 +2,7 @@
  * The native command owns its local variables; the invoking Shell is untouched. */
 #include <dos/rdargs.h>
 #include <dos/var.h>
+#include <dos/dostags.h>
 #include <aros/libcall.h>
 #include <proto/dos.h>
 #include <proto/exec.h>
@@ -39,7 +40,23 @@ int main(void)
             AROS_LC1(ULONG, ChipsetExperimentABI, AROS_LCA(ULONG, 1u, D0),
                 struct Library *, M68KEmuBase, 7, M68kemu) == 0x43535001u;
         if (capable) {
-            result = RunFile((CONST_STRPTR)values[0], 0, (CONST_STRPTR)arguments, length + 1u);
+            BPTR segment = LoadSeg((CONST_STRPTR)values[0]);
+            if (segment) {
+                IPTR hunk = 0;
+                struct TagItem tags[] = {
+                    {GSLI_68KHUNK, (IPTR)&hunk}, {TAG_DONE, 0}
+                };
+                if (GetSegListInfo(segment, tags) && hunk) {
+                    /* DOS injects arguments into Input for native ReadArgs,
+                     * then routes a 68k HUNK through m68kemu's RunHunk. */
+                    result = RunCommand(segment, 65536, (STRPTR)arguments, length + 1u);
+                } else {
+                    printf("ChipsetRun: FILE must be a 68k HUNK executable\n");
+                }
+                LONG saved_error = IoErr();
+                UnLoadSeg(segment);
+                SetIoErr(saved_error);
+            }
             if (result == -1)
                 PrintFault(IoErr(), (CONST_STRPTR)"ChipsetRun");
         } else {

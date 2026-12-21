@@ -1,0 +1,17 @@
+{
+  "source_run": "run-1797830119768500529",
+  "status": "timeout",
+  "timeout_seconds": 45,
+  "qualification": "Full demo did not complete; no frames, audio or F10 exit qualified",
+  "observed_loop_pc": [
+    "00bfb5aa",
+    "00bfb5ae"
+  ],
+  "files_sha256": {
+    "manifest.json": "6181303406bdca7c01c46be0c11375de14a55bfd5e1b3cbd9ac9535e0045b456",
+    "boot.log": "62f4fd331289b3aaf34a86b072c378a6ba30b819b3578f8a881a1462a5a65223",
+    "layers.json": "638ba202781bd9c195c832e208185933cffeaf1b70653c7c4c31e29fc008678f",
+    "sota-full.log": "74200260338bd1b89c4181b034377f4163d8c2514817ab34c924715160703bf3",
+    "Startup-Sequence": "b5ba7630d5988e61c89e95a1e597d0a005ed55bbcffdb76e7f742fb7140d8851"
+  }
+}

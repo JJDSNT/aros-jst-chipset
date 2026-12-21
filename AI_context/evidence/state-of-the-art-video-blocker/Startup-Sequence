@@ -1,0 +1,8 @@
+FailAt 21
+Stack 1048576
+Assign ENV: RAM:
+Assign T: RAM:
+CD SYS:Demos/StateOfTheArt
+Set M68KEMU_TRACE 1
+C:ChipsetRun C:JST StateOfTheArt.Slave >SYS:sota-full.log
+C:Shutdown
