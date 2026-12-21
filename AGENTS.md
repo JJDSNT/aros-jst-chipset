@@ -34,4 +34,13 @@ Failure to satisfy an explicit request must be reported, without silently
 falling back. The exact launch/configuration mechanism remains to be chosen.
 Use `chipset` in code identifiers; keep the repository name `aros-jst-chipset`.
 
+## Repository development
+
+The user requests development directly on `main`, with suitable commits and
+pushes as work progresses. Keep reproducible sources, patches, preparation
+scripts and necessary evidence in the repository; never depend on `/tmp` for
+anything required to resume or reproduce the work. The project's original code
+and documentation use the MIT license in `LICENSE`; third-party materials keep
+their own licenses and redistribution conditions.
+
 This repository does not authorize modifications or submissions to the related upstream repositories, establish a license for their code, or imply permission to redistribute proprietary ROMs, games or other assets. Any external integration proposal can be evaluated separately when the evidence supports it.

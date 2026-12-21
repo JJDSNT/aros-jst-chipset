@@ -72,4 +72,12 @@ It passed 35 checks covering explicit activation, an absent/incompatible provide
 
 This validates native library loading and the host-to-Rigel boundary. It does not yet connect to m68kemu/m68kjit, execute a 68k workload, or prove JST compatibility. No upstream repository is modified, and Rigel source or binaries are not vendored or published here. The initial technical context remains in [the research brief](docs/research-brief.md), and [AGENTS.md](AGENTS.md) describes the intended research posture.
 
-Decisions can evolve as current upstream code, experiments, measurements and discussions with maintainers provide evidence. Integration and licensing remain open questions.
+Decisions can evolve as current upstream code, experiments, measurements and discussions with maintainers provide evidence. Integration and third-party licensing remain open questions.
+
+## License
+
+Original project code and documentation are licensed under the [MIT License](LICENSE).
+Third-party components, downloaded demo assets and upstream code shown in patch
+context retain their respective copyrights and licenses. The project license
+does not grant redistribution rights to those materials; the State of the Art
+preparer records their provenance and applicable notices separately.
