@@ -4,7 +4,7 @@ This repository is a research initiative. Its intended destination is described 
 
 The objective is to discover how AROS's existing m68kemu environment might gain richer classic Amiga chipset support through Rigel, using JST/WHDLoad compatibility as a representative workload. The research is centered on m68kemu, not on Bellatrix, Emu68 or Saiph.
 
-The initial preference for an optional AROS runtime library (`rigel.library` or possibly `chipset.library`) is a hypothesis, not an architecture mandate. The investigating agent has latitude to challenge it, explore alternatives, select relevant experiments, examine current branches and upstream discussions, and recommend the most appropriate path based on what it finds. There is no prescribed milestone sequence, required implementation language beyond the constraints inherited from the relevant projects, or predetermined API, ownership model or execution strategy.
+The author's current preference is for an optional AROS `chipset.library` backed by Rigel, usable by an unmodified JST executable through m68kemu. The initially intended selection scope is JST and its slave only; all other 68k programs retain the current m68kemu chipset backend. The way that preference is realized remains a hypothesis, not an architecture mandate. The investigating agent has latitude to challenge it, explore alternatives, select relevant experiments, examine current branches and upstream discussions, and recommend the most appropriate path based on what it finds. There is no prescribed milestone sequence, required implementation language beyond the constraints inherited from the relevant projects, or predetermined API, ownership model or execution strategy.
 
 Useful research tends to distinguish:
 
