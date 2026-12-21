@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Incrementally build only a private m68kemu module against the qualified SDK."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+WORK = ROOT / ".work/aros-codex/m68kemu"
+
+
+def run(*command, **options):
+    return subprocess.run([str(arg) for arg in command], check=True, **options)
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def compile_object(compiler, flags, source, output):
+    metadata = output.with_suffix(".json")
+    dependencies = output.with_suffix(".d")
+    command = [str(compiler), *map(str, flags), "-MMD", "-MF", str(dependencies),
+               "-c", str(source), "-o", str(output)]
+    if output.exists() and metadata.exists():
+        previous = json.loads(metadata.read_text())
+        if previous["command"] == command and all(
+                Path(path).is_file() and digest(Path(path)) == value
+                for path, value in previous["inputs"].items()):
+            return
+    print(f"Compile {source.name}", flush=True)
+    log_path = output.with_suffix(".log")
+    with log_path.open("w") as log:
+        result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT)
+    if result.returncode != 0:
+        print("\n".join(log_path.read_text(errors="replace").splitlines()[-60:]), file=sys.stderr)
+        result.check_returncode()
+    names = dependencies.read_text().replace("\\\n", " ").split(":", 1)[1].split()
+    metadata.write_text(json.dumps({"command": command,
+        "inputs": {name: digest(Path(name)) for name in names}}, indent=2) + "\n")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("pair", type=Path)
+    parser.add_argument("generator", type=Path)
+    parser.add_argument("--aros-source", type=Path,
+                        default=Path.home() / "AROS-base-linux-x86_64-codex")
+    args = parser.parse_args()
+    pair, generator = args.pair.resolve(strict=True), args.generator.resolve(strict=True)
+    run(Path.home() / "aros-sdk/tools/disk-check.sh", ROOT / ".work/aros-codex")
+    run(sys.executable, ROOT / "scripts/prepare-m68kemu.py", "--aros-source", args.aros_source)
+    source = WORK / "source/rom/m68kemu"
+    generated, includes, objects = (WORK / name for name in ("generated", "include", "objects"))
+    for path in (generated, objects, *(includes / name for name in ("proto", "clib", "defines", "inline"))):
+        path.mkdir(parents=True, exist_ok=True)
+    config = source / "m68kemu.conf"
+    for action, dest in (("writefiles", generated), ("writelibdefs", generated), ("writeincludes", includes)):
+        run(generator, "-c", config, "-d", dest, action, "m68kemu", "library")
+    flags = ["-O2", "-fno-pic", "-fno-pie", "-Wa,-mrelax-relocations=no", "-DNO_INLINE_STDARG",
+             "-I", source, "-I", source / "Moira", "-I", generated, "-I", includes,
+             "-I", ROOT / "include", "-I", ROOT / "native", "-I", ROOT / ".work/rigel/include",
+             "-I", ROOT / ".work/aros-codex/native/include", "-Wall", "-Wextra"]
+    c_compiler = pair / "bin/x86_64-aros-gcc"
+    cxx_compiler = pair / "bin/x86_64-aros-g++"
+    module = (source / "mmakefile.src").read_text()
+    c_names = re.search(r"M68KEMU_FILES := \\\n(.*?)\n\n", module, re.S)[1].replace("\\", "").split()
+    cpp_names = re.search(r"M68KEMU_CXXFILES := \\\n(.*?)\n\n", module, re.S)[1].replace("\\", "").split()
+    object_files = []
+    for name, compiler, extra in (
+        *((name, c_compiler, ["-std=gnu11"]) for name in c_names),
+        *((name, cxx_compiler, ["-std=gnu++20", "-Wno-narrowing"]) for name in cpp_names),
+    ):
+        suffix = ".cpp" if compiler == cxx_compiler else ".c"
+        output = objects / (name.replace("/", "_") + ".o")
+        local_flags = flags + extra + (["-Werror"] if name == "m68kemu_provider" else [])
+        compile_object(compiler, local_flags, source / (name + suffix), output)
+        object_files.append(output)
+    client_object = objects / "chipset_native_client.o"
+    compile_object(c_compiler, flags + ["-std=gnu11", "-Werror"], ROOT / "native/client.c", client_object)
+    for part in ("start", "end"):
+        compile_object(c_compiler, flags + ["-include", "m68kemu_libdefs.h"],
+                       generated / f"m68kemu_{part}.c", objects / f"{part}.o")
+    stage = ROOT / ".work/aros-codex/stage-m68kemu/Libs"
+    stage.mkdir(parents=True, exist_ok=True)
+    output = stage / "m68kemu.library"
+    run(cxx_compiler, "-nostartfiles", "-static", objects / "start.o", *object_files,
+        client_object, objects / "end.o", "-Wl,--start-group", "-lstdc++", "-lposixc",
+        "-lstdcio", "-lstdc", "-lautoinit", "-larossupport", "-Wl,--end-group",
+        f"-Wl,-Map,{WORK / 'm68kemu.map'}", "-o", output)
+    clients = ROOT / ".work/aros-codex/stage-m68k-clients"
+    (clients / "C").mkdir(parents=True, exist_ok=True)
+    run(c_compiler, "-O2", "-std=gnu11", "-fno-pic", "-fno-pie", "-Wa,-mrelax-relocations=no",
+        "-Wall", "-Wextra", "-Werror", ROOT / "tests/m68kemu/client.c",
+        "-o", clients / "C/chipset-m68kemu-tests")
+    run(c_compiler, "-O2", "-std=gnu11", "-fno-pic", "-fno-pie", "-Wa,-mrelax-relocations=no",
+        "-Wall", "-Wextra", "-Werror", ROOT / "native/chipset_run.c",
+        "-o", clients / "C/ChipsetRun")
+    run(sys.executable, ROOT / "tests/m68kemu/fixtures.py", clients / "Fixtures")
+    print(f"Private module: {output}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

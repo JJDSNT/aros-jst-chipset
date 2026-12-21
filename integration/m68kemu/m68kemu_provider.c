@@ -1,0 +1,233 @@
+/* Private integration proposal for the pinned m68kemu module. No executable
+ * identity checks, automatic probing or default provider activation. */
+#include <exec/memory.h>
+#include <dos/var.h>
+#include <proto/exec.h>
+#include <proto/dos.h>
+#include <string.h>
+
+#include "m68kemu_intern.h"
+#include "chipset_native.h"
+
+struct M68KChipsetProvider {
+    struct ChipsetConnection connection;
+    Chipset *chipset;
+    struct M68KEmuContext *host;
+    UQUAD time_cck;
+    ULONG accesses, dma_writes, irq_changes;
+    UBYTE cycle_phase, ipl;
+};
+
+/* Private capability vector used by the explicit native experiment launcher.
+ * An old/unpatched m68kemu must never silently ignore the requested backend. */
+ULONG ChipsetExperimentABI(ULONG requested)
+{
+    return requested == 1u ? 0x43535001u : 0u;
+}
+
+static void provider_failed(struct M68KEmuContext *ctx, const char *reason)
+{
+    if (!ctx->chipset_refused)
+        m68k_log(ctx, "chipset provider: %s; the program is not run", reason);
+    ctx->chipset_refused = TRUE;
+    m68k_program_stop(ctx, TRUE);
+}
+
+static void dma_changed(void *opaque, uint32_t address, uint32_t size)
+{
+    struct M68KChipsetProvider *provider = opaque;
+    provider->dma_writes++;
+    m68k_engine_invalidate_range(provider->host, address, size);
+}
+
+static void set_ipl(void *opaque, uint8_t level)
+{
+    struct M68KChipsetProvider *provider = opaque;
+    provider->ipl = level;
+    provider->irq_changes++;
+}
+
+void m68k_provider_refresh(struct M68KEmuContext *ctx)
+{
+    struct M68KChipsetProvider *provider = ctx->chipset_provider;
+    uint32_t intena = 0, intreq = 0;
+    if (provider == NULL || provider->chipset == NULL || ctx->chipset_refused)
+        return;
+    const struct ChipsetProvider *ops = provider->connection.provider;
+    if (ops->read(provider->chipset, provider->time_cck, 0x00dff01cu, 2u, &intena) != CHIPSET_ACCESS_HANDLED ||
+        ops->read(provider->chipset, provider->time_cck, 0x00dff01eu, 2u, &intreq) != CHIPSET_ACCESS_HANDLED) {
+        provider_failed(ctx, "could not sample interrupt state");
+        return;
+    }
+    /* Keep the existing Exec-vector dispatcher looking at the provider's
+     * pending/enabled sources. Never run the legacy wall-clock chipset. */
+    ctx->chipset.intena = (UWORD)intena;
+    ctx->chipset.intreq = (UWORD)intreq;
+}
+
+LONG m68k_provider_select(struct M68KEmuContext *ctx)
+{
+    char value[32] = {0};
+    LONG saved_error = IoErr();
+    LONG length = GetVar((CONST_STRPTR)"M68KEMU_CHIPSET", (STRPTR)value, sizeof(value), GVF_LOCAL_ONLY);
+    SetIoErr(saved_error);
+    if (length <= 0)
+        return 0;
+    if (length >= (LONG)sizeof(value) - 1) {
+        provider_failed(ctx, "M68KEMU_CHIPSET value is too long");
+        return -1;
+    }
+    while (length > 0 && (value[length - 1] == '\n' || value[length - 1] == '\r' || value[length - 1] == ' '))
+        value[--length] = 0;
+    if (length == 0 || strcmp(value, "existing") == 0)
+        return 0;
+    if (strcmp(value, "rigel") != 0) {
+        provider_failed(ctx, "M68KEMU_CHIPSET must be existing or rigel");
+        return -1;
+    }
+    /* The execution-engine ABI does not provide a CPU-cycle clock. Reject
+     * that combination explicitly instead of treating instructions as cycles. */
+    if ((ctx->eng_mode != 0 && ctx->eng_mode != M68KCPU_INTERPRETER) || ctx->eng_run) {
+        provider_failed(ctx, "rigel currently requires M68KEMU_CPU=interpreter");
+        return -1;
+    }
+    if (ctx->chipset_provider != NULL) {
+        provider_failed(ctx, "provider selection is already fixed for this context");
+        return -1;
+    }
+    struct M68KChipsetProvider *provider = AllocVec(sizeof(*provider), MEMF_CLEAR);
+    if (provider == NULL) {
+        provider_failed(ctx, "no memory for provider state");
+        return -1;
+    }
+    provider->host = ctx;
+    ctx->chipset_provider = provider;
+    enum ChipsetConnectResult result =
+        chipset_native_connect(&provider->connection, CHIPSET_PROFILE_RIGEL);
+    if (result != CHIPSET_CONNECT_ACTIVE) {
+        provider_failed(ctx, result == CHIPSET_CONNECT_UNAVAILABLE ?
+            "explicit request could not open chipset.library" :
+            "explicit request found an incompatible chipset.library");
+        return -1;
+    }
+    struct ChipsetConfig config = {
+        .profile = CHIPSET_PROFILE_RIGEL,
+        .chip_ram = ctx->mem,
+        .chip_ram_size = 0x100000u,
+        .opaque = provider,
+        .dma_changed = dma_changed,
+        .set_ipl = set_ipl
+    };
+    provider->chipset = provider->connection.provider->open(&config);
+    if (provider->chipset == NULL) {
+        provider_failed(ctx, "explicit provider context could not be created");
+        return -1;
+    }
+    /* This is still a fresh context, before hunks or shadows use the heap.
+     * Keep CPU AllocMem(MEMF_CHIP) and the selected DMA window coherent. */
+    struct M68KHeapRegion *chip = &ctx->rgn[RGN_CHIP];
+    if (chip->free != ctx->heap_start || chip->start >= config.chip_ram_size) {
+        provider_failed(ctx, "Chip RAM layout is already in use");
+        return -1;
+    }
+    chip->end = config.chip_ram_size;
+    chip->avail = chip->end - chip->start;
+    m68k_write32(ctx, chip->free + FB_SIZE, chip->avail);
+    m68k_log(ctx, "chipset: explicitly selected Rigel (interpreter experiment)");
+    return 0;
+}
+
+BOOL m68k_provider_read(struct M68KEmuContext *ctx, ULONG addr, UBYTE size, ULONG *value)
+{
+    struct M68KChipsetProvider *provider = ctx->chipset_provider;
+    if (provider == NULL)
+        return FALSE;
+    *value = 0;
+    if (ctx->chipset_refused || provider->chipset == NULL)
+        return TRUE;
+    uint32_t result = 0;
+    provider->accesses++;
+    enum ChipsetAccess access = provider->connection.provider->read(
+        provider->chipset, provider->time_cck, addr, size, &result);
+    if (access != CHIPSET_ACCESS_HANDLED)
+        provider_failed(ctx, "unsupported or failed device read");
+    else
+        *value = result;
+    m68k_provider_refresh(ctx);
+    return TRUE;
+}
+
+BOOL m68k_provider_write(struct M68KEmuContext *ctx, ULONG addr, UBYTE size, ULONG value)
+{
+    struct M68KChipsetProvider *provider = ctx->chipset_provider;
+    if (provider == NULL)
+        return FALSE;
+    if (ctx->chipset_refused || provider->chipset == NULL)
+        return TRUE;
+    provider->accesses++;
+    if (provider->connection.provider->write(provider->chipset, provider->time_cck,
+            addr, size, value) != CHIPSET_ACCESS_HANDLED)
+        provider_failed(ctx, "unsupported or failed device write");
+    m68k_provider_refresh(ctx);
+    return TRUE;
+}
+
+void m68k_provider_cycles(struct M68KEmuContext *ctx, UQUAD cpu_cycles)
+{
+    struct M68KChipsetProvider *provider = ctx->chipset_provider;
+    if (provider == NULL || ctx->chipset_refused || provider->chipset == NULL)
+        return;
+    /* PAL CPU clock / 2 -> CCK. This uses Moira's accounted cycles, not a
+     * hardware-fidelity claim about its 68040 instruction timings. */
+    UQUAD delta = cpu_cycles / 2u;
+    unsigned phase = provider->cycle_phase + (unsigned)(cpu_cycles & 1u);
+    delta += phase / 2u;
+    provider->cycle_phase = phase & 1u;
+    if (delta > UINT64_MAX - provider->time_cck) {
+        provider_failed(ctx, "chipset clock overflow");
+        return;
+    }
+    UQUAD target = provider->time_cck + delta;
+    while (provider->time_cck < target && !ctx->chipset_refused) {
+        struct ChipsetState state = provider->connection.provider->state(provider->chipset);
+        UQUAD next = state.next_deadline_cck;
+        if (next <= provider->time_cck || next > target)
+            next = target;
+        if (next - provider->time_cck > UINT32_MAX)
+            next = provider->time_cck + UINT32_MAX;
+        if (!provider->connection.provider->sync(provider->chipset, next)) {
+            provider_failed(ctx, "chipset time or memory failure");
+            return;
+        }
+        provider->time_cck = next;
+    }
+    m68k_provider_refresh(ctx);
+}
+
+void m68k_provider_ack(struct M68KEmuContext *ctx, UWORD mask)
+{
+    if (ctx->chipset_provider != NULL)
+        m68k_provider_write(ctx, 0x00dff09cu, 2u, mask & 0x7fffu);
+}
+
+void m68k_provider_start(struct M68KEmuContext *ctx)
+{
+    m68k_provider_write(ctx, 0x00dff096u, 2u, 0x8240u);
+    m68k_provider_write(ctx, 0x00dff09au, 2u, 0xe008u);
+}
+
+void m68k_provider_close(struct M68KEmuContext *ctx)
+{
+    struct M68KChipsetProvider *provider = ctx->chipset_provider;
+    if (provider == NULL)
+        return;
+    if (provider->chipset != NULL) {
+        m68k_log(ctx, "chipset: %llu CCK, %lu MMIO accesses, %lu DMA writes, %lu IRQ changes",
+            (unsigned long long)provider->time_cck, (unsigned long)provider->accesses,
+            (unsigned long)provider->dma_writes, (unsigned long)provider->irq_changes);
+        provider->connection.provider->close(provider->chipset);
+    }
+    chipset_native_disconnect(&provider->connection);
+    ctx->chipset_provider = NULL;
+    FreeVec(provider);
+}

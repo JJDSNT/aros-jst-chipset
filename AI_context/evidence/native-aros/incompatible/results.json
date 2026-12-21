@@ -1,0 +1,18 @@
+[
+  {
+    "case": "activation-before",
+    "report": "ACTIVATION disabled PASS loaded_before=0 loaded_after=0"
+  },
+  {
+    "case": "activation-invalid",
+    "report": "ACTIVATION invalid PASS loaded_before=0 loaded_after=0"
+  },
+  {
+    "case": "activation-incompatible",
+    "report": "ACTIVATION incompatible PASS loaded_before=0 loaded_after=1"
+  },
+  {
+    "case": "activation-after",
+    "report": "ACTIVATION disabled PASS loaded_before=1 loaded_after=1"
+  }
+]

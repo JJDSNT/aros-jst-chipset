@@ -1,3 +1,11 @@
+@/home/jaime/.codex/RTK.md
+
+AROS toolchains, SDKs and working rules live in `~/aros-sdk` (own git repository).
+Follow `~/aros-sdk/POLICY.md` and `~/aros-sdk/WORKFLOW.md`; read and update
+`~/aros-sdk/WORKSPACES.md` before creating, switching, building in, testing with
+or deleting any AROS worktree, build, image or shared host resource. Work only
+in directories your agent owns.
+
 # Research context for agents
 
 This repository is a research initiative. Its intended destination is described in [README.md](README.md), and the preliminary observations and questions are in [docs/research-brief.md](docs/research-brief.md).
@@ -15,5 +23,15 @@ Useful research tends to distinguish:
 - The author's initial preference from decisions supported by evidence and agreement with upstream maintainers.
 
 The desired result takes precedence over the first proposed mechanism. Findings, trade-offs, unexpected blockers and reasons for changing direction are useful research outcomes. Small, reversible experiments in this repository may help answer the open questions; the nature and sequencing of those experiments are left to the researcher.
+
+## Explicit activation
+
+The user requires explicit activation of `chipset.library` in any m68kemu
+integration. Installing the library must not activate it. An executable's name
+must not trigger activation. Selection belongs to an explicitly opted-in guest
+context; contexts without that selection retain the existing chipset path.
+Failure to satisfy an explicit request must be reported, without silently
+falling back. The exact launch/configuration mechanism remains to be chosen.
+Use `chipset` in code identifiers; keep the repository name `aros-jst-chipset`.
 
 This repository does not authorize modifications or submissions to the related upstream repositories, establish a license for their code, or imply permission to redistribute proprietary ROMs, games or other assets. Any external integration proposal can be evaluated separately when the evidence supports it.

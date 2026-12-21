@@ -1,0 +1,38 @@
+{
+  "pair": "/home/jaime/aros-sdk/hosted-x86_64/2026-12-12-37ec9a91d0-image",
+  "pair_manifest_sha256": "6cf744f690fbbd3fbb23975e3720b44bec88a470f9f188c0a778cf60fb084272",
+  "rigel_revision": "fba04250f5e9659709111aed3f2ae5eae6305971",
+  "stage": "/home/jaime/aros-jst-chipset/.work/aros-codex/stages/35339f16ef154381782142848fe731b990fabf18006c183d2dd529810122adc1",
+  "stage_key": "35339f16ef154381782142848fe731b990fabf18006c183d2dd529810122adc1",
+  "files": {
+    "stage-clients/C/chipset-activation-tests": "c0c6c7af672b2aa8ec6cf41d1bd3a072bbf8263993214ae0c6d14f89b2d47998",
+    "stage-clients/C/chipset-adapter-tests": "46f6e03e1b8886ce8f0d24c59d16abf38fda26ad7dfb8ad10308160fa7e482a9",
+    "stage-clients/C/chipset-static-tests": "ec3b536882b6c027a218a83ac639e1f2b295e41c670687b0ec10cfa8c1de42b8",
+    "stage-library/Libs/chipset.library": "b54c52fcfc41bfaccdb74dc934674414bf20fa18639bfaa7d5cc0a4c816e68aa",
+    "stage-incompatible/Libs/chipset.library": "c6060c6879a78e136cadf8dc6da03b090bc5938b285a72ed34d1f95d90846164"
+  },
+  "generator": "/home/jaime/aros-build-base-linux-x86_64-codex/bin/linux-x86_64/tools/genmodule",
+  "generator_sha256": "b7eb0ff39d69955fdee7e329bac050d6e85e04ab9dcec2a40999be08b6ec7786",
+  "guest_mode": "overlayfs",
+  "kernel_sha256": "8e76fe85608f499966496d43ce699b38c297526069135f8beea43871628c8596",
+  "bootstrap_sha256": "d0cc726d29c802e9dbd5fff597cd28e2be00d2d2a6d775794ab3d0e943507180",
+  "build_inputs": {
+    "CMakeLists.txt": "2d1dfec6479e011c925470a4cf3d6f844b9e74905a2ce0fd6c578f4e1d811131",
+    "cmake/aros-x86_64.cmake": "336da74588db031624dea061fca44f6fb29745a770c91ef0b1ee1a75b4dc00ed",
+    "deps/rigel.rev": "fea07ef8a158f37035ba4ffc9fe7abc4d8399a0d3ee4b0c0a92f8a3ab9d6a6e2",
+    "include/chipset.h": "619c87d7daed63d597b678d78b43f9b673577446e21e5de820f20e50bfcd13d0",
+    "include/chipset_provider.h": "809c3e576b221d385f40aae2c58ee20c0323940fb8062c82490b739f31772837",
+    "native/chipset.conf": "9539fcf53c36c832b7e31cc852f3ad1f4d3e1cb9085cb1470ea11f6b1aa21210",
+    "native/chipset_native.h": "01f13aacf605e42fbfbceb47e4ebea41da667d7df65bc334ec74cee6e997e5a2",
+    "native/client.c": "c758d214ea096cb6f483f154ec7f36a0a1560a73a0704e6f9547dbd7b81b3af3",
+    "native/provider.c": "de5165bf798bcd0a67c07cc9c2a600018e933e2a77d2a8d94675a199232f3ef0",
+    "native/runtime.c": "735f58faa87bdcea578383f24dfe675c98e10c6af869b3ef3988e3752b760b81",
+    "native/test_activation.c": "41ab96df150f025fbafb4177b9ecddcf9883f81eeaabad77e7371302b4210615",
+    "native/test_incompatible.c": "71ed7309c876e4595d634e6ce317a79aa89e0e3b10ea540d350c5cb240491d15",
+    "scripts/build-resident.sh": "7506afa561d72edcffdd54151da0fc3df0bb47daae66eb8f22a0986e70739350",
+    "scripts/prepare-rigel.sh": "7c63dd07846d5d8c0697c369d480a465755b243eb228af49bcc5797f8d57c8a9",
+    "src/chipset.c": "0b32389ca51576b1dbc2cedefb7703d5deff3e135448b1e980664ce0901e1ac1",
+    "tests/test_adapter.c": "1d425e4acee828061b960e185249e5ef6d0cf678fcf3d0fd60e1f5fc9de2241d"
+  },
+  "runner_sha256": "4ff9861253f64fc7743d1855d28a89662503fc7aa4a0301afee122f608f86800"
+}

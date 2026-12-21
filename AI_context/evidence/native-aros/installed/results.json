@@ -1,0 +1,78 @@
+[
+  {
+    "case": "activation-before",
+    "report": "ACTIVATION disabled PASS loaded_before=0 loaded_after=0"
+  },
+  {
+    "case": "activation-invalid",
+    "report": "ACTIVATION invalid PASS loaded_before=0 loaded_after=0"
+  },
+  {
+    "case": "activation-active",
+    "report": "ACTIVATION active PASS loaded_before=0 loaded_after=1"
+  },
+  {
+    "case": "activation-loaded",
+    "report": "ACTIVATION disabled PASS loaded_before=1 loaded_after=1"
+  },
+  {
+    "case": "activation-negotiation",
+    "report": "ACTIVATION negotiation PASS loaded_before=1 loaded_after=1"
+  },
+  {
+    "case": "activation-mixed",
+    "report": "ACTIVATION mixed PASS loaded_before=1 loaded_after=1"
+  },
+  {
+    "case": "provider-default",
+    "report": "PASS default"
+  },
+  {
+    "case": "provider-selection",
+    "report": "PASS selection"
+  },
+  {
+    "case": "provider-mmio",
+    "report": "PASS mmio"
+  },
+  {
+    "case": "provider-irq",
+    "report": "PASS irq"
+  },
+  {
+    "case": "provider-blitter",
+    "report": "PASS blitter"
+  },
+  {
+    "case": "provider-copper",
+    "report": "PASS copper"
+  },
+  {
+    "case": "provider-timing",
+    "report": "PASS timing"
+  },
+  {
+    "case": "provider-lifecycle",
+    "report": "PASS lifecycle"
+  },
+  {
+    "case": "activation-expunge",
+    "report": "ACTIVATION expunge PASS loaded_before=1 loaded_after=0"
+  },
+  {
+    "case": "activation-expunged",
+    "report": "ACTIVATION disabled PASS loaded_before=0 loaded_after=0"
+  },
+  {
+    "case": "reload-blitter",
+    "report": "PASS blitter"
+  },
+  {
+    "case": "reload-copper",
+    "report": "PASS copper"
+  },
+  {
+    "case": "activation-final-expunge",
+    "report": "ACTIVATION expunge PASS loaded_before=1 loaded_after=0"
+  }
+]

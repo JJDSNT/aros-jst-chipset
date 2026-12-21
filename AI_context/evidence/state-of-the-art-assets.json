@@ -1,0 +1,66 @@
+{
+  "asset_preparation": "complete",
+  "integration_qualification": "not implied by asset preparation",
+  "jst_version": "7.3",
+  "jst_revision": "14ef776af3eb8ae61c5c2817b6ab0b87f6f45685",
+  "slave_version": "1.3 (2013-10-09)",
+  "slave_api": 10,
+  "slave_flags": 7,
+  "slave_chip_bytes": 1032192,
+  "slave_expansion_bytes": 4096,
+  "quit_key": "F10 (raw 0x59)",
+  "disk_version_crc16_arc": "5901",
+  "artifacts": {
+    "jst": {
+      "url": "https://raw.githubusercontent.com/jotd666/jst/14ef776af3eb8ae61c5c2817b6ab0b87f6f45685/bin/jst",
+      "size": 89248,
+      "sha256": "4564f98f6a36f3be35313946932684eacee5d058e5e42d887021b2e15a8fcf43"
+    },
+    "JST-LICENSE.txt": {
+      "url": "https://raw.githubusercontent.com/jotd666/jst/14ef776af3eb8ae61c5c2817b6ab0b87f6f45685/LICENSE.txt",
+      "size": 1092,
+      "sha256": "e18f6b150f7bb96b427b686477af72430774f3205f65556017d26f70e716386b"
+    },
+    "whdlist.txt": {
+      "url": "https://raw.githubusercontent.com/jotd666/jst/14ef776af3eb8ae61c5c2817b6ab0b87f6f45685/docs/whdlist.txt",
+      "size": 2416,
+      "sha256": "5f8674e035c28f235ea5b8c275f4891d729dad118f1f73740a00470ab818e3ac"
+    },
+    "Spaceballs_StateOfTheArt.lha": {
+      "url": "https://www.whdload.de/demos/Spaceballs_StateOfTheArt.lha",
+      "size": 51480,
+      "sha256": "05e3311f61469d5af60ba64f8a4575a6f646ce708c86fdec76779cbf258e4e79"
+    },
+    "spb-sota.dms": {
+      "url": "https://spaceballs.untergrund.net/files/spb-sota.dms",
+      "size": 675871,
+      "sha256": "1cc4568c4333508eee004ec020ded8f6859078848451d2a06de1a352d572edcc"
+    }
+  },
+  "derived": {
+    "slave": {
+      "member": "StateOfTheArt Install/stateoftheart.slave",
+      "size": 3028,
+      "sha256": "208de5683e99dbfd820464c0e58f5e9e987e870c5d01c9eb5a86123b2fd10baa"
+    },
+    "slave_source": {
+      "member": "StateOfTheArt Install/src/stateoftheart.asm",
+      "size": 12355,
+      "sha256": "daac20ac24f3f19d18ef7a189d60709c648636d561fc0ae3bdc5478f54f8dbff"
+    },
+    "disk": {
+      "size": 901120,
+      "sha256": "6c60b98bf206921ceea76c7b4be25ad95c8fd81088a493916921ef70ab0cab9f"
+    }
+  },
+  "tools": {
+    "lhasa": "/usr/bin/lhasa",
+    "xdms": "/usr/bin/xdms"
+  },
+  "redistribution": {
+    "jst": "Permission notice inspected; retain C/JST.LICENSE.txt with copies.",
+    "slave_source": "Supplied source explicitly declares Public Domain.",
+    "installer_archive": "No blanket redistribution permission inferred for its other files; downloaded locally only.",
+    "demo": "Original author download; no blanket redistribution grant established; downloaded locally only."
+  }
+}

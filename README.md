@@ -16,7 +16,7 @@ The intended deployment is a native AROS `LIBS:chipset.library` backed by Rigel,
 
 For the initial investigation, JST (including the slave executing in its guest context) is the only intended consumer of Rigel's chipset backend. Other 68k applications retain m68kemu's existing chipset behavior, even when the new library is installed. Broad hardware compatibility remains a longer-term motivation, not a reason to switch the default for all programs now.
 
-How m68kemu identifies or selects the JST context is deliberately open: a per-program configuration, launch profile, explicit opt-in, or another suitable mechanism could achieve the same result. Automatic detection from a register access alone is not assumed to be sufficient. The exact mechanism, behavior when the optional library cannot be loaded, and integration details are research questions. This describes the target experience, not functionality already available in AROS.
+Activation of `chipset.library` must be explicit for the selected m68kemu guest context. Installing the library or recognizing an executable name must not activate it. Contexts without opt-in retain the existing chipset backend, and a failed explicit request must report an error without silently falling back. The launch/configuration mechanism that supplies this choice remains open. This describes the target experience, not functionality already available in m68kemu.
 
 ## Research hypothesis
 
@@ -52,6 +52,24 @@ A successful early demonstration might be an original JST executable running thr
 
 ## Repository status
 
-This repository begins as a research and experimentation space, not a replacement for the upstream projects. It contains no selected implementation or fixed roadmap. The initial technical context is recorded in [the research brief](docs/research-brief.md), and [AGENTS.md](AGENTS.md) describes the intended research posture.
+The first implementation is a private C adapter around Rigel, named `chipset` in code, plus an experimental native AROS `chipset.library`. They exercise host-owned Chip RAM, MMIO, explicit colour-clock advancement, DMA write notifications and interrupt-level changes against the actual Rigel core. Selection is explicit per context; the default leaves accesses for an existing backend. JST remains the intended first workload.
+
+Run the host integration tests with CMake, a C11 compiler and Git installed:
+
+```sh
+./scripts/check.sh
+```
+
+The script checks storage using `~/aros-sdk/tools/disk-check.sh`, fetches the revision in [`deps/rigel.rev`](deps/rigel.rev) into an ignored private checkout, builds the core and adapter, and runs eight scenarios, including Copper and blitter DMA. No ROM, game, JST binary or additional CPU emulator is needed. See [the experiment and its limits](docs/adapter-experiment.md) for the contract, reproducibility and next integration boundary.
+
+The native follow-up compiles and runs the adapter and the resident library in isolated hosted x86_64 AROS guests:
+
+```sh
+python3 scripts/check-aros.py
+```
+
+It passed 35 checks covering explicit activation, an absent/incompatible provider, selected and unselected contexts, the eight adapter scenarios through the library, and expunge/reload. See [the native experiment](docs/native-experiment.md) for requirements and [the validation record](AI_context/evidence/adapter-aros.md) for evidence.
+
+This validates native library loading and the host-to-Rigel boundary. It does not yet connect to m68kemu/m68kjit, execute a 68k workload, or prove JST compatibility. No upstream repository is modified, and Rigel source or binaries are not vendored or published here. The initial technical context remains in [the research brief](docs/research-brief.md), and [AGENTS.md](AGENTS.md) describes the intended research posture.
 
 Decisions can evolve as current upstream code, experiments, measurements and discussions with maintainers provide evidence. Integration and licensing remain open questions.

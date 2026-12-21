@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""Original 68000 HUNK fixtures; no ROM, game data or m68k toolchain required."""
+from pathlib import Path
+import struct
+import sys
+
+
+class Code:
+    def __init__(self):
+        self.data = bytearray()
+        self.labels = {}
+        self.fixups = []
+
+    def words(self, *values):
+        for value in values:
+            self.data.extend(struct.pack(">H", value & 0xffff))
+
+    def long(self, value):
+        self.data.extend(struct.pack(">I", value & 0xffffffff))
+
+    def label(self, name):
+        self.labels[name] = len(self.data)
+
+    def relative(self, opcode, label):
+        self.words(opcode)
+        self.fixups.append((len(self.data), label))
+        self.words(0)
+
+    def custom(self, offset, value):
+        self.words(0x33fc, value)  # MOVE.W #value,absolute.L
+        self.long(0x00dff000 + offset)
+
+    def finish(self):
+        for offset, label in self.fixups:
+            struct.pack_into(">h", self.data, offset, self.labels[label] - offset)
+        if len(self.data) % 4:
+            self.words(0x4e71)  # NOP padding
+        size = len(self.data) // 4
+        header = struct.pack(">8I", 0x3f3, 0, 1, 0, 0, size, 0x3e9, size)
+        return header + self.data + struct.pack(">I", 0x3f2)
+
+
+def allocate(code):
+    code.words(0x2c78, 4)  # MOVEA.L AbsExecBase.W,A6
+    code.words(0x7020, 0x223c)  # MOVEQ #32,D0; MOVE.L #MEMF_CHIP|CLEAR,D1
+    code.long(0x10002)
+    code.words(0x4eae, -198, 0x4a80)  # JSR AllocMem(A6); TST.L D0
+    code.relative(0x6700, "allocation_failed")
+    code.words(0x2440)  # MOVEA.L D0,A2 (kept across native calls)
+
+
+def cleanup(code):
+    code.label("cleanup")
+    code.words(0x224a, 0x7020, 0x4eae, -210)  # MOVEA.L A2,A1; size; FreeMem
+    code.words(0x2007, 0x4e75)  # MOVE.L D7,D0; RTS
+    code.label("allocation_failed")
+    code.words(0x707e, 0x4e75)  # return 126
+
+
+def plain():
+    code = Code()
+    code.words(0x702a, 0x4e75)  # return 42
+    return code.finish()
+
+
+def identity():
+    code = Code()
+    code.words(0x7000, 0x3039)  # MOVEQ #0,D0; MOVE.W DENISEID.L,D0
+    code.long(0x00dff07c)
+    code.words(0x4e75)
+    return code.finish()
+
+
+def blitter():
+    code = Code()
+    allocate(code)
+    code.words(0x24bc)
+    code.long(0x1234abcd)  # CPU writes two source words into allocated Chip RAM
+    code.custom(0x040, 0x09f0)  # A -> D, two-word copy
+    code.custom(0x042, 0)
+    code.custom(0x044, 0xffff)
+    code.custom(0x046, 0xffff)
+    code.words(0x23ca)
+    code.long(0x00dff050)  # MOVE.L A2,BLTAPTH.L
+    code.words(0x47ea, 16, 0x23cb)
+    code.long(0x00dff054)  # LEA 16(A2),A3; MOVE.L A3,BLTDPTH.L
+    code.custom(0x096, 0x8240)
+    code.custom(0x058, 0x0042)
+    code.words(0x7c7f)  # bounded busy poll, D6=127
+    code.label("poll")
+    code.words(0x3039)
+    code.long(0x00dff002)
+    code.words(0x0240, 0x4000)  # ANDI.W #BBUSY,D0
+    code.relative(0x6700, "finished")
+    code.relative(0x51ce, "poll")  # DBRA D6,poll
+    code.relative(0x6000, "failed")
+    code.label("finished")
+    code.words(0x0caa)
+    code.long(0x1234abcd)
+    code.words(16)  # CMPI.L #expected,16(A2)
+    code.relative(0x6600, "failed")
+    code.words(0x7e2b)  # result 43
+    code.relative(0x6000, "cleanup")
+    code.label("failed")
+    code.words(0x7e7f)
+    cleanup(code)
+    return code.finish()
+
+
+def copper():
+    code = Code()
+    allocate(code)
+    code.words(0x24bc)
+    code.long(0x009c8004)  # Copper MOVE INTREQ,SET|SOFT
+    code.words(0x257c)
+    code.long(0xfffffffe)  # terminal WAIT
+    code.words(4)
+    code.custom(0x09c, 0x7fff)
+    code.words(0x23ca)
+    code.long(0x00dff080)  # MOVE.L A2,COP1LC
+    code.custom(0x096, 0x8280)
+    code.custom(0x088, 0)
+    code.words(0x7c7f)
+    code.label("poll")
+    code.words(0x3039)
+    code.long(0x00dff01e)
+    code.words(0x0240, 4)
+    code.relative(0x6600, "finished")
+    code.relative(0x51ce, "poll")
+    code.words(0x7e7f)
+    code.relative(0x6000, "disable")
+    code.label("finished")
+    code.words(0x7e2c)  # result 44
+    code.label("disable")
+    code.custom(0x096, 0x0080)  # stop DMA before returning its memory
+    cleanup(code)
+    return code.finish()
+
+
+def irq():
+    code = Code()
+    allocate(code)
+    code.words(0x40c4, 0x007c, 0x0700)  # save SR in D4; mask interrupts
+    code.words(0x2a78, 0x006c)  # save autovector 3 in D5
+    code.relative(0x41fa, "handler")  # LEA handler(PC),A0
+    code.words(0x21c8, 0x006c)  # MOVE.L A0,$6c.W
+    code.custom(0x09c, 0x7fff)
+    code.custom(0x09a, 0xc040)
+    code.custom(0x09c, 0x8040)
+    code.words(0x027c, 0xf8ff, 0x7c7f)  # unmask; bounded poll
+    code.label("poll")
+    code.words(0x4aaa, 28)  # TST.L 28(A2), written only by the handler
+    code.relative(0x6600, "finished")
+    code.relative(0x51ce, "poll")
+    code.words(0x7e7f)
+    code.relative(0x6000, "restore")
+    code.label("finished")
+    code.words(0x7e2d)  # result 45
+    code.label("restore")
+    code.words(0x007c, 0x0700, 0x21c5, 0x006c)
+    code.custom(0x09a, 0x0040)
+    code.words(0x46c4)  # restore SR
+    cleanup(code)
+    code.label("handler")
+    code.words(0x52aa, 28)  # ADDQ.L #1,28(A2)
+    code.custom(0x09c, 0x0040)  # acknowledge provider's BLIT source
+    code.words(0x4e73)  # RTE
+    return code.finish()
+
+
+def main(output):
+    output.mkdir(parents=True, exist_ok=True)
+    for name, fixture in (("plain", plain), ("identity", identity),
+                          ("blitter", blitter), ("copper", copper), ("irq", irq)):
+        (output / name).write_bytes(fixture())
+
+
+if __name__ == "__main__":
+    main(Path(sys.argv[1]))

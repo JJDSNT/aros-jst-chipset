@@ -1,0 +1,4 @@
+.work/
+__pycache__/
+examples/state-of-the-art/ready/
+examples/state-of-the-art/downloads/

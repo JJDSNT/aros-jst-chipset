@@ -1,0 +1,6 @@
+-- Configuring done (0.5s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/jaime/aros-jst-chipset/.work/aros-codex
+[ 95%] Built target rigel
+[ 97%] Built target chipset
+[100%] Built target test_adapter

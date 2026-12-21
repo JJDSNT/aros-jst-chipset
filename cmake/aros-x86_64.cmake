@@ -1,0 +1,13 @@
+set(CMAKE_SYSTEM_NAME Generic)
+set(CMAKE_SYSTEM_PROCESSOR x86_64)
+set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
+set(CHIPSET_AROS ON CACHE BOOL "Build for native hosted AROS" FORCE)
+
+if(NOT DEFINED CHIPSET_AROS_PAIR)
+    message(FATAL_ERROR "Set CHIPSET_AROS_PAIR to a resolved, versioned AROS SDK pair")
+endif()
+set(CMAKE_C_COMPILER "${CHIPSET_AROS_PAIR}/bin/x86_64-aros-gcc")
+set(CMAKE_AR "${CHIPSET_AROS_PAIR}/bin/x86_64-aros-ar")
+set(CMAKE_RANLIB "${CHIPSET_AROS_PAIR}/bin/x86_64-aros-ranlib")
+set(CMAKE_C_FLAGS_INIT "-fno-pic -fno-pie -Wa,-mrelax-relocations=no")
+list(APPEND CMAKE_TRY_COMPILE_PLATFORM_VARIABLES CHIPSET_AROS_PAIR)

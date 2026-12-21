@@ -2,6 +2,13 @@
 
 This note preserves the context of the preliminary architectural discussion. It is a starting point for investigation, not a specification, implementation plan, or acceptance contract. The upstream sources may have changed since the initial review.
 
+Subsequent user direction requires explicit activation of `chipset.library`
+for an opted-in m68kemu context. Installing it or recognizing an executable name
+must not activate it, and an unsuccessful explicit request must not silently
+fall back. The launch/configuration mechanism remains open. The
+[native experiment](native-experiment.md) now tests that rule at the library
+client boundary; the historical observations below do not override it.
+
 ## Desired result
 
 The central scenario is **AROS m68kemu**, with expanded classic Amiga chipset emulation made possible by Rigel, and **JST/WHDLoad compatibility as the reference use case**. Ideally, a suitable original 68k JST binary and its slave can use the expected classic hardware while AROS continues providing native services. What is feasible without JST modifications or additional runtime machinery is itself a research question.

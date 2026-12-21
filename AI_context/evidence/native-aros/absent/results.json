@@ -1,0 +1,50 @@
+[
+  {
+    "case": "activation-before",
+    "report": "ACTIVATION disabled PASS loaded_before=0 loaded_after=0"
+  },
+  {
+    "case": "activation-invalid",
+    "report": "ACTIVATION invalid PASS loaded_before=0 loaded_after=0"
+  },
+  {
+    "case": "activation-missing",
+    "report": "ACTIVATION missing PASS loaded_before=0 loaded_after=0"
+  },
+  {
+    "case": "activation-after",
+    "report": "ACTIVATION disabled PASS loaded_before=0 loaded_after=0"
+  },
+  {
+    "case": "static-default",
+    "report": "PASS default"
+  },
+  {
+    "case": "static-selection",
+    "report": "PASS selection"
+  },
+  {
+    "case": "static-mmio",
+    "report": "PASS mmio"
+  },
+  {
+    "case": "static-irq",
+    "report": "PASS irq"
+  },
+  {
+    "case": "static-blitter",
+    "report": "PASS blitter"
+  },
+  {
+    "case": "static-copper",
+    "report": "PASS copper"
+  },
+  {
+    "case": "static-timing",
+    "report": "PASS timing"
+  },
+  {
+    "case": "static-lifecycle",
+    "report": "PASS lifecycle"
+  }
+]
