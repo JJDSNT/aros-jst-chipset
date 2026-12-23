@@ -1,0 +1,8 @@
+StateOfTheArt HD loader (WHDLoad)
+JST Using WHDLoad emulation interface
+
+Exception: LINE-F emulation
+
+Maybe try with NOCACHES set or/and
+MMU=NONE or MMU=LAXIST
+CHIPSET RUN result=0

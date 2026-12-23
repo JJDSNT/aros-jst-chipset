@@ -46,9 +46,8 @@ report errors without silent fallback. Dashed integration in the diagram is
 unfinished; the native screen opened during loader setup is not Rigel playback.
 
 This is an investigative prototype. Its launcher, private ABI, scheduling and
-graphics strategy remain experimental, rather than settled architecture. The
-focus is m68kemu and its optional m68kjit engine; the current selected path uses
-the interpreter. See the [initial research brief](docs/research-brief.md) for
+graphics strategy remain experimental, rather than settled architecture. It uses
+m68kemu's interpreter; the JIT is future work. See the [initial research brief](docs/research-brief.md) for
 alternatives and open architectural questions.
 
 ## Try it
@@ -65,7 +64,8 @@ linux-x86_64 AROS build, go on to:
 ```sh
 make setup AROS_BUILD=/path/to/aros-build   # once
 make check-aros                             # chipset.library and m68kemu inside AROS
-make demo                                   # JST loads State of the Art (TEST mode)
+make demo                                   # also downloads State of the Art; JST loads it (TEST mode)
+make playback                               # attempts the full demo
 ```
 
 `make doctor` shows what is missing on your machine. The [build guide](docs/build.md)
@@ -74,8 +74,10 @@ also covers building inside an AROS source tree with `mmakefile.src`.
 ## What works
 
 JST and the State of the Art slave load and return in JST's `TEST` mode. **The
-demo does not play yet**: it stops while preparing the display. See
-[docs/status.md](docs/status.md) for the tested scope and the next tasks.
+demo does not play yet**: JST takes over the display, then stops at a cache
+instruction that m68kemu does not accept from it, and returns to AROS. See
+[docs/status.md](docs/status.md) for the tested scope, the next tasks and the open
+questions for m68kemu.
 
 ## Documentation
 
@@ -85,7 +87,7 @@ demo does not play yet**: it stops while preparing the display. See
 | [Build guide](docs/build.md) | Requirements, commands and AROS versions |
 | [Status](docs/status.md) | What works and what to do next |
 | [State of the Art example](examples/state-of-the-art/README.md) | The reference demo, its files and the commands inside AROS |
-| [Integration investigation](docs/state-of-the-art-integration.md) | How the prototype works, and the diagnosis of the current blocker |
+| [Integration investigation](docs/state-of-the-art-integration.md) | How the prototype works, the display boundary, and the current blocker |
 | [Adapter](docs/adapter-experiment.md), [native provider](docs/native-experiment.md), [research brief](docs/research-brief.md) | Earlier stages and design background |
 | [Evidence](docs/evidence/README.md) | Recorded test results |
 

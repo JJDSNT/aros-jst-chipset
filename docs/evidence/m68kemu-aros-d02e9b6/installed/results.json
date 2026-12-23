@@ -80,6 +80,10 @@
     "report": "M68K fixture=identity path=RunFile stack=0 result=0 expected=0 ioerr=0 PASS\nM68K fixture=plain path=RunFile stack=0 result=42 expected=42 ioerr=0 PASS\nM68K fixture=plain path=RunHunk stack=0 result=42 expected=42 ioerr=205 PASS\nM68K INTEGRATION default PASS"
   },
   {
+    "case": "m68k-view-default",
+    "report": "M68K fixture=view path=RunFile stack=0 result=103 expected=103 ioerr=0 PASS\nM68K fixture=takeover path=RunFile stack=0 result=48 expected=48 ioerr=0 PASS\nM68K NATIVE VIEW selected=0 before=1 kept=0 PASS\nM68K INTEGRATION view-default PASS"
+  },
+  {
     "case": "m68k-invalid",
     "report": "M68K fixture=plain path=RunFile stack=0 result=-1 expected=-1 ioerr=122 PASS\nM68K fixture=plain path=RunFile stack=0 result=-1 expected=-1 ioerr=122 PASS\nM68K fixture=plain path=RunFile stack=0 result=42 expected=42 ioerr=0 PASS\nM68K INTEGRATION invalid PASS"
   },
@@ -90,6 +94,10 @@
   {
     "case": "m68k-selected",
     "report": "M68K ARGUMENTS65 result=46 expected=46 PASS\nM68K fixture=identity path=RunFile stack=0 result=252 expected=252 ioerr=0 PASS\nM68K fixture=identity path=RunHunk stack=0 result=252 expected=252 ioerr=205 PASS\nM68K fixture=blitter path=RunFile stack=0 result=43 expected=43 ioerr=0 PASS\nM68K fixture=copper path=RunFile stack=0 result=44 expected=44 ioerr=0 PASS\nM68K fixture=irq path=RunFile stack=0 result=45 expected=45 ioerr=0 PASS\nM68K fixture=copper path=RunFile stack=65536 result=44 expected=44 ioerr=0 PASS\nM68K fixture=identity path=RunFile stack=0 result=0 expected=0 ioerr=0 PASS\nM68K INTEGRATION selected PASS"
+  },
+  {
+    "case": "m68k-view",
+    "report": "M68K fixture=view path=RunFile stack=0 result=47 expected=47 ioerr=0 PASS\nM68K fixture=takeover path=RunFile stack=0 result=48 expected=48 ioerr=0 PASS\nM68K NATIVE VIEW selected=1 before=1 kept=1 PASS\nM68K INTEGRATION view PASS"
   },
   {
     "case": "m68k-engine",

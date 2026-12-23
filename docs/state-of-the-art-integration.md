@@ -1,8 +1,8 @@
 # State of the Art integration investigation
 
-Implementation checkpoint: 2026-12-21. The demo is **not functional yet**.
-This document records the prototype mechanics, evidence boundaries, diagnosed
-video-preparation loop and proposed next experiments.
+Updated 2026-12-22. The demo is **not functional yet**. This document records how
+the prototype works, what limits it, and the next experiments. For a short
+overview, start with [the status](status.md).
 
 Use [the build guide](build.md) for requirements and compilation, and
 [the example guide](../examples/state-of-the-art/README.md) for asset preparation,
@@ -26,10 +26,8 @@ The [initial research brief](research-brief.md) retains the original trade-offs.
 
 ## Qualified boundary
 
-The [latest loader/integration evidence](evidence/m68kemu-jst-load/README.md)
-contains 52 independent integration reports and the exact JST/slave `TEST`
-report. Some reports contain several fixture assertions. The evidence record
-provides the per-guest breakdown; stages overlap and their counts are not additive
+The [latest integration evidence](evidence/m68kemu-aros-d02e9b6/README.md)
+gives the checks per guest. Stages overlap, so their counts are not additive
 coverage claims.
 
 The selected execution path is:
@@ -62,8 +60,9 @@ experimental context fixed the actual blitter test. Unselected contexts retain
 
 | Area | Evidence at this checkpoint |
 | --- | --- |
-| JST/slave loading and argument handling | Exact original inputs pass `TEST`; full takeover not reached |
+| JST/slave loading and argument handling | Exact original inputs pass `TEST`; full takeover starts and stops at a cache instruction |
 | Chip RAM, MMIO, Copper, Blitter, IRQ/RTE | Passed independent real-Rigel/68k fixtures; demo-specific coverage not established |
+| Display ownership (`LoadView`, `ActiView`) | Passed a 68k fixture, with a native check that AROS's own display is kept |
 | Bitplanes, sprites and visible frames | No demo playback qualification; native presentation bridge pending |
 | Paula audio DMA/output, CIA/input and F10 | No end-to-end demo qualification; native routing and specific tests pending |
 | CPU/chipset synchronization | Interpreter cycle accounting implemented; fidelity, blocking waits and performance unqualified; selected JIT/auto refused |
@@ -89,79 +88,93 @@ qualify concurrent provider use or non-x86_64 targets.
   CLI client's per-task runtime bases after that client exits. (Until 2026-12-22
   a helper process held a runtime for it.)
 
-## Immediate blocker: native versus guest graphics state
+## Display ownership: LoadView and ActiView
 
-[The full-attempt evidence](evidence/state-of-the-art-video-blocker/README.md)
-is run `run-1797830119768500529`, using the same built artifacts as the passing
-loader run. The bounded attempt was terminated after 45 seconds. It prints the
-WHDLoad loader/interface messages but never reports return or demo playback.
+### What was wrong
 
-The last library calls are:
+JST calls `LoadView(NULL)` and waits until `GfxBase->ActiView` is NULL
+(`src/jst_deg.asm`, label `.wav`). It never became NULL. This is **a general limit
+of m68kemu, not of the emulated chipset**: an unmodified m68kemu gives the same
+result in our reference guest.
 
-| Step | Trace/source observation |
-| --- | --- |
-| OpenScreenTagList | JST requests 320×200×2; the native bridge opens 800×600 |
-| Delay | JST waits 20 native ticks during setup |
-| graphics LoadView, LVO -222 | A1 is NULL; dispatched through a generated native thunk |
-| graphics WaitTOF, LVO -270 | Two calls return |
-| Busy loop | PCs `00bfb5aa`/`00bfb5ae`; opcodes `4aae 0022` and `66fa` |
+m68kemu gives a program its own 68k copy of `GfxBase` and invents a `View` for it
+when it opens a screen. A `View`, unlike a `Screen` or `ViewPort`, has no native
+twin, and `LoadView()` is a generated thunk. As a result:
 
-The loop reads a longword at A6 + 0x22: the shadow graphics base's `ActiView`.
-In the pinned JST source, `src/jst_deg.asm` around lines 349–360 saves the
-previous view/Copper initializer, calls `LoadView(NULL)` and waits until
-`gb_ActiView` becomes NULL. Thus this is a loader video-preparation loop,
-before entering the demo, rather than evidence of a Copper/beam polling fault.
-The watchdog's legacy `vbl 0` field alone is not a measurement of Rigel frames.
+- the call changes the native `GfxBase->ActiView`, and never the program's copy;
+- `LoadView(NULL)` blanks the display of all of AROS;
+- `LoadView(view)` hands 18 big-endian 68k bytes to native code as a native
+  `struct View`. AROS then keeps a pointer into the program's memory, also after
+  the program has ended. This follows from the source; we did not run it.
 
-The pinned m68kemu creates a guest-side view when opening a screen. Its
-generated native `LoadView` call does not bring that shadow value into agreement
-with JST's request. Separately, native AROS `graphics/LoadView` writes the real
-global `GfxBase->ActiView`, so forwarding takeover blindly can also affect the
-host display. The immediate diagnosis is graphics-state incoherence; the
-proposed selected-context virtualization has not been implemented or validated.
+`InitView()`, `MakeVPort()` and `MrgCop()` pass the same raw pointer. `InitView()`
+even writes a native-sized structure over the 68k one.
 
-### Relevant source locations
+### What the patch does
 
-Prepared sources are exported under
-`.work/native/m68kemu/source/rom/m68kemu/`. They are disposable, not the
-authoritative place for edits. Store every upstream hook in the tracked patch,
-and provider changes in `integration/m68kemu/m68kemu_provider.{c,h}`.
+Programs that selected the emulated chipset have a display of their own, so their
+`View` belongs to it. For them only:
 
-- `m68kemu_moira.cpp`: library trap dispatch, manual thunks near line 1341 and
-  generated thunks near line 1412. A selected-only graphics override can be
-  evaluated here, preserving the original dispatch for unselected contexts.
-- `m68kemu_thunks.c`: `M68K_GB_ACTIVIEW` is 34;
-  `note_screen_in_bases` around line 4685 writes a synthetic guest view on
-  screen open. Inspect its interaction with any provider-owned view state.
-  `thunk_gfx_WaitTOF_m` near line 11131 currently uses native waits for selected
-  contexts. Waiting there does not automatically synchronize the shadow base.
-- `m68kemu_shadow.c` / `.h`: shadow layouts and synchronization. Do not assume
-  a whole-base native-to-guest sync preserves virtualized fields.
-- Pinned AROS `rom/graphics/loadview.c`: native `LoadView` updates real
-  `GfxBase->ActiView` under its semaphore. It is not scoped to this 68k guest.
-- JST source is optional investigation input at the pinned JST revision in
-  `sources.lock.json`; the preparer only needs the original executable, not a
-  JST rebuild.
+- `LoadView()` sets the program's `ActiView`, for NULL, the saved View or another
+  View in its memory. The native display is not touched.
+- `RethinkDisplay()`, `RemakeDisplay()` and opening a screen make the View of the
+  program's screens active again. That View keeps one address, so a saved pointer
+  stays valid. Closing a screen clears its ViewPort there, even while NULL is active.
 
-The line numbers are from AROS `37ec9a91d0`, before the patch moved to a newer
-revision. Search by symbol.
+Nothing is cleared in Rigel for NULL: AROS screens are not shown on it, and AROS's
+own m68k version also keeps Copper and DMA as a takeover program set them. That
+version additionally re-enables the vertical blank interrupt, because its
+`WaitTOF()` needs it; ours waits on native AROS, so the patch does not.
+
+All other programs make the same native call as before. The `view` and `takeover`
+[fixtures](../tests/m68kemu/fixtures.py) check both sides, and the `view-default`
+check records today's behaviour on the unmodified m68kemu.
+
+### Open question for the m68kemu maintainers
+
+m68kemu's purpose is to use native AROS services, and the patch departs from that
+for the display of selected programs. Whether the boundary belongs there is their
+decision. The alternative at the root is to give `View` a native twin for every
+program: update the program's `ActiView` after each `LoadView()`, translate the
+View of its screens to Intuition's own, and refuse Views that cannot be
+translated. That also removes the unsafe pointer, but changes programs that did
+not ask for the chipset, so it is not done here.
+
+## Current blocker: cache instructions
+
+[The current attempt](evidence/state-of-the-art-after-loadview/README.md) passes the
+loop and then stops at `CPUSHA BC`, which JST uses to flush the caches in
+supervisor mode. A 68040 executes it; m68kemu reports a Line-F exception.
+
+This is general too. Moira's 68LC040 core traps on CINV, CPUSH and MOVE16, and
+m68kemu carries them out in `willExecute()` through `emulate040()`, but only while
+the Line-F vector is unset or one of its own. JST installs its own handler in every
+exception vector, so it receives an exception that a 68040 would never raise. The
+master branch of 2026-12-22 has the same condition.
+
+A correction would carry out these three instructions first and only pass the
+remaining Line-F instructions to the program's handler. We leave it to m68kemu's
+maintainers, because it affects every program.
+
+### Where to look
+
+Edit the tracked patch or the files beside it. The prepared sources below
+`.work/native/m68kemu/source/rom/m68kemu/` are regenerated on every build.
+
+- `m68kemu_thunks.c`: `thunk_gfx_LoadView_m`, `note_screen_in_bases`.
+- `m68kemu_thunks_gen.c`: `InitView`, `MakeVPort` and `MrgCop` as generated.
+- `m68kemu_moira.cpp`: `willExecute()` and `emulate040()`.
+- `m68kemu_shadow.c`: 68k copies of native structures.
 
 ## Next experiments and completion criteria
 
-1. Evaluate a coherent guest view state for **explicitly selected contexts**.
-   One candidate is intercepting graphics `LoadView` so the emulated view and
-   shadow `ActiView` agree without blanking/replacing the native AROS view.
-   Handle non-NULL restoration and screen lifecycle as well as NULL takeover.
-   Do not special-case the executable name or patch JST's busy loop.
-2. Add a minimal original 68k fixture: save guest view, LoadView(NULL), perform
-   the waits, check the guest field, restore it, and check the native view is
-   unchanged. Include an unselected control to guard existing behavior.
-3. Run `make demo`, then repeat the bounded `make playback`
-   observation. Verify that execution passes the loop and reaches slave/demo
-   code. Diagnose the next observed failure before changing other boundaries.
-   Existing low-memory guards, ExecBase restoration and native blocking waits
-   may matter during takeover; they have not yet been shown to be subsequent
-   blockers and should not be disabled speculatively.
+1. Let CINV, CPUSH and MOVE16 work with the program's own Line-F handler, with a
+   fixture that installs one, runs `CPUSHA` in supervisor mode, and checks that
+   other Line-F instructions still reach the handler.
+2. Run `make playback` again and diagnose the next failure before changing
+   anything else. The trace already shows dropped writes to the vector table at
+   0 to 7 and an unsupported `exec` function -144; neither has been shown to matter.
+3. Decide the display boundary with the maintainers (see the question above).
 4. Complete the Rigel-to-AROS presentation bridge: frame availability and
    lifetime, colour/pixel format, native window/screen ownership, pacing and
    redraw. No completed public provider path for this exists in the current

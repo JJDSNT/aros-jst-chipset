@@ -7,7 +7,7 @@ JST is the intended first consumer, not an ownership assumption in the adapter.
 
 ## Reproduce
 
-Use the [host adapter build instructions](build.md#host-adapter) for requirements,
+Use the [host adapter build instructions](build.md#adapter-tests-on-linux) for requirements,
 commands, individual scenarios and sanitizer configuration. The
 [validation record](evidence/adapter-host.md) preserves the results.
 

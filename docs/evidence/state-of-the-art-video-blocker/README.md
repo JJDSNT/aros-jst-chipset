@@ -1,5 +1,8 @@
 # Full State of the Art attempt: video-preparation blocker
 
+**Superseded:** this loop was corrected on 2026-12-22; see the
+[later attempt](../state-of-the-art-after-loadview/README.md).
+
 Captured on 2026-12-21 from `run-1797830119768500529`. This is a **failed bounded
 full-execution observation**, not a playback qualification. The preceding
 [JST/slave TEST run](../m68kemu-jst-load/demo/results.json) returned successfully.

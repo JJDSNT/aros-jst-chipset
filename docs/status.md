@@ -2,8 +2,8 @@
 
 The goal is complete playback of State of the Art with the original JST on AROS
 m68kemu, followed by a clean return to AROS. **It does not play yet.** JST and the
-slave load and return in `TEST` mode; full execution stops during video
-preparation, before the demo starts.
+slave load and return in `TEST` mode. Full execution takes over the display and then
+stops at a cache instruction, before the demo starts, and returns to AROS.
 
 Checked on 2026-12-22 with AROS `d02e9b6ff6`, hosted x86_64:
 
@@ -12,13 +12,12 @@ Checked on 2026-12-22 with AROS `d02e9b6ff6`, hosted x86_64:
 | Adapter on Linux | 8 scenarios pass |
 | `chipset.library` in AROS | Loading, explicit activation, refusal of missing or incompatible libraries, and unloading pass |
 | m68kemu integration | 68k programs pass for Chip RAM, registers, Copper, Blitter, interrupts and arguments |
+| `LoadView()` and `ActiView` | Pass for selected programs; AROS's own display is kept; other programs behave as before |
 | JST and the State of the Art slave | Load and return in `TEST` mode |
 | Full demo | **Does not play** |
 | Other processors, timing accuracy, speed | Not tested |
 
-`make demo` runs 53 checks for these parts. They passed in three consecutive
-runs, and once with the libraries built inside an AROS source tree instead; see
-the [recorded results](evidence/m68kemu-aros-d02e9b6/README.md).
+`make demo` runs 58 checks for these parts; see the [recorded results](evidence/m68kemu-aros-d02e9b6/README.md).
 
 ## Known AROS problem
 
@@ -31,13 +30,21 @@ after `ChipsetRun` in an interactive Shell, suspect this first.
 
 ## Where to continue
 
-The immediate problem is the guest's view of `GfxBase->ActiView` after
-`LoadView(NULL)`. The [investigation](state-of-the-art-integration.md) has the
-diagnosis, the relevant source locations and the next experiments in order.
-Self-contained tasks from it:
+The [investigation](state-of-the-art-integration.md) has the diagnosis, the source
+locations and the next experiments in order.
 
-1. Coherent `LoadView`/`ActiView` state for explicitly selected contexts, with a
-   small 68k fixture that covers it. This unblocks everything below.
+Two findings are about m68kemu in general, not about the chipset, and need its
+maintainers' view:
+
+- **Cache instructions.** `CPUSHA`, `CINV` and `MOVE16` raise an exception when the
+  program has its own Line-F handler. This is what stops the demo now.
+- **`View` has no native twin.** `LoadView()` never updates the program's
+  `ActiView` and passes 68k memory to native code. The patch corrects this only for
+  programs that selected the chipset.
+
+Self-contained tasks:
+
+1. Cache instructions with a program's own Line-F handler, with a 68k fixture.
 2. Presentation of Rigel frames in an AROS window or screen.
 3. Paula audio output through AROS.
 4. Keyboard input to the emulated CIA, including the slave's F10 exit key.

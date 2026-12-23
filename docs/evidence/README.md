@@ -9,7 +9,8 @@ Counts from successive stages overlap and must not be added as coverage totals.
 | [Host adapter](adapter-host.md) | Eight fixtures against real Rigel, including DMA/IRQ, plus ASan/UBSan/LSan | Passed; no AROS or CPU guest in this stage |
 | [Native provider](adapter-aros.md) and [raw manifest](native-aros/manifest.json) | Loading/ABI, explicit activation, mixed contexts, fixtures through the library, expunge/reload | 35 reports passed in three AROS guests |
 | [First module integration](m68kemu-first-pass/manifest.json) | Earlier 68k execution/MMIO/DMA/IRQ checkpoint | 49 reports passed; historical, superseded by the loader checkpoint |
-| [m68kemu and JST loader on current AROS](m68kemu-aros-d02e9b6/README.md) | The same checks on AROS `d02e9b6ff6`, 2026-12-22 | 53 checks passed, three runs |
+| [Full demo attempt after the LoadView correction](state-of-the-art-after-loadview/README.md) | `make playback`, 2026-12-22 | Passes the `ActiView` loop; stops at `CPUSHA`; no playback |
+| [m68kemu and JST loader on current AROS](m68kemu-aros-d02e9b6/README.md) | The same checks on AROS `d02e9b6ff6`, 2026-12-22 | 58 checks passed |
 | [m68kemu and JST loader](m68kemu-jst-load/README.md) | With AROS `37ec9a91d0`, 2026-12-21: 52 integration reports plus original JST/slave `TEST` | 53 reports passed in five fresh guests; no demo playback claim |
 | [Full demo attempt](state-of-the-art-video-blocker/README.md) | Traced full command and video-preparation loop | Timed out after 45 seconds; no frames/audio/clean exit qualified |
 | [Asset preparation](state-of-the-art-assets.json) | Origins, sizes, hashes, slave metadata, notices and raw-disk layout | Preparation complete; does not imply execution compatibility |

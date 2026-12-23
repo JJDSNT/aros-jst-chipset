@@ -4,10 +4,10 @@ This example uses **State of the Art (Spaceballs, 1992)** with the original
 JST executable and WHDLoad slave. It is the first real workload for the optional
 Rigel-backed `chipset.library` experiment on AROS m68kemu.
 
-**Current result, 2026-12-21:** JST's loader `TEST` mode succeeds. Full execution
-stops during video preparation, before entering the demo. No demo frames,
-audio, F10 exit or complete restoration have been qualified. The following
-procedure reproduces both the successful loader check and that blocker.
+**Current result, 2026-12-22:** JST's loader `TEST` mode succeeds. Full execution
+takes over the display, stops at a cache instruction before the demo starts, and
+returns to AROS. No demo frames, audio or F10 exit have been qualified. The
+following procedure reproduces both.
 
 ## Prerequisites
 
@@ -92,10 +92,8 @@ patched m68kemu, launcher and fixtures, prepares assets into
 `.work/native/stage-demo/`, and installs them in isolated guest layers.
 The standalone preparation above is optional when using this combined command.
 
-The recorded run passed 52 independent integration report groups plus one
-exact JST/slave loader report, across five fresh guests. Reports and exact
-input hashes are in the
-[loader qualification record](../../docs/evidence/m68kemu-jst-load/README.md).
+The checks and exact input hashes are in the
+[recorded results](../../docs/evidence/m68kemu-aros-d02e9b6/README.md).
 This does not establish successful slave takeover or audiovisual execution.
 
 ## Installation and commands inside AROS
@@ -152,22 +150,21 @@ enabled. Its effective AROS command is:
 C:ChipsetRun C:JST StateOfTheArt.Slave
 ```
 
-**Expected at this checkpoint: nonzero harness exit after a timeout.**
-The printed run directory contains `demo-full/boot.log` and
-`demo-full/upper/sota-full.log`. The last calls are `LoadView(NULL)` and two
-`WaitTOF` calls, followed by JST's wait for the shadow `GfxBase->ActiView` to
-become NULL. See the [technical diagnosis and next experiments](../../docs/state-of-the-art-integration.md#immediate-blocker-native-versus-guest-graphics-state)
-and [preserved trace/startup/manifests](../../docs/evidence/state-of-the-art-video-blocker/README.md).
+**Expected at this checkpoint: JST reports `Exception: LINE-F emulation` and
+returns**, and the harness prints an `OBSERVED` marker. That marker, and
+`CHIPSET RUN result=0`, only record that the command returned; the demo did not
+run. The printed run directory contains `demo-full/boot.log` and
+`demo-full/upper/sota-full.log`. See the
+[diagnosis](../../docs/state-of-the-art-integration.md#current-blocker-cache-instructions)
+and the [recorded attempt](../../docs/evidence/state-of-the-art-after-loadview/README.md).
 
-The harness terminates its own guest/display process group and unmounts the
-overlay after the timeout. That forced stop is not a successful demo exit or
-a restoration test. Even a future `OBSERVED` marker only records command return;
-it does not qualify frames or audio.
+If a later attempt hangs, the harness stops its guest after the time limit. That
+is not a successful demo exit or a restoration test.
 
 ## Exit and remaining qualification
 
 The slave's intended exit key is **F10**. Its input path is not validated here
-and cannot be relied on to escape the current setup loop. Use the bounded
+and cannot be relied on. Use the bounded
 harness for the recorded failure; interactive guest execution may need to be
 stopped externally.
 
