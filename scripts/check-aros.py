@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / ".work"
 BUILD = ROOT / ".work/native"
 RUNS = ROOT / ".work/runs"
-SCENARIOS = ("default", "selection", "mmio", "irq", "blitter", "copper", "timing", "lifecycle")
+SCENARIOS = ("default", "selection", "mmio", "irq", "blitter", "copper", "timing", "frame", "lifecycle")
 # What the build and guests use from a pair; any AROS revision providing it may be tried.
 PAIR_FILES = ("bin/x86_64-aros-gcc", "bin/x86_64-aros-g++", "bin/x86_64-aros-ar", "bin/x86_64-aros-ranlib",
               "guest/Developer/lib/libautoinit.a", "guest/boot/linux/AROSBootstrap",
@@ -67,7 +67,7 @@ def build(pair, generator, aros_source, m68kemu=False, state_of_the_art=False):
             ("sh", ROOT / "scripts/fetch-sources.sh", "rigel"),
             ("cmake", "-S", ROOT, "-B", BUILD,
              f"-DCMAKE_TOOLCHAIN_FILE={ROOT / 'cmake/aros-x86_64.cmake'}",
-             f"-DCHIPSET_AROS_PAIR={pair}", "-DCMAKE_BUILD_TYPE=Debug", "-DCHIPSET_SANITIZERS=OFF"),
+             f"-DCHIPSET_AROS_PAIR={pair}", "-DCMAKE_BUILD_TYPE=Release", "-DCHIPSET_SANITIZERS=OFF"),
             ("cmake", "--build", BUILD, "--parallel", "2"),
             ("sh", ROOT / "scripts/build-resident.sh", pair, generator, BUILD),
         )
@@ -130,9 +130,10 @@ def cases(variant, m68kemu=False):
     def emulated(mode, label=None):
         return (f"C:chipset-m68kemu-tests {mode}", f"m68k-{label or mode}", f"M68K INTEGRATION {mode} PASS")
     if variant == "demo-full":
-        return [("C:ChipsetRun C:JST StateOfTheArt.Slave", "sota-full", "CHIPSET RUN result=0")]
+        return [("C:ChipsetRun WINDOW C:JST StateOfTheArt.Slave", "sota-full", "CHIPSET RUN result=0")]
     if variant == "demo":
-        return [("C:ChipsetRun C:JST StateOfTheArt.Slave TEST", "sota-test", "Test mode, exiting")]
+        return [("C:ChipsetRun C:JST StateOfTheArt.Slave TEST", "sota-test", "Test mode, exiting"),
+                ("C:ChipsetRun WINDOW C:JST StateOfTheArt.Slave TEST", "sota-test-window", "Test mode, exiting")]
     if variant == "reference":
         return [activation("disabled", "before"), emulated("default"), emulated("view-default"), activation("disabled", "after")]
     commands = [activation("disabled", "before"), activation("invalid")]
@@ -154,7 +155,7 @@ def cases(variant, m68kemu=False):
         if variant in ("absent", "incompatible"):
             commands.append(emulated("missing" if variant == "absent" else "incompatible"))
         else:
-            commands += [emulated("selected"), emulated("view"), emulated("engine"), emulated("default", "default-after")]
+            commands += [emulated("selected"), ("C:chipset-window-tests", "window", "WINDOW PASS"), emulated("view"), emulated("engine"), emulated("default", "default-after")]
     return commands
 
 
@@ -168,11 +169,11 @@ def stop(process):
             process.wait(timeout=3)
 
 
-def boot(guest, output, commands):
+def boot(guest, output, commands, watch=False):
     startup = ["FailAt 21", "Stack 1048576", "Assign ENV: RAM:", "Assign T: RAM:"]
     if output.name.startswith("demo"):
         startup.append("CD SYS:Demos/StateOfTheArt")
-    if output.name == "demo-full":
+    if output.name == "demo-full" and not watch:
         startup.append("Set M68KEMU_TRACE 1")
     (guest / "S/Tests").write_text("".join(f"{command} >SYS:{label}.log\n" for command, label, _ in commands))
     startup.append("C:chipset-run-tests S:Tests")
@@ -181,18 +182,21 @@ def boot(guest, output, commands):
     config = guest / "boot/linux/AROSBootstrap.conf"
     config.write_text(config.read_text() + "\nmemory 192\n")
     environment = dict(os.environ)
-    environment.pop("DISPLAY", None)
-    environment.pop("WAYLAND_DISPLAY", None)
+    display = []
+    if not watch:
+        environment.pop("DISPLAY", None)
+        environment.pop("WAYLAND_DISPLAY", None)
+        display = ["xvfb-run", "-a", "-s", "-screen 0 1280x1024x24"]
     log_path = output / "boot.log"
     with log_path.open("wb") as log:
         process = subprocess.Popen(
-            ["xvfb-run", "-a", sys.executable, str(Path(__file__).resolve()), "--bootstrap", str(guest)],
+            [*display, sys.executable, str(Path(__file__).resolve()), "--bootstrap", str(guest)],
             cwd=output, env=environment,
             stdin=subprocess.PIPE, stdout=log, stderr=log, start_new_session=True)
         try:
             process.stdin.write(b"Execute S:Startup-Sequence\nEndCLI\n")
             process.stdin.close()
-            deadline = time.monotonic() + GUEST_TIMEOUT
+            deadline = time.monotonic() + (float("inf") if watch else GUEST_TIMEOUT)
             while process.poll() is None and time.monotonic() < deadline:
                 if CRASH.search(log_path.read_text(errors="replace")):
                     raise RuntimeError(f"Guest crash: {log_path}")
@@ -248,7 +252,7 @@ def guest_worker(run_dir, variant):
             # Hide any future library in the reference lower layer, without
             # altering that layer. Today the reference has none.
             (guest / "Libs/chipset.library").unlink(missing_ok=True)
-        results = boot(guest, output, cases(variant, m68kemu))
+        results = boot(guest, output, cases(variant, m68kemu), manifest.get("watch", False))
         if not variant.startswith("demo"):
             before = (output / "activation-before.log").read_text()
             if "loaded_before=0 loaded_after=0" not in before:
@@ -289,6 +293,7 @@ def main():
     parser.add_argument("--m68kemu", action="store_true", help="build/test the private m68kemu integration proposal")
     parser.add_argument("--state-of-the-art", action="store_true", help="also prepare and attempt JST's demo test mode")
     parser.add_argument("--playback", action="store_true", help="observe a bounded full demo attempt; does not imply qualification")
+    parser.add_argument("--watch", action="store_true", help="playback on your own X display, until its window is closed")
     parser.add_argument("--worker", type=Path, help=argparse.SUPPRESS)
     parser.add_argument("--variant", choices=("absent", "incompatible", "installed", "reference", "demo", "demo-full"), help=argparse.SUPPRESS)
     parser.add_argument("--bootstrap", type=Path, help=argparse.SUPPRESS)
@@ -300,6 +305,10 @@ def main():
         disk_check()
         guest_worker(args.worker.resolve(strict=True), args.variant)
         return
+    if args.watch:
+        if not os.environ.get("DISPLAY"):
+            raise RuntimeError("--watch needs an X display (DISPLAY is not set)")
+        args.playback = True
     if args.playback:
         args.state_of_the_art = True
     if args.state_of_the_art:
@@ -355,6 +364,7 @@ def main():
             "m68kemu": args.m68kemu,
             "state_of_the_art": args.state_of_the_art,
             "playback_observation": args.playback,
+            "watch": args.watch,
         }
         (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
         print(f"AROS evidence: {run_dir}", flush=True)

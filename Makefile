@@ -1,7 +1,7 @@
 # Standalone entry point: works from a plain clone. Inside an AROS source tree,
 # mmakefile.src builds the same library with AROS's own build system.
 .DEFAULT_GOAL := help
-.PHONY: help doctor test setup library check-aros demo playback patch-aros clean
+.PHONY: help doctor test setup library check-aros demo playback watch patch-aros clean
 
 CHECK_AROS = python3 scripts/check-aros.py $(ARGS)
 
@@ -15,7 +15,8 @@ help:
 	@echo "make library      build chipset.library, m68kemu.library and ChipsetRun"
 	@echo "make check-aros   library, plus tests inside AROS"
 	@echo "make demo         check-aros, plus JST loading State of the Art (TEST mode)"
-	@echo "make playback     attempt the full demo; stops at a known blocker"
+	@echo "make playback     attempt the full demo without a display, for a limited time"
+	@echo "make watch        run the full demo on your display until you close its window"
 	@echo
 	@echo "In an AROS source tree:"
 	@echo "make patch-aros AROS_SOURCE=dir          add the provider to its rom/m68kemu"
@@ -43,6 +44,9 @@ demo:
 
 playback:
 	$(CHECK_AROS) --playback
+
+watch:
+	$(CHECK_AROS) --watch
 
 patch-aros:
 	@test -n "$(AROS_SOURCE)" || { echo "Usage: make patch-aros AROS_SOURCE=dir" >&2; exit 2; }

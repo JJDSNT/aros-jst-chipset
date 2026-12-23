@@ -147,6 +147,33 @@ bool chipset_sync(Chipset *chipset, uint64_t time_cck)
     return !chipset->memory_fault;
 }
 
+bool chipset_frame(const Chipset *chipset, struct ChipsetFrame *frame)
+{
+    rigel_frame_t source;
+
+    if (chipset == NULL || frame == NULL || chipset->rigel == NULL ||
+        !rigel_get_frame(chipset->rigel, &source) || source.pixels == NULL ||
+        source.format != RIGEL_PIXEL_RGBA8888) {
+        return false;
+    }
+    rigel_denise_video_desc_t video;
+    if (!rigel_denise_get_video_desc(chipset->rigel, &video)) {
+        return false;
+    }
+    frame->pixels = source.pixels;
+    frame->format = CHIPSET_PIXEL_XRGB32;
+    frame->field = (source.flags & RIGEL_FRAME_INTERLACE_ODD) ? CHIPSET_FIELD_ODD :
+        (source.flags & RIGEL_FRAME_INTERLACE_EVEN) ? CHIPSET_FIELD_EVEN : CHIPSET_FIELD_NONE;
+    /* Rigel does not report the resolution. A low resolution display window
+     * is never this wide; a high resolution one narrower than this is missed. */
+    frame->hires = video.display_width > 512u;
+    frame->width = source.width;
+    frame->height = source.height;
+    frame->pitch = source.pitch;
+    frame->number = source.frame_count;
+    return true;
+}
+
 static enum ChipsetAccess access_result(rigel_mmio_result_t result)
 {
     switch (result) {

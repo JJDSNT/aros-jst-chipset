@@ -21,6 +21,7 @@ FILES = {
     "integration/m68kemu/m68kemu_provider.h": "m68kemu_provider.h",
     "native/client.c": "m68kemu_chipset_client.c",
     "native/chipset_native.h": "chipset_native.h",
+    "native/chipset_frames.h": "chipset_frames.h",
     "include/chipset.h": "chipset.h",
     "include/chipset_provider.h": "chipset_provider.h",
     ".work/rigel/include/rigel/rigel_events.h": "rigel/rigel_events.h",

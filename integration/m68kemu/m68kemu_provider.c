@@ -8,11 +8,13 @@
 
 #include "m68kemu_intern.h"
 #include "chipset_native.h"
+#include "chipset_frames.h"
 
 struct M68KChipsetProvider {
     struct ChipsetConnection connection;
     Chipset *chipset;
     struct M68KEmuContext *host;
+    const struct ChipsetFrameSink *sink;
     UQUAD time_cck;
     ULONG accesses, dma_writes, irq_changes;
     UBYTE cycle_phase, ipl;
@@ -26,8 +28,44 @@ AROS_LH1(ULONG, ChipsetExperimentABI,
 {
     AROS_LIBFUNC_INIT
     (void)M68KEmuBase;
-    return requested == 1u ? 0x43535001u : 0u;
+    return requested == CHIPSET_EXPERIMENT_VERSION ? CHIPSET_EXPERIMENT_MAGIC : 0u;
     AROS_LIBFUNC_EXIT
+}
+
+/* Receivers of frames, each for the programs its own task runs. The caller
+ * keeps the sink until it has removed it, after its program returned. */
+static struct ChipsetFrameSink *sinks;
+
+AROS_LH2(ULONG, ChipsetExperimentFrames,
+    AROS_LHA(APTR, sink, A0),
+    AROS_LHA(ULONG, add, D0),
+    struct M68KEmuLibBase *, M68KEmuBase, 8, M68kemu)
+{
+    AROS_LIBFUNC_INIT
+    struct ChipsetFrameSink **link = &sinks;
+    (void)M68KEmuBase;
+    Forbid();
+    while (*link != NULL && *link != sink)
+        link = &(*link)->next;
+    if (add && *link == NULL) {
+        ((struct ChipsetFrameSink *)sink)->next = NULL;
+        *link = sink;
+    } else if (!add && *link != NULL) {
+        *link = (*link)->next;
+    }
+    Permit();
+    return TRUE;
+    AROS_LIBFUNC_EXIT
+}
+
+static const struct ChipsetFrameSink *own_sink(void)
+{
+    struct ChipsetFrameSink *sink;
+    Forbid();
+    for (sink = sinks; sink != NULL && sink->task != FindTask(NULL); sink = sink->next)
+        ;
+    Permit();
+    return sink;
 }
 
 static void provider_failed(struct M68KEmuContext *ctx, const char *reason)
@@ -121,6 +159,7 @@ LONG m68k_provider_select(struct M68KEmuContext *ctx)
         return -1;
     }
     provider->host = ctx;
+    provider->sink = own_sink();
     ctx->chipset_provider = provider;
     enum ChipsetConnectResult result =
         chipset_native_connect(&provider->connection, CHIPSET_PROFILE_RIGEL);
@@ -228,6 +267,16 @@ void m68k_provider_cycles(struct M68KEmuContext *ctx, UQUAD cpu_cycles)
             return;
         }
         provider->time_cck = next;
+        if (provider->sink != NULL &&
+            (provider->connection.provider->state(provider->chipset).events & RIGEL_EVENT_FRAME_READY)) {
+            struct ChipsetFrame frame;
+            if (provider->connection.provider->frame(provider->chipset, &frame) &&
+                !provider->sink->frame(provider->sink->opaque, &frame)) {
+                m68k_log(ctx, "chipset: the receiver of the frames ended the program");
+                m68k_program_stop(ctx, FALSE);
+                return;
+            }
+        }
     }
     m68k_provider_refresh(ctx);
 }

@@ -1,0 +1,23 @@
+#ifndef CHIPSET_WINDOW_H
+#define CHIPSET_WINDOW_H
+
+#include <exec/types.h>
+#include "chipset_frames.h"
+
+/* Presents frames in a window on the default public screen, from a process of
+ * its own: the caller is busy running the 68k program. */
+struct ChipsetWindow;
+
+struct ChipsetWindowTotals {
+    ULONG received, presented;
+    BOOL closed;                    /* by the user */
+};
+
+/* NULL when there is no window; *reason says why. */
+struct ChipsetWindow *chipset_window_open(CONST_STRPTR title, const char **reason);
+/* A ChipsetFrameSink frame() function; opaque is the ChipsetWindow. */
+BOOL chipset_window_frame(void *opaque, const struct ChipsetFrame *frame);
+/* Returns after the window and its process are gone. */
+void chipset_window_close(struct ChipsetWindow *window, struct ChipsetWindowTotals *totals);
+
+#endif

@@ -14,6 +14,7 @@ static const struct ChipsetProvider *provider;
 #define chipset_sync provider->sync
 #define chipset_read provider->read
 #define chipset_write provider->write
+#define chipset_frame provider->frame
 #endif
 
 #define CHECK(expr) do { \
@@ -281,6 +282,36 @@ static void test_timing(void)
     fixture_close(f);
 }
 
+static void test_frame(void)
+{
+    const uint64_t frame_cck = 227u * 313u;
+    struct ChipsetFrame frame;
+    struct Fixture *f = fixture_open(0x80000u);
+    unsigned ready = 0u;
+
+    write_reg(f, 0u, 0x08eu, 0x2c81u); /* the standard PAL display window */
+    write_reg(f, 0u, 0x090u, 0x2cc1u);
+    write_reg(f, 0u, 0x180u, 0x0f80u); /* COLOR00 */
+    uint64_t now = 0u;
+    while (now < 3u * frame_cck) {
+        now += 227u;
+        CHECK(chipset_sync(f->chipset, now));
+        if (chipset_state(f->chipset).events & RIGEL_EVENT_FRAME_READY) {
+            ++ready;
+        }
+    }
+    CHECK(ready >= 2u);
+    CHECK(chipset_frame(f->chipset, &frame));
+    CHECK(frame.format == CHIPSET_PIXEL_XRGB32 && frame.field == CHIPSET_FIELD_NONE && !frame.hires);
+    CHECK(frame.width >= 320u && frame.height >= 200u && frame.number >= 2u);
+    CHECK(frame.pitch >= frame.width * sizeof(uint32_t));
+    const uint32_t *row = (const uint32_t *)(const void *)
+        ((const uint8_t *)frame.pixels + (frame.height / 2u) * frame.pitch);
+    CHECK(row[frame.width / 2u] == 0x00ff8800u);
+    CHECK(!chipset_frame(NULL, &frame) && !chipset_frame(f->chipset, NULL));
+    fixture_close(f);
+}
+
 static void test_lifecycle(void)
 {
     for (size_t i = 0; i < 16u; ++i) {
@@ -312,7 +343,8 @@ int main(int argc, char **argv)
         {"default", test_default}, {"selection", test_selection},
         {"mmio", test_mmio}, {"irq", test_irq},
         {"blitter", test_blitter}, {"copper", test_copper},
-        {"timing", test_timing}, {"lifecycle", test_lifecycle}
+        {"timing", test_timing}, {"frame", test_frame},
+        {"lifecycle", test_lifecycle}
     };
     if (argc == 2) {
         for (size_t i = 0; i < sizeof(tests) / sizeof(tests[0]); ++i) {

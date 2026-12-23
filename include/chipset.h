@@ -46,6 +46,30 @@ struct ChipsetState {
     bool memory_fault;
 };
 
+enum ChipsetPixelFormat {
+    CHIPSET_PIXEL_XRGB32 = 1
+};
+
+enum ChipsetField {
+    CHIPSET_FIELD_NONE = 0, /* not interlaced */
+    CHIPSET_FIELD_ODD,
+    CHIPSET_FIELD_EVEN
+};
+
+/* The last completed frame: the visible part of the raster, whose size follows
+ * the program's display window. A receiver must refuse a format it does not know.
+ * CHIPSET_PIXEL_XRGB32 pixels are 0x00RRGGBB values in the host's byte
+ * order (Rigel's documentation says 0xRRGGBBAA) and belong to the core. */
+struct ChipsetFrame {
+    const uint32_t *pixels; /* valid until the next sync, access or reset */
+    enum ChipsetPixelFormat format;
+    enum ChipsetField field; /* the rows are always one field, not both */
+    bool hires;             /* pixels half as wide; derived from the width */
+    uint32_t width, height;
+    uint32_t pitch;         /* bytes from one row to the next */
+    uint64_t number;        /* gaps are frames nobody asked for */
+};
+
 /* Zeroed configuration leaves all accesses for the existing backend. Explicit
  * Rigel selection fails with NULL on bad config/allocation, without fallback. */
 Chipset *chipset_open(const struct ChipsetConfig *config);
@@ -57,6 +81,10 @@ struct ChipsetState chipset_state(const Chipset *chipset);
  * Reject backward time or a delta > UINT32_MAX without advancing the core.
  * Hosts must honour deadlines for IRQ/event ordering; this is not a scheduler. */
 bool chipset_sync(Chipset *chipset, uint64_t time_cck);
+
+/* Ask after an operation reports RIGEL_EVENT_FRAME_READY. False without a
+ * Rigel core, or when the display window of the frame is empty. */
+bool chipset_frame(const Chipset *chipset, struct ChipsetFrame *frame);
 
 /* Synchronize before MMIO, using CPU-visible addresses and logical big-endian
  * values. An unhandled read preserves *value. Only UNMAPPED permits forwarding
