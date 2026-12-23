@@ -7,7 +7,7 @@ video-preparation loop and proposed next experiments.
 Use [the build guide](build.md) for requirements and compilation, and
 [the example guide](../examples/state-of-the-art/README.md) for asset preparation,
 installation, commands and reproduction of the blocker. Detailed outputs remain
-in [the evidence records](../AI_context/evidence/README.md).
+in [the evidence records](evidence/README.md).
 
 ## Architectural status
 
@@ -26,7 +26,7 @@ The [initial research brief](research-brief.md) retains the original trade-offs.
 
 ## Qualified boundary
 
-The [latest loader/integration evidence](../AI_context/evidence/m68kemu-jst-load/README.md)
+The [latest loader/integration evidence](evidence/m68kemu-jst-load/README.md)
 contains 52 independent integration reports and the exact JST/slave `TEST`
 report. Some reports contain several fixture assertions. The evidence record
 provides the per-guest breakdown; stages overlap and their counts are not additive
@@ -85,12 +85,13 @@ qualify concurrent provider use or non-x86_64 targets.
   `functionlist`. A separate `cfunctionlist` caused generated vector numbering
   to replace `RunFile`. The builder now asserts RunHunk/5, RunFile/6 and
   ChipsetExperimentABI/7, and default tests check real RunFile execution too.
-- The native provider has its own CRT-owner helper process, so it does not
-  retain the first CLI client's per-task runtime bases after that client exits.
+- The native provider uses no C runtime library, so it does not retain the first
+  CLI client's per-task runtime bases after that client exits. (Until 2026-12-22
+  a helper process held a runtime for it.)
 
 ## Immediate blocker: native versus guest graphics state
 
-[The full-attempt evidence](../AI_context/evidence/state-of-the-art-video-blocker/README.md)
+[The full-attempt evidence](evidence/state-of-the-art-video-blocker/README.md)
 is run `run-1797830119768500529`, using the same built artifacts as the passing
 loader run. The bounded attempt was terminated after 45 seconds. It prints the
 WHDLoad loader/interface messages but never reports return or demo playback.
@@ -122,7 +123,7 @@ proposed selected-context virtualization has not been implemented or validated.
 ### Relevant source locations
 
 Prepared sources are exported under
-`.work/aros-codex/m68kemu/source/rom/m68kemu/`. They are disposable, not the
+`.work/native/m68kemu/source/rom/m68kemu/`. They are disposable, not the
 authoritative place for edits. Store every upstream hook in the tracked patch,
 and provider changes in `integration/m68kemu/m68kemu_provider.{c,h}`.
 
@@ -140,10 +141,10 @@ and provider changes in `integration/m68kemu/m68kemu_provider.{c,h}`.
   `GfxBase->ActiView` under its semaphore. It is not scoped to this 68k guest.
 - JST source is optional investigation input at the pinned JST revision in
   `sources.lock.json`; the preparer only needs the original executable, not a
-  JST rebuild. A local read-only checkout used during investigation was
-  `.work/aros-codex/jst`.
+  JST rebuild.
 
-Line numbers refer to this checkpoint and can shift. Search by symbol.
+The line numbers are from AROS `37ec9a91d0`, before the patch moved to a newer
+revision. Search by symbol.
 
 ## Next experiments and completion criteria
 
@@ -155,7 +156,7 @@ Line numbers refer to this checkpoint and can shift. Search by symbol.
 2. Add a minimal original 68k fixture: save guest view, LoadView(NULL), perform
    the waits, check the guest field, restore it, and check the native view is
    unchanged. Include an unselected control to guard existing behavior.
-3. Rebuild and run `--state-of-the-art`, then repeat the bounded `--playback`
+3. Run `make demo`, then repeat the bounded `make playback`
    observation. Verify that execution passes the loop and reaches slave/demo
    code. Diagnose the next observed failure before changing other boundaries.
    Existing low-memory guards, ExecBase restoration and native blocking waits
@@ -183,13 +184,12 @@ scheduling strategy is implemented and tested.
 
 The [example guide](../examples/state-of-the-art/README.md#reproduce-the-full-execution-blocker)
 provides the bounded reproduction procedure and expected timeout. The
-[build guide](build.md#qualified-inputs-and-current-path-dependencies) records
-exact source/SDK inputs, path dependencies and portability follow-up.
+[build guide](build.md#pinned-inputs) records
+the pinned inputs and the supported ways to build.
 
 The tracked module patch and adjacent provider files are authoritative. No
 editing helper in `/tmp` is needed. Prepared sources and build products are
-disposable; captured [evidence](../AI_context/evidence/README.md) is retained in
-Git. External Git objects, SDK/image and `genmodule` must still be provisioned.
-Workspace ownership and central AROS workflow instructions are in
+disposable; captured [evidence](evidence/README.md) is retained in
+Git. You supply the hosted AROS build; everything else is fetched. Workspace ownership and central AROS workflow instructions are in
 [AGENTS.md](../AGENTS.md); no related upstream modification or submission is
 implied by these experiments.

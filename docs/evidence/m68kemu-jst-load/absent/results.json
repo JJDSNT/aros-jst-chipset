@@ -1,0 +1,66 @@
+[
+  {
+    "case": "activation-before",
+    "report": "ACTIVATION disabled PASS loaded_before=0 loaded_after=0"
+  },
+  {
+    "case": "activation-invalid",
+    "report": "ACTIVATION invalid PASS loaded_before=0 loaded_after=0"
+  },
+  {
+    "case": "activation-missing",
+    "report": "ACTIVATION missing PASS loaded_before=0 loaded_after=0"
+  },
+  {
+    "case": "activation-after",
+    "report": "ACTIVATION disabled PASS loaded_before=0 loaded_after=0"
+  },
+  {
+    "case": "static-default",
+    "report": "PASS default"
+  },
+  {
+    "case": "static-selection",
+    "report": "PASS selection"
+  },
+  {
+    "case": "static-mmio",
+    "report": "PASS mmio"
+  },
+  {
+    "case": "static-irq",
+    "report": "PASS irq"
+  },
+  {
+    "case": "static-blitter",
+    "report": "PASS blitter"
+  },
+  {
+    "case": "static-copper",
+    "report": "PASS copper"
+  },
+  {
+    "case": "static-timing",
+    "report": "PASS timing"
+  },
+  {
+    "case": "static-lifecycle",
+    "report": "PASS lifecycle"
+  },
+  {
+    "case": "m68k-default",
+    "report": "M68K fixture=identity path=RunFile stack=0 result=0 expected=0 ioerr=0 PASS\nM68K fixture=plain path=RunFile stack=0 result=42 expected=42 ioerr=0 PASS\nM68K fixture=plain path=RunHunk stack=0 result=42 expected=42 ioerr=205 PASS\nM68K INTEGRATION default PASS"
+  },
+  {
+    "case": "m68k-invalid",
+    "report": "M68K fixture=plain path=RunFile stack=0 result=-1 expected=-1 ioerr=122 PASS\nM68K fixture=plain path=RunFile stack=0 result=-1 expected=-1 ioerr=122 PASS\nM68K fixture=plain path=RunFile stack=0 result=42 expected=42 ioerr=0 PASS\nM68K INTEGRATION invalid PASS"
+  },
+  {
+    "case": "m68k-arguments",
+    "report": "M68K ARGUMENTS65 result=46 expected=46 PASS\nM68K INTEGRATION arguments PASS"
+  },
+  {
+    "case": "m68k-missing",
+    "report": "M68K fixture=plain path=RunFile stack=0 result=-1 expected=-1 ioerr=122 PASS\nM68K fixture=plain path=RunHunk stack=0 result=-1 expected=-1 ioerr=122 PASS\nM68K fixture=plain path=RunFile stack=0 result=42 expected=42 ioerr=0 PASS\nM68K INTEGRATION missing PASS"
+  }
+]

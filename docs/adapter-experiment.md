@@ -9,7 +9,7 @@ JST is the intended first consumer, not an ownership assumption in the adapter.
 
 Use the [host adapter build instructions](build.md#host-adapter) for requirements,
 commands, individual scenarios and sanitizer configuration. The
-[validation record](../AI_context/evidence/adapter-host.md) preserves the results.
+[validation record](evidence/adapter-host.md) preserves the results.
 
 This document describes the first adapter boundary. The later
 [m68kemu/JST investigation](state-of-the-art-integration.md) records what has

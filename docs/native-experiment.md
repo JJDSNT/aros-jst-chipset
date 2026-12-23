@@ -58,12 +58,10 @@ already accepts a corresponding option.
 - [`native/client.c`](../native/client.c) and
   [`native/chipset_native.h`](../native/chipset_native.h) implement explicit
   connection and release.
-- [`native/runtime.c`](../native/runtime.c) gives the resident provider its own
-  AROS C runtime bases. AROS's C runtime is per task; borrowing the first CLI
-  command's bases would be unsafe after that command exits. A small native
-  helper process owns the CRT until library expunge. It does not execute a 68k
-  CPU or emulate guest hardware. This follows the owner-held CRT approach
-  already exercised in the local inference project.
+- [`native/runtime.c`](../native/runtime.c) supplies the few C functions the
+  library needs, using Exec only. AROS's C runtime bases belong to the program
+  that opened them, so a library that outlives its callers must not borrow them.
+  Until 2026-12-22 a helper process held a runtime for the library instead.
 
 The adapter and unmodified Rigel core are linked into the library. The clients
 link the loader, not a second copy of the chipset. After an explicit connection,
@@ -74,15 +72,14 @@ concurrent provider use has not been qualified.
 
 ## Reproduce
 
-Follow [the native build instructions](build.md#native-provider-and-m68kemu).
-Running the driver without `--m68kemu` or demo options reproduces this native-only
-stage. The build guide lists requirements, path overrides, output locations,
-overlay isolation, storage preflight and cache-reuse instructions.
+Follow [the native build instructions](build.md#tests-inside-your-aros).
+`python3 scripts/check-aros.py`, without other options, reproduces this native-only
+stage.
 
 ## Recorded results
 
-The [native validation record](../AI_context/evidence/adapter-aros.md) and
-[captured results](../AI_context/evidence/native-aros/manifest.json) preserve the
+The [native validation record](evidence/adapter-aros.md) and
+[captured results](evidence/native-aros/manifest.json) preserve the
 inputs and outputs outside disposable build directories.
 
 | Fresh guest | Checks | Result |

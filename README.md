@@ -51,71 +51,48 @@ focus is m68kemu and its optional m68kjit engine; the current selected path uses
 the interpreter. See the [initial research brief](docs/research-brief.md) for
 alternatives and open architectural questions.
 
-## What works, and what remains
-
-At the **2026-12-21 checkpoint**, the original JST and State of the Art slave
-load and return successfully in JST's `TEST` mode. **Full demo playback remains
-blocked during video preparation, before entering the demo.**
-
-| Boundary | Qualified result |
-| --- | --- |
-| Adapter and native provider | Real-Rigel fixtures and native library lifecycle/activation checks pass |
-| m68kemu integration | Independent 68k fixtures pass for execution, arguments, shared Chip RAM, MMIO, Copper, Blitter and IRQ handling |
-| Original JST/slave | Loader-only `TEST` passes; 53 reports in the combined integration/loader checkpoint |
-| Full audiovisual demo | Not qualified: `LoadView`/shadow `ActiView` setup loop; presentation, audio, input/F10 and full restoration remain pending |
-
-Fixture coverage is separate from demo coverage. CPU/chipset timing fidelity,
-blocking native waits and performance remain unqualified; selected JIT/auto is
-refused. The qualified target is hosted x86_64 AROS. See the
-[investigation and qualification scope](docs/state-of-the-art-integration.md)
-and [evidence index](AI_context/evidence/README.md) for precise limits.
-
-## Running the First Demo — State of the Art
-
-Prepare the environment using [Building and testing](docs/build.md), then
-follow the [reference demo guide](examples/state-of-the-art/README.md) for
-original downloads, installation and the bounded full-execution attempt.
-The current scripts require the documented SDK/image, generator and source
-paths; a clean AROS installation alone is not sufficient yet.
-
-From the repository root, with those prerequisites in place:
+## Try it
 
 ```sh
-python3 scripts/check-aros.py --state-of-the-art
+git clone https://github.com/JJDSNT/aros-jst-chipset
+cd aros-jst-chipset
+make test
 ```
 
-This builds the components, prepares pinned original assets and runs the
-integration and loader checks. In the prepared AROS guest, the loader command is:
+That needs only Linux, CMake and a C/C++ compiler. With your own hosted
+linux-x86_64 AROS build, go on to:
 
-```text
-CD SYS:Demos/StateOfTheArt
-C:ChipsetRun C:JST StateOfTheArt.Slave TEST
+```sh
+make setup AROS_BUILD=/path/to/aros-build   # once
+make check-aros                             # chipset.library and m68kemu inside AROS
+make demo                                   # JST loads State of the Art (TEST mode)
 ```
 
-Expected: `Test mode, exiting` and `CHIPSET RUN result=0`. Removing `TEST`
-currently reaches the documented blocker; it does not produce a working demo.
-The example guide explains reproduction and termination of that attempt.
+`make doctor` shows what is missing on your machine. The [build guide](docs/build.md)
+also covers building inside an AROS source tree with `mmakefile.src`.
 
-## Documentation and contributing
+## What works
+
+JST and the State of the Art slave load and return in JST's `TEST` mode. **The
+demo does not play yet**: it stops while preparing the display. See
+[docs/status.md](docs/status.md) for the tested scope and the next tasks.
+
+## Documentation
 
 | Document | Purpose |
 | --- | --- |
-| [Build guide](docs/build.md) | Dependencies, qualified inputs, builds, tests and portability constraints |
-| [State of the Art example](examples/state-of-the-art/README.md) | Asset preparation, AROS installation, commands, expected results and exit |
-| [Integration investigation](docs/state-of-the-art-integration.md) | Prototype mechanics, video diagnosis, decisions and next experiments |
-| [Adapter](docs/adapter-experiment.md) and [native provider](docs/native-experiment.md) | Earlier experimental contracts and their qualification boundaries |
-| [Evidence](AI_context/evidence/README.md) | Detailed reports, traces, provenance and checksums |
-
-Contributions should help establish the first complete playback while keeping
-changes small and reversible. Start with the investigation's next experiments;
-distinguish source observations, independent test results and actual demo
-behavior. Preserve explicit selection and the existing application path, and
-follow [AGENTS.md](AGENTS.md) when working in this repository. No related
-upstream repository has been modified or submitted to by this experiment.
+| [Contributing](CONTRIBUTING.md) | Map of the code and how to make a change |
+| [Build guide](docs/build.md) | Requirements, commands and AROS versions |
+| [Status](docs/status.md) | What works and what to do next |
+| [State of the Art example](examples/state-of-the-art/README.md) | The reference demo, its files and the commands inside AROS |
+| [Integration investigation](docs/state-of-the-art-integration.md) | How the prototype works, and the diagnosis of the current blocker |
+| [Adapter](docs/adapter-experiment.md), [native provider](docs/native-experiment.md), [research brief](docs/research-brief.md) | Earlier stages and design background |
+| [Evidence](docs/evidence/README.md) | Recorded test results |
 
 Related projects: [AROS/m68kemu](https://github.com/aros-development-team/AROS/tree/master/rom/m68kemu),
 [m68kjit](https://github.com/aros-development-team/AROS/tree/master/workbench/libs/m68kjit),
 [JST](https://github.com/jotd666/jst) and [Rigel](https://github.com/JJDSNT/rigel).
+Nothing from this experiment has been submitted to them.
 
 ## License
 

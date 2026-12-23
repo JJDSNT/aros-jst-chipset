@@ -1,10 +1,13 @@
-@/home/jaime/.codex/RTK.md
-
-AROS toolchains, SDKs and working rules live in `~/aros-sdk` (own git repository).
+On the maintainer's workstation, AROS toolchains, SDKs and working rules live in `~/aros-sdk` (own git repository).
 Follow `~/aros-sdk/POLICY.md` and `~/aros-sdk/WORKFLOW.md`; read and update
 `~/aros-sdk/WORKSPACES.md` before creating, switching, building in, testing with
 or deleting any AROS worktree, build, image or shared host resource. Work only
 in directories your agent owns.
+
+Elsewhere, these do not apply: use `make setup` with your own AROS build.
+
+For commands and the map of the code, read [CONTRIBUTING.md](CONTRIBUTING.md); for
+the current state, [docs/status.md](docs/status.md).
 
 # Research context for agents
 
