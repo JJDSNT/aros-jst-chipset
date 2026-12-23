@@ -8,10 +8,12 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / ".work/native/m68kemu"
-PATCH = ROOT / "integration/m68kemu/0001-explicit-chipset-provider.patch"
+# Applied in name order. Each names the AROS revision it was made for.
+PATCHES = sorted((ROOT / "integration/m68kemu").glob("*.patch"))
 MODULE = "rom/m68kemu"
 # New files the patched module compiles, and their names inside it.
 FILES = {
@@ -32,9 +34,10 @@ def git(source, *args):
 
 def pinned_revision():
     revision = (ROOT / "deps/aros.rev").read_text().strip()
-    recorded = re.search(r"^AROS-Revision: ([0-9a-f]{40})$", PATCH.read_text(encoding="latin1"), re.M)
-    if recorded is None or recorded[1] != revision:
-        raise RuntimeError(f"{PATCH.name} and deps/aros.rev name different AROS revisions")
+    for patch in PATCHES:
+        recorded = re.search(r"^AROS-Revision: ([0-9a-f]{40})$", patch.read_text(encoding="latin1"), re.M)
+        if recorded is None or recorded[1] != revision:
+            raise RuntimeError(f"{patch.name} and deps/aros.rev name different AROS revisions")
     return revision
 
 
@@ -50,13 +53,23 @@ def archive(source, revision, directory, prefix, destination):
             raise RuntimeError("Could not export pinned module sources")
 
 
+def apply(patch, tree):
+    result = subprocess.run(["patch", "--batch", "--forward", "--no-backup-if-mismatch", "-p1", "-i", str(patch)],
+                            cwd=tree, capture_output=True, text=True)
+    if result.returncode != 0:
+        raise RuntimeError(f"{patch.name} does not apply; the tree was not changed:\n{result.stdout}")
+
+
 def integrate(tree):
-    command = ["patch", "--batch", "--forward", "--no-backup-if-mismatch", "-p1", "-i", str(PATCH)]
-    # Check every hunk first, so that a mismatch leaves the tree untouched.
-    check = subprocess.run([*command, "--dry-run"], cwd=tree, capture_output=True, text=True)
-    if check.returncode != 0:
-        raise RuntimeError(f"The patch does not apply to {tree}; nothing was changed:\n{check.stdout}")
-    subprocess.run(command, cwd=tree, check=True)
+    # Try the whole series on a copy first, so that a mismatch leaves the tree untouched.
+    with tempfile.TemporaryDirectory() as directory:
+        trial = Path(directory)
+        shutil.copytree(tree / MODULE, trial / MODULE, ignore=shutil.ignore_patterns("Moira", ".git"))
+        for patch in PATCHES:
+            apply(patch, trial)
+    for patch in PATCHES:
+        apply(patch, tree)
+        print(f"Applied {patch.name}", file=sys.stderr)
     for source, name in FILES.items():
         target = tree / MODULE / name
         target.parent.mkdir(exist_ok=True)
@@ -71,7 +84,7 @@ def patch_tree(tree, revision):
     known = subprocess.run(["git", "-C", str(tree), "diff", "--quiet", revision, "--", MODULE],
                            capture_output=True)
     if known.returncode != 0:
-        print(f"Note: the patch was made for AROS {revision[:10]}; {MODULE} here differs or "
+        print(f"Note: the patches were made for AROS {revision[:10]}; {MODULE} here differs or "
               "cannot be compared. Trying anyway.", file=sys.stderr)
     integrate(tree)
     print(f"Patched {tree / MODULE}. Undo: git checkout -- {MODULE} && git clean -fd {MODULE}")

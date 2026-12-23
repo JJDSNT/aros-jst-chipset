@@ -1,0 +1,56 @@
+Let CINV and CPUSH work when a program has its own Line-F handler
+
+AROS-Revision: d02e9b6ff6995d89244e7621ce4c677b41a05307
+AROS-Date: 2026-12-22
+Upstream: https://github.com/aros-development-team/AROS
+
+A 68040 executes CINV and CPUSH in supervisor mode. m68kemu does so only while
+the Line-F vector is unset or its own; a program that installed a handler gets an
+exception instead. This has nothing to do with the emulated chipset, and the patch
+applies with or without the other one.
+
+EXPERIMENTAL. The option is a private field of the running context, off by default,
+so that no other program changes. It is not an interface: no variable, tag or
+library call sets it, and nothing may rely on it.
+
+Remove it when AROS executes these instructions whatever handler the program has:
+  1. delete this file;
+  2. delete the M68KEMU_HAS_SUPERVISOR_CACHE_OPS block in m68kemu_provider.c, the
+     only place that switches it on (it compiles without this patch as well).
+The "cacheflush" fixture must still return 49 for selected programs, and then also
+for all others, where the tests now expect 101. chipset.library is not involved.
+
+MOVE16 has the same limit and is not handled here.
+
+--- a/rom/m68kemu/m68kemu_intern.h
++++ b/rom/m68kemu/m68kemu_intern.h
+@@ -536,6 +536,11 @@
+     /* OpenFont() reference held for the 68k GfxBase->DefaultFont shadow */
+     struct TextFont *default_font;
+ 
++    /* CINV and CPUSH work in supervisor mode also when the program has a
++       Line-F handler of its own. Off: the handler gets them. */
++#define M68KEMU_HAS_SUPERVISOR_CACHE_OPS 1
++    BOOL    supervisor_cache_ops;
++
+     /* Program name for GetProgramName */
+     char    program_name[256];
+ 
+--- a/rom/m68kemu/m68kemu_moira.cpp
++++ b/rom/m68kemu/m68kemu_moira.cpp
+@@ -813,6 +813,15 @@
+         }
+         if (cpuModel == Model::M68LC040 && ((op & 0xFFE0) == 0xF500 || (op & 0xFFD8) == 0xF548))
+             setIRD((getSR() & 0x2000) ? 0x4E71 : 0x4E70);
++        /* CINV and CPUSH likewise, when asked for: a 68040 never takes a Line-F
++           exception for them, but willExecute() leaves them to a handler the
++           program installed. An engine's translations are the cache there is. */
++        if (ctx->supervisor_cache_ops && cpuModel == Model::M68LC040 &&
++            (op & 0xFF00) == 0xF400 && (op & 0x0018) && (getSR() & 0x2000))
++        {
++            m68k_engine_invalidate(ctx);
++            setIRD(0x4E71);
++        }
+         execute();
+     }
+ 

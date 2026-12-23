@@ -153,6 +153,10 @@ LONG m68k_provider_select(struct M68KEmuContext *ctx)
     chip->end = config.chip_ram_size;
     chip->avail = chip->end - chip->start;
     m68k_write32(ctx, chip->free + FB_SIZE, chip->avail);
+#ifdef M68KEMU_HAS_SUPERVISOR_CACHE_OPS
+    /* From the separate patch 0002, which may be absent. */
+    ctx->supervisor_cache_ops = TRUE;
+#endif
     m68k_log(ctx, "chipset: explicitly selected Rigel (interpreter experiment)");
     return 0;
 }

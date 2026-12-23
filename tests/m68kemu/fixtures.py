@@ -200,6 +200,31 @@ def readargs():
     return code.finish()
 
 
+def cacheflush():
+    """Cache instructions in supervisor mode, with a Line-F handler installed."""
+    code = Code()
+    code.words(0x2c78, 4, 0x7a00)  # SysBase; D5 counts the handler's calls
+    code.relative(0x4bfa, "supervisor")
+    code.words(0x4eae, -30, 0x2007, 0x4e75)  # Supervisor(A5); return D7
+    code.label("supervisor")
+    code.words(0x2c38, 0x002c)  # save the Line-F vector in D6
+    code.relative(0x41fa, "handler")
+    code.words(0x21c8, 0x002c)
+    code.words(0x7e65)  # 101: the handler must not see these
+    code.words(0xf4f8, 0xf4d8, 0xf468)  # CPUSHA BC; CINVA BC; CPUSHL DC,(A0)
+    code.words(0x4a85)
+    code.relative(0x6600, "done")
+    code.words(0x7e66)  # 102: but it must see any other Line-F instruction, once
+    code.words(0xfe00, 0x5385)
+    code.relative(0x6600, "done")
+    code.words(0x7e31)  # result 49
+    code.label("done")
+    code.words(0x21c6, 0x002c, 0x4e73)  # restore the vector; RTE
+    code.label("handler")
+    code.words(0x5285, 0x54af, 2, 0x4e73)  # count; skip the instruction; RTE
+    return code.finish()
+
+
 def open_library(code, name, target):
     code.words(0x2c78, 4, 0x7000)  # SysBase; any version
     code.relative(0x43fa, name)
@@ -324,7 +349,8 @@ def main(output):
     output.mkdir(parents=True, exist_ok=True)
     for name, fixture in (("plain", plain), ("identity", identity),
                           ("blitter", blitter), ("copper", copper), ("irq", irq),
-                          ("readargs", readargs), ("view", view), ("takeover", takeover)):
+                          ("readargs", readargs), ("view", view), ("takeover", takeover),
+                          ("cacheflush", cacheflush)):
         (output / name).write_bytes(fixture())
 
 
