@@ -22,7 +22,7 @@ Absolute `.work/` paths in these manifests identify the original execution.
 Those directories are disposable; these copied logs and metadata are the
 durable evidence. No JST/demo binaries are included here.
 
-The [example reproduction procedure](../../../examples/state-of-the-art/README.md#reproduce-the-full-execution-blocker)
+The [example reproduction procedure](../../../examples/state-of-the-art/README.md#watch-the-demo)
 and [technical continuation notes](../../state-of-the-art-integration.md)
 explain the guest `ActiView` loop, native graphics-state boundary, proposed
 selected-context correction, and remaining Rigel presentation/audio/input work.
