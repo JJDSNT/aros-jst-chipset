@@ -55,6 +55,7 @@ Rigel structure, ROM or proprietary asset is used.
 | `blitter` | DMA disabled versus enabled; CPU-written source bytes copied into the same host RAM; busy/completion, BLIT IRQ, exact post-store notifications, and a transfer ending at the RAM boundary. |
 | `copper` | A host-written MOVE/MOVE/WAIT list fetched by Copper changes COLOR00 and raises a software IRQ through INTREQ. |
 | `timing` | Deadline advancement, scanline event, same-time accesses, rejection of backward/oversized steps and preservation of read output on errors. |
+| `frame` | A completed frame has the PAL size, a number, a known format and the background colour that was written. |
 | `lifecycle` | Repeated create/reset/close, IRQ deassertion, reset of chipset time/registers and preservation of caller RAM. |
 
 The backing RAM is deliberately unaligned and has guard bytes. DMA callbacks

@@ -4,10 +4,9 @@ This example uses **State of the Art (Spaceballs, 1992)** with the original
 JST executable and WHDLoad slave. It is the first real workload for the optional
 Rigel-backed `chipset.library` experiment on AROS m68kemu.
 
-**Current result, 2026-12-22:** JST's loader `TEST` mode succeeds. Full execution
-takes over the machine and runs the slave and the demo's own code until the test's
-time limit. Nothing is shown in AROS yet. No demo frames, audio or F10 exit have been qualified. The
-following procedure reproduces both.
+**Current result, 2026-12-22:** the demo runs and shows its picture in
+[an AROS window](../../docs/video-window.md). There is no sound, the F10 exit is not
+connected, and the picture has not been compared with an Amiga.
 
 ## Prerequisites
 
@@ -135,42 +134,36 @@ Installing the library, or running plain `JST ...` without explicit selection,
 does not switch the default backend. Failed explicit requests report errors
 without silent fallback. The launcher/interface remains experimental.
 
-## Reproduce the full-execution blocker
+## Watch the demo
 
-After the loader build, run from the host repository root:
+From the host repository root, with an X display:
 
 ```sh
-make playback
+make watch
 ```
 
-Playback mode runs only a bounded full attempt, with guest-local tracing
-enabled. Its effective AROS command is:
+Close the AROS window to end it. The effective AROS command, in the demo's drawer, is:
 
 ```text
-C:ChipsetRun C:JST StateOfTheArt.Slave
+C:ChipsetRun WINDOW C:JST StateOfTheArt.Slave
 ```
 
-**Expected at this checkpoint: the demo's code runs until the time limit, and nothing
-is shown.** The harness stops its guest and reports `Guest did not shut down
-successfully (timeout)`. The limit is 120 seconds; `GUEST_TIMEOUT=230` allows a longer
-run. The printed run directory contains `demo-full/boot.log`, which samples the
-program counter, and `demo-full/upper/sota-full.log`. See the
-[diagnosis](../../docs/state-of-the-art-integration.md#current-state-the-demo-runs-unseen)
-and the [recorded attempt](../../docs/evidence/state-of-the-art-running/README.md).
-
-Being stopped at the time limit is not a successful demo exit or a restoration test.
+`make playback` runs the same command on a virtual display with m68kemu's trace, and
+stops the guest after 120 seconds (`GUEST_TIMEOUT=230` changes this). The harness then
+reports `Guest did not shut down successfully (timeout)`, which is expected and not a
+test of the demo's exit. Both print a run directory with `demo-full/boot.log` and
+`demo-full/upper/sota-full.log`. See the
+[recorded result](../../docs/evidence/state-of-the-art-window/README.md).
 
 ## Exit and remaining qualification
 
 The slave's intended exit key is **F10**. Its input path is not validated here
-and cannot be relied on. Use the bounded
-harness for the recorded failure; interactive guest execution may need to be
-stopped externally.
+and cannot be relied on. Close the window instead.
 
 Independent fixtures validate narrower MMIO, Chip RAM, Copper, Blitter and
 IRQ boundaries. They do not establish that the demo exercises those paths
-correctly. Rigel frame presentation, native audio output, CIA/input routing,
-blocking-wait scheduling, full takeover, clean restoration and repeatability
+correctly. Native audio output, CIA/input routing,
+blocking-wait scheduling, clean restoration and repeatability
 remain unfinished or unqualified. The
 [integration qualification matrix](../../docs/state-of-the-art-integration.md#qualification-scope)
 keeps those distinctions explicit. The goal remains complete audiovisual

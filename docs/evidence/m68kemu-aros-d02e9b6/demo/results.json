@@ -2,5 +2,9 @@
   {
     "case": "sota-test",
     "report": "StateOfTheArt HD loader (WHDLoad)\nJST Using WHDLoad emulation interface\nTest mode, exiting\n\nCHIPSET RUN result=0"
+  },
+  {
+    "case": "sota-test-window",
+    "report": "StateOfTheArt HD loader (WHDLoad)\nJST Using WHDLoad emulation interface\nTest mode, exiting\n\nChipsetRun: 2 frames received, 2 presented, 0 seconds\nCHIPSET RUN result=0"
   }
 ]

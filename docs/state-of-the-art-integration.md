@@ -60,10 +60,10 @@ experimental context fixed the actual blitter test. Unselected contexts retain
 
 | Area | Evidence at this checkpoint |
 | --- | --- |
-| JST/slave loading and argument handling | Exact original inputs pass `TEST`; full takeover runs the demo's own code until the time limit |
+| JST/slave loading and argument handling | Exact original inputs pass `TEST`; full takeover runs the demo's own code |
 | Chip RAM, MMIO, Copper, Blitter, IRQ/RTE | Passed independent real-Rigel/68k fixtures; demo-specific coverage not established |
 | Display ownership (`LoadView`, `ActiView`) | Passed a 68k fixture, with a native check that AROS's own display is kept |
-| Bitplanes, sprites and visible frames | No demo playback qualification; native presentation bridge pending |
+| Bitplanes, sprites and visible frames | Seen in the demo through [an AROS window](video-window.md); not compared with an Amiga |
 | Paula audio DMA/output, CIA/input and F10 | No end-to-end demo qualification; native routing and specific tests pending |
 | CPU/chipset synchronization | Interpreter cycle accounting implemented; fidelity, blocking waits and performance unqualified; selected JIT/auto refused |
 | Exit, restoration and repeatability | Loader return and library lifecycle fixtures pass; full demo F10, native view/audio restoration and repeated resource checks pending |
@@ -83,7 +83,7 @@ qualify concurrent provider use or non-x86_64 targets.
 - The private capability vector is appended to the original m68kemu
   `functionlist`. A separate `cfunctionlist` caused generated vector numbering
   to replace `RunFile`. The builder now asserts RunHunk/5, RunFile/6 and
-  ChipsetExperimentABI/7, and default tests check real RunFile execution too.
+  ChipsetExperimentABI/7 and ChipsetExperimentFrames/8, and default tests check real RunFile execution too.
 - The native provider uses no C runtime library, so it does not retain the first
   CLI client's per-task runtime bases after that client exits. (Until 2026-12-22
   a helper process held a runtime for it.)
@@ -180,11 +180,11 @@ Limits and open points:
 - Writes to addresses 0-7 are still dropped, because m68kemu relies on ExecBase at 4.
   JST and the slave write there; no failure has been traced to it.
 
-## Current state: the demo runs unseen
+## Current state: the demo is visible
 
-[The current attempt](evidence/state-of-the-art-running/README.md) runs the demo's
-code until the time limit. The next obstacle is on our side: `chipset.library` has no
-interface through which Rigel's frames and sound could leave it.
+[The current attempt](evidence/state-of-the-art-window/README.md) shows the demo in
+[an AROS window](video-window.md). What is missing is sound, keyboard input and the
+slave's own exit.
 
 ### Where to look
 
@@ -198,31 +198,24 @@ Edit the tracked patch or the files beside it. The prepared sources below
 
 ## Next experiments and completion criteria
 
-1. Read one completed Rigel frame during `make playback` and save it, to learn
-   whether the demo draws correctly before designing any presentation.
-2. Decide the display boundary with the maintainers (see the question above).
-3. Complete the Rigel-to-AROS presentation bridge: frame availability and
-   lifetime, colour/pixel format, native window/screen ownership, pacing and
-   redraw. No completed public provider path for this exists in the current
-   private table. The native screen opened during JST setup is not proof that
-   Rigel frames are being displayed.
-4. Complete audio production/buffering and native playback, input-to-CIA/guest
+1. Decide the display boundary with the maintainers (see the question above).
+2. Complete audio production/buffering and native playback, input-to-CIA/guest
    routing (including F10), and advancement while native calls block. Then
    compare actual audiovisual output and timing with an Amiga reference.
-5. Qualify F10 exit, native display/audio restoration, context/resource cleanup,
+3. Qualify F10 exit, native display/audio restoration, context/resource cleanup,
    repeat runs and ordinary unselected 68k/native applications alongside them.
    Add subsystem-specific tests for anything the demo does not exercise.
 
-Bitplanes, sprites, Paula audio DMA, CIA/input and presentation have no
-end-to-end qualification from this demo yet. Independent Copper/blitter/IRQ
+Paula audio DMA and CIA/input have no end-to-end qualification from this demo, and
+its picture was only judged by eye. Independent Copper/blitter/IRQ
 fixtures establish narrower boundaries; they must not be relabeled as demo
 coverage. Selected JIT/auto is deliberately refused until a separate coherent
 scheduling strategy is implemented and tested.
 
 ## Reproduction and durable inputs
 
-The [example guide](../examples/state-of-the-art/README.md#reproduce-the-full-execution-blocker)
-provides the bounded reproduction procedure and expected timeout. The
+The [example guide](../examples/state-of-the-art/README.md#watch-the-demo)
+says how to run it. The
 [build guide](build.md#pinned-inputs) records
 the pinned inputs and the supported ways to build.
 

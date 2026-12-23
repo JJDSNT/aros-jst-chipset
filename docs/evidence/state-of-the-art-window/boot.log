@@ -1,0 +1,10 @@
+[Bootstrap] RAM memory block allocated: 0x40792000 - 0x4c792000 (201326592 bytes)
+[Bootstrap] Entering kernel at 0x4c792000...
+[KRN] Protecting host process stack (0x00007ffedac19d20 - 0x00007ffedac23d20)
+Xlib:  extension "XFree86-VidModeExtension" missing on display ":99".
+[m68kemu] chipset: explicitly selected Rigel (interpreter experiment)
+[m68kemu] C:ChipsetRun runs on the interpreter (M68KEMU_CPU is interpreter)
+[m68kemu] C:ChipsetRun: cdtv.device is not supported for 68k programs yet
+[m68kemu] C:ChipsetRun: exec.library function -144 is not supported yet
+[m68kemu] chipset: the receiver of the frames ended the program
+[m68kemu] chipset: 144693432 CCK, 2929606 MMIO accesses, 11271940 DMA writes, 8799 IRQ changes

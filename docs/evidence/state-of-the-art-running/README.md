@@ -1,5 +1,7 @@
 # State of the Art after the low memory correction
 
+Superseded by [the demo in a window](../state-of-the-art-window/README.md).
+
 2026-12-22, AROS `d02e9b6ff6`, `GUEST_TIMEOUT=230 make playback`. This is **not
 qualified playback**: nothing presents Rigel's picture or sound in AROS, and nobody
 has seen a frame.

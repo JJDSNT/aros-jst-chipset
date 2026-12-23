@@ -35,7 +35,8 @@ flowchart TD
         provider --> rigel["Rigel chipset core"]
         other["Other 68k applications"] --> backend["m68kemu: existing chipset backend"]
         cpu <-->|"OS API bridge"| services["Native AROS services"]
-        rigel -.->|"Video / audio output pending"| services
+        rigel -->|"Frames: ChipsetRun WINDOW"| services
+        rigel -.->|"Audio output pending"| services
     end
 ```
 
@@ -43,7 +44,7 @@ The initial Rigel scope is **the explicitly selected JST/slave context**.
 Installing the library or recognizing an executable name does not activate it.
 Other 68k contexts retain the existing backend, and failed explicit requests
 report errors without silent fallback. Dashed integration in the diagram is
-unfinished; the native screen opened during loader setup is not Rigel playback.
+unfinished.
 
 This is an investigative prototype. Its launcher, private ABI, scheduling and
 graphics strategy remain experimental, rather than settled architecture. It uses
@@ -65,7 +66,7 @@ linux-x86_64 AROS build, go on to:
 make setup AROS_BUILD=/path/to/aros-build   # once
 make check-aros                             # chipset.library and m68kemu inside AROS
 make demo                                   # also downloads State of the Art; JST loads it (TEST mode)
-make playback                               # attempts the full demo
+make watch                                  # shows the demo in an AROS window on your display
 ```
 
 `make doctor` shows what is missing on your machine. The [build guide](docs/build.md)
@@ -73,11 +74,12 @@ also covers building inside an AROS source tree with `mmakefile.src`.
 
 ## What works
 
-JST and the State of the Art slave load and return in JST's `TEST` mode. **The
-demo does not play yet**: JST takes over the machine and the slave
-and the demo's own code run, but no picture or sound reaches AROS. See
+**State of the Art runs with the original JST and shows its picture in an AROS window**,
+at about 50 frames a second on the development machine. There is no sound or keyboard
+input yet, and the picture has not been compared with an Amiga. See
 [docs/status.md](docs/status.md) for the tested scope, the next tasks and the open
-questions for m68kemu.
+questions for m68kemu, and [the window](docs/video-window.md) for how the picture gets
+there.
 
 ## Documentation
 
@@ -87,8 +89,9 @@ questions for m68kemu.
 | [Build guide](docs/build.md) | Requirements, commands and AROS versions |
 | [Status](docs/status.md) | What works and what to do next |
 | [State of the Art example](examples/state-of-the-art/README.md) | The reference demo, its files and the commands inside AROS |
-| [Integration investigation](docs/state-of-the-art-integration.md) | How the prototype works, the display boundary, and the current blocker |
+| [Integration investigation](docs/state-of-the-art-integration.md) | How the prototype works, the display boundary, and what is missing |
 | [Adapter](docs/adapter-experiment.md), [native provider](docs/native-experiment.md), [research brief](docs/research-brief.md) | Earlier stages and design background |
+| [Video window](docs/video-window.md) | How Rigel's picture reaches an AROS window, and the contracts |
 | [Evidence](docs/evidence/README.md) | Recorded test results |
 
 Related projects: [AROS/m68kemu](https://github.com/aros-development-team/AROS/tree/master/rom/m68kemu),

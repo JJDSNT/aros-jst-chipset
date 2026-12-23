@@ -52,6 +52,10 @@
     "report": "PASS timing"
   },
   {
+    "case": "provider-frame",
+    "report": "PASS frame"
+  },
+  {
     "case": "provider-lifecycle",
     "report": "PASS lifecycle"
   },
@@ -94,6 +98,10 @@
   {
     "case": "m68k-selected",
     "report": "M68K ARGUMENTS65 result=46 expected=46 PASS\nM68K fixture=identity path=RunFile stack=0 result=252 expected=252 ioerr=0 PASS\nM68K fixture=identity path=RunHunk stack=0 result=252 expected=252 ioerr=205 PASS\nM68K fixture=blitter path=RunFile stack=0 result=43 expected=43 ioerr=0 PASS\nM68K fixture=copper path=RunFile stack=0 result=44 expected=44 ioerr=0 PASS\nM68K fixture=irq path=RunFile stack=0 result=45 expected=45 ioerr=0 PASS\nM68K fixture=copper path=RunFile stack=65536 result=44 expected=44 ioerr=0 PASS\nM68K fixture=cacheflush path=RunFile stack=0 result=49 expected=49 ioerr=0 PASS\nM68K fixture=lowmemory path=RunFile stack=0 result=50 expected=50 ioerr=0 PASS\nM68K fixture=identity path=RunFile stack=0 result=0 expected=0 ioerr=0 PASS\nM68K INTEGRATION selected PASS"
+  },
+  {
+    "case": "window",
+    "report": "dark 198, light 199, mixed 0\n200 frames during a stall took 0 ticks\n602 received, 138 presented\nWINDOW PASS"
   },
   {
     "case": "m68k-view",

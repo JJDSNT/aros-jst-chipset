@@ -44,6 +44,10 @@
     "report": "PASS timing"
   },
   {
+    "case": "static-frame",
+    "report": "PASS frame"
+  },
+  {
     "case": "static-lifecycle",
     "report": "PASS lifecycle"
   },

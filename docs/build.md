@@ -60,7 +60,8 @@ the next boot.
 | `make library` | Builds `chipset.library`, `m68kemu.library` and `ChipsetRun`, and prints where they are |
 | `make check-aros` | The above, then tests them in four AROS guests |
 | `make demo` | The above, then prepares State of the Art and lets JST load it in `TEST` mode |
-| `make playback` | Attempts the full demo; its code runs until the time limit, [without picture or sound](state-of-the-art-integration.md#current-state-the-demo-runs-unseen) |
+| `make playback` | Runs the full demo on a virtual display, traced, until the time limit |
+| `make watch` | Shows the full demo in [an AROS window](video-window.md) on your own X display, until you close it |
 
 The first build takes a few minutes, most of it in m68kemu's CPU core. Later
 builds compile only what changed. `make check-aros ARGS=--run-only` repeats the

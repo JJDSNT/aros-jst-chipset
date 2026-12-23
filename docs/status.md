@@ -1,10 +1,9 @@
 # Status
 
 The goal is complete playback of State of the Art with the original JST on AROS
-m68kemu, followed by a clean return to AROS. **It does not play yet.** JST and the
-slave load and return in `TEST` mode. In full
-execution JST takes over the machine and the demo's own code runs, but nothing
-presents Rigel's picture or sound in AROS.
+m68kemu, followed by a clean return to AROS. **It runs and
+is visible in [an AROS window](video-window.md), without sound.** It does not take
+keyboard input yet, so it cannot leave through the slave's exit key.
 
 Checked on 2026-12-22 with AROS `d02e9b6ff6`, hosted x86_64:
 
@@ -15,10 +14,11 @@ Checked on 2026-12-22 with AROS `d02e9b6ff6`, hosted x86_64:
 | m68kemu integration | 68k programs pass for Chip RAM, registers, Copper, Blitter, interrupts and arguments |
 | `LoadView()` and `ActiView` | Pass for selected programs; AROS's own display is kept; other programs behave as before |
 | JST and the State of the Art slave | Load and return in `TEST` mode |
-| Full demo | **Does not play** |
-| Other processors, timing accuracy, speed | Not tested |
+| Rigel's picture in an AROS window | Passes with synthetic frames: colours, whole frames, a blocked window, closing |
+| Full demo | **Picture only**, about 50 frames a second on one machine; not compared with an Amiga |
+| Other processors, timing accuracy | Not tested |
 
-`make demo` runs 58 checks for these parts; see the [recorded results](evidence/m68kemu-aros-d02e9b6/README.md).
+`make demo` runs 62 checks for these parts; see the [recorded results](evidence/m68kemu-aros-d02e9b6/README.md).
 
 ## Known AROS problem
 
@@ -49,10 +49,9 @@ maintainers' view:
 
 Self-contained tasks:
 
-1. Presentation of Rigel frames in an AROS window or screen.
-2. Paula audio output through AROS.
-3. Keyboard input to the emulated CIA, including the slave's F10 exit key.
-4. Chipset time while a native call blocks the program.
+1. Paula audio output through AROS.
+2. Keyboard input to the emulated CIA, including the slave's F10 exit key.
+3. Chipset time while a native call blocks the program.
 
 Selected contexts use the m68kemu interpreter. The JIT is future work and is
 refused for them before any engine library is opened.
