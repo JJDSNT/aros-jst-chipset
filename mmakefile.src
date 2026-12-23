@@ -1,0 +1,50 @@
+# chipset.library and ChipsetRun, built by AROS's own build system.
+#
+# Clone or link this repository below the contrib directory of an AROS source
+# tree, then: make contrib-emu-chipset. m68kemu.library must have the provider
+# interface for ChipsetRun to work: see "make patch-aros" and docs/build.md.
+
+include $(SRCDIR)/config/aros-contrib.cfg
+include $(SRCDIR)/$(CURDIR)/deps/rigel-sources.mk
+
+CHIPSET_SRC    := $(SRCDIR)/$(CURDIR)
+RIGEL_REVISION := $(shell cat $(CHIPSET_SRC)/deps/rigel.rev)
+RIGEL_SRC      := $(PORTSDIR)/rigel/rigel-$(RIGEL_REVISION)
+
+# The processors m68kemu.library is built for. Only x86_64 has been tested.
+#MM- contrib-emu : contrib-emu-chipset-$(AROS_TARGET_CPU)
+#MM- contrib-emu-chipset-x86_64 : contrib-emu-chipset
+#MM- contrib-emu-chipset-aarch64 : contrib-emu-chipset
+#MM- contrib-emu-chipset-riscv64 : contrib-emu-chipset
+#MM- contrib-emu-chipset : contrib-emu-chipset-library contrib-emu-chipset-run
+#MM contrib-emu-chipset-library : contrib-emu-chipset-rigel
+#MM contrib-emu-chipset-rigel : includes linklibs contrib-emu-chipset-fetch
+#MM contrib-emu-chipset-run : includes linklibs kernel-m68kemu-includes
+
+USER_CFLAGS   := $(CFLAGS_GNU11)
+USER_INCLUDES := -I$(CHIPSET_SRC)/include -I$(CHIPSET_SRC)/native \
+    -I$(RIGEL_SRC)/include -I$(RIGEL_SRC)/src -I$(RIGEL_SRC)/src/chipset
+# The same Rigel configuration as CMakeLists.txt.
+USER_CPPFLAGS := -DRIGEL_ENABLE_STDIO_LOG=0 -DRIGEL_ENABLE_STDLIB_ENV=0 \
+    -DRIGEL_ENABLE_STDLIB_ALLOC=1 -DRIGEL_ENABLE_HOSTED_RTC=0 -DRIGEL_ENABLE_SIMD=0 -DNDEBUG
+
+USER_LDFLAGS  := -L$(GENDIR)/$(CURDIR)/lib
+
+%fetch mmake=contrib-emu-chipset-fetch archive=$(RIGEL_REVISION) \
+    destination=$(PORTSDIR)/rigel location=$(PORTSSOURCEDIR) \
+    archive_origins=https://github.com/JJDSNT/rigel/archive suffixes="tar.gz"
+
+%build_linklib mmake=contrib-emu-chipset-rigel libname=rigel \
+    files="$(addprefix $(RIGEL_SRC)/,$(RIGEL_FILES))" \
+    objdir=$(GENDIR)/$(CURDIR)/rigel libdir=$(GENDIR)/$(CURDIR)/lib
+
+%build_module mmake=contrib-emu-chipset-library modname=chipset modtype=library \
+    conffile=$(CHIPSET_SRC)/native/chipset.conf \
+    files="$(addprefix $(CHIPSET_SRC)/,src/chipset native/provider native/runtime)" \
+    objdir=$(GENDIR)/$(CURDIR)/library uselibs="rigel stdc.static"
+
+%build_prog mmake=contrib-emu-chipset-run progname=ChipsetRun \
+    files="$(CHIPSET_SRC)/native/chipset_run" \
+    objdir=$(GENDIR)/$(CURDIR)/run targetdir=$(AROS_C)
+
+%common
