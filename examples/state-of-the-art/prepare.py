@@ -3,17 +3,18 @@
 import argparse
 import hashlib
 import json
-import os
 from pathlib import Path
 import re
 import shutil
 import struct
 import subprocess
 import tempfile
+import time
+import urllib.error
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
-WORK = ROOT / ".work/aros-codex/state-of-the-art"
+WORK = ROOT / ".work/state-of-the-art"
 
 
 def verify(data, spec, name):
@@ -27,9 +28,20 @@ def fetch(name, spec, cache):
     if path.exists():
         verify(path.read_bytes(), spec, name)
         return path
-    request = urllib.request.Request(spec["url"], headers={"User-Agent": "aros-jst-chipset-example/1"})
-    with urllib.request.urlopen(request, timeout=45) as response:
-        data = response.read(spec["size"] + 1)
+    # The Spaceballs server answers 403 to requests without an Accept header.
+    request = urllib.request.Request(spec["url"], headers={
+        "User-Agent": "aros-jst-chipset-example/1", "Accept": "*/*"})
+    print(f"Downloading {spec['url']}", flush=True)
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(request, timeout=45) as response:
+                data = response.read(spec["size"] + 1)
+            break
+        except OSError as error:
+            if attempt == 2 or isinstance(error, urllib.error.HTTPError) and error.code < 500:
+                raise RuntimeError(f"Could not download {spec['url']} ({error}).\n"
+                                   f"Download it yourself, save it as {path} and retry.") from error
+            time.sleep(3)
     verify(data, spec, name)
     with tempfile.NamedTemporaryFile(dir=cache, delete=False) as stream:
         temporary = Path(stream.name)
@@ -52,8 +64,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=WORK / "ready")
     args = parser.parse_args()
-    sdk = Path(os.environ.get("AROS_SDK_ROOT", Path.home() / "aros-sdk"))
-    subprocess.run([str(sdk / "tools/disk-check.sh"), str(ROOT / ".work/aros-codex")], check=True)
+    subprocess.run(["sh", str(ROOT / "scripts/disk-check.sh"), str(WORK)], check=True)
     for tool in ("lhasa", "xdms"):
         if shutil.which(tool) is None:
             raise RuntimeError(f"Install {tool} before preparing the example")
@@ -125,4 +136,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (OSError, RuntimeError, subprocess.CalledProcessError) as error:
+        raise SystemExit(f"prepare: {error}")

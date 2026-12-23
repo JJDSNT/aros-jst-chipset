@@ -20,7 +20,7 @@ file(STRINGS "${CMAKE_SOURCE_DIR}/deps/rigel.rev" rigel_revision LIMIT_COUNT 1)
 execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${RIGEL_SOURCE_DIR}" rev-parse HEAD
     RESULT_VARIABLE revision_status OUTPUT_VARIABLE actual_revision OUTPUT_STRIP_TRAILING_WHITESPACE)
 if(NOT revision_status EQUAL 0 OR NOT actual_revision STREQUAL rigel_revision)
-    message(FATAL_ERROR "Rigel revision mismatch. Run scripts/check.sh to prepare the pinned checkout.")
+    message(FATAL_ERROR "Rigel revision mismatch. Run scripts/fetch-sources.sh rigel to prepare the pinned checkout.")
 endif()
 execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${RIGEL_SOURCE_DIR}" diff --quiet HEAD --
     RESULT_VARIABLE dirty_status)
@@ -36,6 +36,10 @@ set(RIGEL_ENABLE_STDLIB_ENV OFF CACHE BOOL "" FORCE)
 set(RIGEL_ENABLE_HOSTED_RTC OFF CACHE BOOL "" FORCE)
 set(RIGEL_ENABLE_SIMD OFF CACHE BOOL "" FORCE)
 add_subdirectory("${RIGEL_SOURCE_DIR}" rigel EXCLUDE_FROM_ALL)
+if(CHIPSET_AROS)
+    # assert() would bring the C runtime libraries into chipset.library.
+    target_compile_definitions(rigel PRIVATE NDEBUG)
+endif()
 
 add_library(chipset STATIC src/chipset.c)
 target_include_directories(chipset PUBLIC include)

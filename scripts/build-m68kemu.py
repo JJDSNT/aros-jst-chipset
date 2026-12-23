@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-WORK = ROOT / ".work/aros-codex/m68kemu"
+WORK = ROOT / ".work/native/m68kemu"
 
 
 def run(*command, **options):
@@ -48,10 +48,10 @@ def main():
     parser.add_argument("pair", type=Path)
     parser.add_argument("generator", type=Path)
     parser.add_argument("--aros-source", type=Path,
-                        default=Path.home() / "AROS-base-linux-x86_64-codex")
+                        default=ROOT / ".work/aros-source")
     args = parser.parse_args()
     pair, generator = args.pair.resolve(strict=True), args.generator.resolve(strict=True)
-    run(Path.home() / "aros-sdk/tools/disk-check.sh", ROOT / ".work/aros-codex")
+    run("sh", ROOT / "scripts/disk-check.sh", ROOT / ".work/native")
     run(sys.executable, ROOT / "scripts/prepare-m68kemu.py", "--aros-source", args.aros_source)
     source = WORK / "source/rom/m68kemu"
     generated, includes, objects = (WORK / name for name in ("generated", "include", "objects"))
@@ -67,7 +67,7 @@ def main():
     flags = ["-O2", "-fno-pic", "-fno-pie", "-Wa,-mrelax-relocations=no", "-DNO_INLINE_STDARG",
              "-I", source, "-I", source / "Moira", "-I", generated, "-I", includes,
              "-I", ROOT / "include", "-I", ROOT / "native", "-I", ROOT / ".work/rigel/include",
-             "-I", ROOT / ".work/aros-codex/native/include", "-Wall", "-Wextra"]
+             "-I", ROOT / ".work/native/native/include", "-Wall", "-Wextra"]
     c_compiler = pair / "bin/x86_64-aros-gcc"
     cxx_compiler = pair / "bin/x86_64-aros-g++"
     module = (source / "mmakefile.src").read_text()
@@ -80,22 +80,20 @@ def main():
     ):
         suffix = ".cpp" if compiler == cxx_compiler else ".c"
         output = objects / (name.replace("/", "_") + ".o")
-        local_flags = flags + extra + (["-Werror"] if name == "m68kemu_provider" else [])
+        local_flags = flags + extra + (["-Werror"] if name in ("m68kemu_provider", "m68kemu_chipset_client") else [])
         compile_object(compiler, local_flags, source / (name + suffix), output)
         object_files.append(output)
-    client_object = objects / "chipset_native_client.o"
-    compile_object(c_compiler, flags + ["-std=gnu11", "-Werror"], ROOT / "native/client.c", client_object)
     for part in ("start", "end"):
         compile_object(c_compiler, flags + ["-include", "m68kemu_libdefs.h"],
                        generated / f"m68kemu_{part}.c", objects / f"{part}.o")
-    stage = ROOT / ".work/aros-codex/stage-m68kemu/Libs"
+    stage = ROOT / ".work/native/stage-m68kemu/Libs"
     stage.mkdir(parents=True, exist_ok=True)
     output = stage / "m68kemu.library"
     run(cxx_compiler, "-nostartfiles", "-static", objects / "start.o", *object_files,
-        client_object, objects / "end.o", "-Wl,--start-group", "-lstdc++", "-lposixc",
+        objects / "end.o", "-Wl,--start-group", "-lstdc++", "-lposixc",
         "-lstdcio", "-lstdc", "-lautoinit", "-larossupport", "-Wl,--end-group",
         f"-Wl,-Map,{WORK / 'm68kemu.map'}", "-o", output)
-    clients = ROOT / ".work/aros-codex/stage-m68k-clients"
+    clients = ROOT / ".work/native/stage-m68k-clients"
     (clients / "C").mkdir(parents=True, exist_ok=True)
     run(c_compiler, "-O2", "-std=gnu11", "-fno-pic", "-fno-pie", "-Wa,-mrelax-relocations=no",
         "-Wall", "-Wextra", "-Werror", ROOT / "tests/m68kemu/client.c",

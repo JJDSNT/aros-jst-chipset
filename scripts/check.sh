@@ -1,16 +1,17 @@
 #!/bin/sh
-# Run from any directory. External source and build products stay private.
+# Host adapter tests. Run from any directory; extra arguments go to CMake.
 set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-build="$root/.work/build-codex"
-disk_check="${AROS_SDK_ROOT:-$HOME/aros-sdk}/tools/disk-check.sh"
-if [ ! -x "$disk_check" ]; then
-    echo "Missing AROS storage preflight: $disk_check" >&2
+build="$root/.work/host-build"
+sh "$root/scripts/disk-check.sh" "$build"
+sh "$root/scripts/fetch-sources.sh" rigel
+# mmakefile.src needs its own list of Rigel's sources.
+expected=$(sed -n '/^add_library(rigel$/,/^)/s/^ *\(src\/.*\)\.c$/\1/p' "$root/.work/rigel/CMakeLists.txt")
+listed=$(sed -n 's/^ *\(src\/[^ ]*\).*/\1/p' "$root/deps/rigel-sources.mk")
+if [ "$expected" != "$listed" ]; then
+    echo "deps/rigel-sources.mk does not match the pinned Rigel" >&2
     exit 1
 fi
-"$disk_check" "$build"
-sh "$root/scripts/prepare-rigel.sh"
 cmake -S "$root" -B "$build" -DCMAKE_BUILD_TYPE=Debug "$@"
 cmake --build "$build" --parallel 2
-"$disk_check" "$build"
 ctest --test-dir "$build" --output-on-failure

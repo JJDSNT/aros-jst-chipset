@@ -29,21 +29,27 @@ for part in provider runtime; do
 done
 "$compiler" -nostartfiles "$objects/start.o" "$objects/provider.o" "$objects/runtime.o" \
     "$objects/end.o" "$build/libchipset.a" "$build/rigel/librigel.a" \
-    "$pair/guest/Developer/lib/libautoinit.a" -Wl,-Map,"$build/native/chipset.map" \
-    -o "$libraries/chipset.library"
+    "$pair/guest/Developer/lib/libstdc.static.a" "$pair/guest/Developer/lib/libautoinit.a" \
+    -Wl,-Map,"$build/native/chipset.map" -o "$libraries/chipset.library"
+# Only the static archive may provide C functions; see native/runtime.c.
+if grep -Eo 'lib(posixc|stdcio|stdc)(_rel)?\.a\([^)]*\)' "$build/native/chipset.map" | sort -u | grep .; then
+    echo "chipset.library must not depend on a C runtime library" >&2
+    exit 1
+fi
 
-"$compiler" $flags -Wall -Wextra -Werror -c "$root/native/test_incompatible.c" \
+"$compiler" $flags -Wall -Wextra -Werror -c "$root/tests/native/test_incompatible.c" \
     -o "$objects/incompatible.o"
 "$compiler" -nostartfiles "$objects/start.o" "$objects/incompatible.o" "$objects/end.o" \
     "$pair/guest/Developer/lib/libautoinit.a" -o "$incompatible/chipset.library"
 
 for part in activation adapter; do
     case "$part" in
-        activation) source="$root/native/test_activation.c" ;;
+        activation) source="$root/tests/native/test_activation.c" ;;
         adapter) source="$root/tests/test_adapter.c" ;;
     esac
     "$compiler" $flags -Wall -Wextra -Wpedantic -Werror -DCHIPSET_TEST_PROVIDER \
         -I"$root/include" -I"$root/.work/rigel/include" -I"$root/native" -I"$includes" \
         "$source" "$root/native/client.c" -o "$clients/chipset-$part-tests"
 done
+"$compiler" $flags -Wall -Wextra -Werror "$root/tests/native/run_tests.c" -o "$clients/chipset-run-tests"
 cp "$build/test_adapter" "$clients/chipset-static-tests"

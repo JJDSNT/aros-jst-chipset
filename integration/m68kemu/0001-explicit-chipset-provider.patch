@@ -1,3 +1,13 @@
+Explicit chipset provider for m68kemu.library
+
+AROS-Revision: d02e9b6ff6995d89244e7621ce4c677b41a05307
+AROS-Date: 2026-12-22
+Upstream: https://github.com/aros-development-team/AROS
+
+Made against rom/m68kemu of the AROS revision above; the same revision is in
+deps/aros.rev. Apply with "make patch-aros AROS_SOURCE=dir", which also copies
+the new files this patch refers to and reports a different revision.
+
 --- a/rom/m68kemu/m68kemu.conf
 +++ b/rom/m68kemu/m68kemu.conf
 @@ -13,4 +13,5 @@
@@ -8,7 +18,7 @@
  ##end functionlist
 --- a/rom/m68kemu/m68kemu_chipset.c
 +++ b/rom/m68kemu/m68kemu_chipset.c
-@@ -221,6 +221,11 @@
+@@ -225,6 +225,11 @@
  void m68k_chipset_start(struct M68KEmuContext *ctx)
  {
      m68k_chipset_settings(ctx);
@@ -18,9 +28,9 @@
 +        return;
 +    }
  
-     /* Exec starts with both master enables and both CIA servers enabled. */
-     ctx->chipset.dmacon = DMA_MASTER | DMA_BLITTER;
-@@ -670,7 +675,9 @@
+     /* A running PAL A1200. Only the master and blitter affect DMA here. */
+     ctx->chipset.dmacon = 0x03F0;
+@@ -702,7 +707,9 @@
  {
      UBYTE level;
  
@@ -31,7 +41,7 @@
      {
          poll_vblank(ctx);
          cia_sync(ctx);
-@@ -697,7 +704,7 @@
+@@ -729,7 +736,7 @@
      return owned;
  }
  
@@ -40,8 +50,8 @@
  
  ULONG m68k_chipset_irq_vector(struct M68KEmuContext *ctx, int vector, ULONG addr)
  {
-@@ -721,7 +728,7 @@
-     empty = pending & IRQ_SERVER_SOURCES;
+@@ -754,7 +761,7 @@
+     empty = pending & (IRQ_SERVER_SOURCES | INTF_SOFTINT);
      if (!empty)
          return M68KEMU_FAULT_STUB;
 -    irq_ack(&ctx->chipset, empty);
@@ -49,14 +59,13 @@
      return M68KEMU_RTE_ADDR;
  }
  
-@@ -746,8 +753,14 @@
+@@ -779,8 +786,14 @@
  }
  
  /* The Paula request latch and the CIA IRQ line are separate. */
 -static void irq_ack(struct M68KChipset *chip, UWORD bit)
--{
 +static void irq_ack(struct M68KEmuContext *ctx, UWORD bit)
-+{
+ {
 +    if (ctx->chipset_provider)
 +    {
 +        m68k_provider_ack(ctx, bit);
@@ -66,7 +75,7 @@
      chip->intreq &= ~bit;
      chip->cia_requests &= ~bit;
      if (bit & (INTF_PORTS | INTF_EXTER))
-@@ -799,7 +812,7 @@
+@@ -832,7 +845,7 @@
          }
          if (irq->shared)
          {
@@ -75,7 +84,7 @@
              irq->shared = 0;
          }
          if (!irq->pending)
-@@ -821,7 +834,7 @@
+@@ -854,7 +867,7 @@
          if (vector->owner)
          {
              /* The sole handler receives an already acknowledged request. */
@@ -84,7 +93,16 @@
              call->code = vector->code;
              call->data = vector->data;
              return TRUE;
-@@ -1384,6 +1397,8 @@
+@@ -913,7 +926,7 @@
+         if (irq->cia >= 0)
+             chip->cia[(unsigned)irq->cia].icr_running = 0;
+         if (irq->shared)
+-            irq_ack(chip, irq->shared);
++            irq_ack(ctx, irq->shared);
+         irq->next = NULL;
+         irq->owner = NULL;
+         irq->mask = 0;
+@@ -1526,6 +1539,8 @@
  
  unsigned m68k_chipset_wait_irq(struct M68KEmuContext *ctx, ULONG vbr, unsigned ipl)
  {
@@ -93,7 +111,7 @@
      BOOL vbl = vbl_wait_owns(ctx, vbr, ipl);
  
      cia_sync(ctx);
-@@ -1420,6 +1435,8 @@
+@@ -1562,6 +1577,8 @@
  
  ULONG m68k_chipset_wait_us(struct M68KEmuContext *ctx, ULONG vbr, unsigned ipl)
  {
@@ -102,7 +120,7 @@
      const struct M68KPaula *p = ctx->chipset.paula;
      ULONG us = cia_next_us(ctx, vbr, ipl);
  
-@@ -1793,6 +1810,9 @@
+@@ -1937,6 +1954,9 @@
  /* Read custom chip register (word-aligned addr relative to DFF000) */
  UWORD m68k_chipset_read16(struct M68KEmuContext *ctx, UWORD reg)
  {
@@ -112,7 +130,7 @@
      if (ctx->chipset.regtrace)
          chipset_trace_custom(ctx->chipset.regtrace, reg, FALSE);
      beam_advance(ctx, 2);
-@@ -1825,6 +1845,8 @@
+@@ -1969,6 +1989,8 @@
  
  void m68k_chipset_write16(struct M68KEmuContext *ctx, UWORD reg, UWORD val)
  {
@@ -121,7 +139,7 @@
      if (ctx->chipset.regtrace)
          chipset_trace_custom(ctx->chipset.regtrace, reg, TRUE);
      switch (reg)
-@@ -2018,6 +2040,12 @@
+@@ -2164,6 +2186,12 @@
  
  BOOL m68k_chipset_read8(struct M68KEmuContext *ctx, ULONG addr, ULONG pc, UBYTE *value)
  {
@@ -134,7 +152,7 @@
      int chip, reg;
      if (cia_decode(addr, &chip, &reg))
      {
-@@ -2038,6 +2066,8 @@
+@@ -2184,6 +2212,8 @@
  
  BOOL m68k_chipset_write8(struct M68KEmuContext *ctx, ULONG addr, UBYTE value, ULONG pc)
  {
@@ -153,7 +171,7 @@
  #include "m68kemu_engine.h"            /* the interface of the optional engine (m68kemu_engine.c) */
  
  struct TextFont;
-@@ -364,6 +365,8 @@
+@@ -428,6 +429,8 @@
      BOOL    windowptr_set;
  
      struct M68KChipset chipset;
@@ -164,21 +182,20 @@
      /* Native BPTRs (file handles, locks, seglists) the m68k side holds, by
 --- a/rom/m68kemu/m68kemu_memory.c
 +++ b/rom/m68kemu/m68kemu_memory.c
-@@ -142,6 +142,7 @@
+@@ -312,6 +312,7 @@
      M68KEmu_FreeNestCpus(ctx, &ctx->orphan);
      /* the engine goes after the last CPU and before the program's memory */
      m68k_engine_close(ctx);
 +    m68k_provider_close(ctx);
-     /* system requesters and IFF handles the program left open, while shadows resolve */
+     /* system and ASL requesters and IFF handles the program left open,
+        while shadows resolve */
      m68k_sysrequest_cleanup(ctx);
-     m68k_iffparse_cleanup(ctx);
 --- a/rom/m68kemu/m68kemu_moira.cpp
 +++ b/rom/m68kemu/m68kemu_moira.cpp
-@@ -74,6 +74,30 @@
-     u32  linea_target = M68KEMU_RTE_ADDR;
+@@ -208,6 +208,30 @@
      u32  linea_saved_at = 0;
      u32  linea_saved_val = 0;
-+
+ 
 +    mutable i64 provider_clock = 0;
 +
 +    void syncProviderClock() const
@@ -202,10 +219,11 @@
 +        Moira::execute();
 +        syncProviderClock();
 +    }
- 
++
      explicit AROSMoira(struct M68KEmuContext *c, bool input_callback = false)
          : ctx(c), ts(input_callback ? nullptr : m68k_ts(c)) {}
-@@ -760,6 +784,7 @@
+ 
+@@ -1126,6 +1150,7 @@
              failInput("custom register read");
              return 0;
          }
@@ -213,7 +231,7 @@
          return m68k_chipset_read16(ctx, reg);
      }
  
-@@ -770,6 +795,7 @@
+@@ -1136,6 +1161,7 @@
              failInput("custom register write");
              return;
          }
@@ -221,7 +239,7 @@
          m68k_chipset_write16(ctx, reg, val);
      }
  
-@@ -899,6 +925,8 @@
+@@ -1261,6 +1287,8 @@
          u8 value;
          if (inputBlocksChipset(addr, false))
              return 0;
@@ -230,7 +248,7 @@
          if (m68k_chipset_mapped(addr) && m68k_chipset_read8(ctx, addr, getPC0(), &value))
              return value;
          if (addr >= ctx->mem_size) return 0;
-@@ -944,6 +972,8 @@
+@@ -1306,6 +1334,8 @@
      {
          if (inputBlocksChipset(addr, true))
              return;
@@ -246,7 +264,7 @@
  
      /* M68KEMU_CPU: the interpreter, or an engine under it (m68kemu_engine.c) */
 -    refused = m68k_engine_select(ctx) < 0;
-+    refused = m68k_engine_select(ctx) < 0 || m68k_provider_select(ctx) < 0;
++    refused = m68k_provider_select(ctx) < 0 || m68k_engine_select(ctx) < 0;
      entry = refused ? 0 : M68KEmu_LoadHunks(ctx, segList);
      if (ctx->trace_calls) bug("[m68kemu] TRACE build " __DATE__ " " __TIME__ " RunHunk seglist %p stack %u args %u -> entry %08x\n",
          BADDR(segList), (unsigned)stackSize, (unsigned)argSize, (unsigned)entry);
@@ -264,7 +282,7 @@
      if (!ctx) { FreeMem(fileData, fileSize); return -1; }
  
 -    refused = m68k_engine_select(ctx) < 0;
-+    refused = m68k_engine_select(ctx) < 0 || m68k_provider_select(ctx) < 0;
++    refused = m68k_provider_select(ctx) < 0 || m68k_engine_select(ctx) < 0;
      entry = refused ? 0 : M68KEmu_LoadHunksFromMemory(ctx, fileData, fileSize);
      FreeMem(fileData, fileSize);
  
@@ -279,7 +297,7 @@
      if (refused)
 --- a/rom/m68kemu/m68kemu_shadow.c
 +++ b/rom/m68kemu/m68kemu_shadow.c
-@@ -1175,6 +1175,8 @@
+@@ -1439,6 +1439,8 @@
      struct Library *lib = (struct Library *)native_sysbase;
      m68k_write16(ctx, m68k_base + M68K_EXECBASE_LIBVERSION, lib->lib_Version);
      m68k_write16(ctx, m68k_base + M68K_EXECBASE_LIBREVISION, lib->lib_Revision);
@@ -290,7 +308,7 @@
         field 0 where the E clock is no CIA */
 --- a/rom/m68kemu/m68kemu_tasks.c
 +++ b/rom/m68kemu/m68kemu_tasks.c
-@@ -210,6 +210,8 @@
+@@ -215,6 +215,8 @@
  
  BOOL m68k_chipset_wait_armed(struct M68KEmuContext *ctx, void *cpu)
  {
@@ -301,22 +319,40 @@
  
 --- a/rom/m68kemu/m68kemu_thunks.c
 +++ b/rom/m68kemu/m68kemu_thunks.c
-@@ -3037,7 +3037,7 @@
-     const char *tmpl = (const char *)m68k_to_host(ctx, THUNK_D(1));
-     ULONG m68k_array = THUNK_D(2);
-     ULONG m68k_rdargs = THUNK_D(3);
+@@ -3942,7 +3942,7 @@
+ {
+     ULONG name = THUNK_D(1), array = THUNK_D(2), m = THUNK_D(3);
+     const char *tmpl = m68k_to_host(ctx, name);
 -    UBYTE kind[64];
 +    UBYTE kind[128];
-     IPTR *host_array;
-     struct RDArgs *result;
-     int nargs, i, slot;
+     struct M68KReadArgs *slot = rda_find(ctx, 0);
+     struct M68KReadArgs call = {0};
+     SIPTR *values;
 --- a/rom/m68kemu/mmakefile.src
 +++ b/rom/m68kemu/mmakefile.src
-@@ -56,6 +56,7 @@
+@@ -17,6 +17,7 @@
+ #MM- kernel-m68kemu-riscv64 : kernel-m68kemu-library
+ 
+ #MM kernel-m68kemu-library-includes : \
++#MM     contrib-emu-chipset-includes \
+ #MM     kernel-expansion-includes \
+ #MM     kernel-keymap-includes \
+ #MM     kernel-layers-includes \
+@@ -34,7 +35,7 @@
+ #MM     workbench-libs-locale-includes \
+ #MM     workbench-libs-workbench-includes
+ 
+-USER_CPPFLAGS := -DNO_INLINE_STDARG -I$(SRCDIR)/$(CURDIR)/Moira
++USER_CPPFLAGS := -DNO_INLINE_STDARG -I$(SRCDIR)/$(CURDIR)/Moira -I$(SRCDIR)/$(CURDIR)
+ # Moira uses if constexpr (<integer>) - narrowing the condition to bool is only
+ # well formed since P1401R5, which clang implements from 12 on (clang 11 errors).
+ USER_CXXFLAGS := $(CXXFLAGS_CXX20) $(NOWARN_NARROWING)
+@@ -56,6 +57,8 @@
      m68kemu_icon \
      m68kemu_tasks \
      m68kemu_chipset \
 +    m68kemu_provider \
++    m68kemu_chipset_client \
      m68kemu_devices \
      m68kemu_boopsi \
      m68kemu_socket \

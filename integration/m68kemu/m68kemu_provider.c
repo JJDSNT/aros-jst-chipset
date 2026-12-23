@@ -70,6 +70,21 @@ void m68k_provider_refresh(struct M68KEmuContext *ctx)
     ctx->chipset.intreq = (UWORD)intreq;
 }
 
+/* M68KEMU_CPU as m68k_engine_select() reads it: unset, empty or "interpreter". */
+static BOOL interpreter_requested(void)
+{
+    char value[32] = {0};
+    LONG saved_error = IoErr();
+    LONG length = GetVar((CONST_STRPTR)"M68KEMU_CPU", (STRPTR)value, sizeof(value), 0);
+    SetIoErr(saved_error);
+    if (length >= (LONG)sizeof(value) - 1)
+        return FALSE;
+    length = strlen(value);
+    while (length > 0 && (value[length - 1] == '\n' || value[length - 1] == '\r' || value[length - 1] == ' '))
+        value[--length] = 0;
+    return length == 0 || strcmp(value, "interpreter") == 0;
+}
+
 LONG m68k_provider_select(struct M68KEmuContext *ctx)
 {
     char value[32] = {0};
@@ -90,9 +105,9 @@ LONG m68k_provider_select(struct M68KEmuContext *ctx)
         provider_failed(ctx, "M68KEMU_CHIPSET must be existing or rigel");
         return -1;
     }
-    /* The execution-engine ABI does not provide a CPU-cycle clock. Reject
-     * that combination explicitly instead of treating instructions as cycles. */
-    if ((ctx->eng_mode != 0 && ctx->eng_mode != M68KCPU_INTERPRETER) || ctx->eng_run) {
+    /* The execution-engine ABI does not provide a CPU-cycle clock. Refuse that
+     * combination here, before m68k_engine_select() opens an engine library. */
+    if (!interpreter_requested()) {
         provider_failed(ctx, "rigel currently requires M68KEMU_CPU=interpreter");
         return -1;
     }

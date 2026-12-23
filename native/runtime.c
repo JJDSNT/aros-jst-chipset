@@ -1,123 +1,37 @@
-/* AROS C runtime bases are per task. A resident provider must not borrow the
- * first CLI command's bases: that command can finish while the library stays
- * resident. This process owns the provider's CRT until library expunge. */
-#include <aros/symbolsets.h>
-#include <dos/dosextens.h>
-#include <dos/dostags.h>
-#include <exec/ports.h>
-#include <libraries/posixc.h>
-#include <proto/dos.h>
+/* The few C library functions the adapter and Rigel call, on Exec alone.
+ *
+ * AROS's C runtime bases belong to the program that opened them, and a resident
+ * library outlives its callers. chipset.library therefore opens neither
+ * stdc.library nor posixc.library. The build fails if a base is linked in. */
+#include <aros/debug.h>
+#include <exec/memory.h>
 #include <proto/exec.h>
+#include <stddef.h>
+#include <stdio.h>
 
-struct PosixCBase *PosixCBase;
-struct StdCBase *StdCBase;
-struct StdCIOBase *StdCIOBase;
-
-static struct Process *runtime_process;
-
-struct RuntimeRequest {
-    struct Message message;
-    BOOL ready;
-};
-
-static void runtime_entry(void)
+void *calloc(size_t count, size_t size)
 {
-    struct Process *self = (struct Process *)FindTask(NULL);
-    WaitPort(&self->pr_MsgPort);
-    struct RuntimeRequest *request = (struct RuntimeRequest *)GetMsg(&self->pr_MsgPort);
-
-    BPTR input = Open((CONST_STRPTR)"NIL:", MODE_OLDFILE);
-    BPTR output = Open((CONST_STRPTR)"NIL:", MODE_NEWFILE);
-    BPTR saved_input = SelectInput(input);
-    BPTR saved_output = SelectOutput(output);
-    BPTR saved_error = SelectErrorOutput(output);
-    struct PosixCBase *owned = input && output ?
-        (struct PosixCBase *)OpenLibrary((CONST_STRPTR)"posixc.library", 0) : NULL;
-
-    if (owned != NULL && owned->StdCBase != NULL && owned->StdCIOBase != NULL) {
-        PosixCBase = owned;
-        StdCBase = owned->StdCBase;
-        StdCIOBase = owned->StdCIOBase;
-        request->ready = TRUE;
-        ReplyMsg(&request->message);
-        WaitPort(&self->pr_MsgPort);
-        request = (struct RuntimeRequest *)GetMsg(&self->pr_MsgPort);
-        PosixCBase = NULL;
-        StdCBase = NULL;
-        StdCIOBase = NULL;
-    } else {
-        request->ready = FALSE;
-    }
-    if (owned != NULL) {
-        CloseLibrary((struct Library *)owned);
-    }
-    SelectErrorOutput(saved_error);
-    SelectOutput(saved_output);
-    SelectInput(saved_input);
-    if (output) {
-        Close(output);
-    }
-    if (input) {
-        Close(input);
-    }
-    /* The waiting task can unload this segment only once this process ends. */
-    Forbid();
-    ReplyMsg(&request->message);
+    if (size != 0 && count > (size_t)-1 / size)
+        return NULL;
+    return AllocVec(count * size, MEMF_PUBLIC | MEMF_CLEAR);
 }
 
-static BOOL runtime_request(void)
+void free(void *memory)
 {
-    struct MsgPort reply = {0};
-    struct RuntimeRequest request = {0};
-    reply.mp_Node.ln_Type = NT_MSGPORT;
-    reply.mp_Flags = PA_SIGNAL;
-    reply.mp_SigBit = SIGB_SINGLE;
-    reply.mp_SigTask = FindTask(NULL);
-    NewList(&reply.mp_MsgList);
-    request.message.mn_Node.ln_Type = NT_MESSAGE;
-    request.message.mn_ReplyPort = &reply;
-    request.message.mn_Length = sizeof(request);
-    SetSignal(0, SIGF_SINGLE);
-    PutMsg(&runtime_process->pr_MsgPort, &request.message);
-    WaitPort(&reply);
-    GetMsg(&reply);
-    SetSignal(0, SIGF_SINGLE);
-    return request.ready;
+    FreeVec(memory);
 }
 
-static int runtime_start(struct ExecBase *exec)
+/* Rigel prints a few diagnostics to stderr, even with its logging disabled.
+ * A library has no stderr; send the unexpanded text to AROS's debug log. */
+#undef stderr
+FILE *__posixc_getstderr(void)
 {
-    (void)exec;
-    runtime_process = CreateNewProcTags(
-        NP_Entry, (IPTR)runtime_entry,
-        NP_Name, (IPTR)"chipset-runtime",
-        NP_StackSize, 65536,
-        NP_CopyVars, (IPTR)FALSE,
-        NP_Input, BNULL, NP_Output, BNULL, NP_Error, BNULL,
-        NP_CloseInput, (IPTR)FALSE,
-        NP_CloseOutput, (IPTR)FALSE,
-        NP_CloseError, (IPTR)FALSE,
-        TAG_DONE);
-    if (runtime_process == NULL) {
-        return FALSE;
-    }
-    /* Prevent per-task library inheritance from the first consumer. */
-    ChildOrphan(GetETaskID(&runtime_process->pr_Task));
-    if (!runtime_request()) {
-        runtime_process = NULL;
-        return FALSE;
-    }
-    return TRUE;
+    return NULL;
 }
 
-static void runtime_stop(struct ExecBase *exec)
+int __posixc_fprintf(FILE *stream, const char *format, ...)
 {
-    (void)exec;
-    if (runtime_process != NULL) {
-        runtime_request();
-        runtime_process = NULL;
-    }
+    (void)stream;
+    bug("[chipset] %s", format);
+    return 0;
 }
-
-ADD2INIT(runtime_start, -127);
-ADD2EXIT(runtime_stop, -127);

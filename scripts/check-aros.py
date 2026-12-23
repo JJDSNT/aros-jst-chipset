@@ -14,9 +14,16 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = ROOT / ".work/aros-codex"
-RUNS = ROOT / ".work/aros-runs-codex"
+WORK = ROOT / ".work"
+BUILD = ROOT / ".work/native"
+RUNS = ROOT / ".work/runs"
 SCENARIOS = ("default", "selection", "mmio", "irq", "blitter", "copper", "timing", "lifecycle")
+# What the build and guests use from a pair; any AROS revision providing it may be tried.
+PAIR_FILES = ("bin/x86_64-aros-gcc", "bin/x86_64-aros-g++", "bin/x86_64-aros-ar", "bin/x86_64-aros-ranlib",
+              "guest/Developer/lib/libautoinit.a", "guest/boot/linux/AROSBootstrap",
+              "guest/boot/linux/AROSBootstrap.conf", "guest/boot/linux/kernel")
+# m68kemu.library is large and loads slowly in a guest; a busy host needs longer.
+GUEST_TIMEOUT = int(os.environ.get("GUEST_TIMEOUT", "120"))
 CRASH = re.compile(r"Guru Meditation|Software Failure|Segmentation fault|stack overflow|\*\*\*.*ALERT", re.I)
 
 
@@ -30,26 +37,34 @@ def sha256(path):
 
 
 def disk_check():
-    sdk = Path(os.environ.get("AROS_SDK_ROOT", Path.home() / "aros-sdk"))
-    run(sdk / "tools/disk-check.sh", BUILD)
+    run("sh", ROOT / "scripts/disk-check.sh", BUILD)
+
+
+def built_pair():
+    """SDK pair of the retained native build, or None when nothing was built."""
+    cache = BUILD / "CMakeCache.txt"
+    if not cache.exists():
+        return None
+    match = re.search(r"^CHIPSET_AROS_PAIR:[^=]*=(.*)$", cache.read_text(), re.M)
+    return match[1] if match else ""
 
 
 def build_inputs():
     paths = [ROOT / "CMakeLists.txt", ROOT / "deps/rigel.rev",
-             ROOT / "scripts/prepare-rigel.sh", ROOT / "scripts/build-resident.sh"]
+             ROOT / "scripts/fetch-sources.sh", ROOT / "scripts/build-resident.sh"]
     paths.extend(ROOT / "scripts" / name for name in ("prepare-m68kemu.py", "build-m68kemu.py"))
     paths.append(ROOT / "deps/aros.rev")
     for directory in ("include", "src", "native", "cmake", "tests", "integration", "examples"):
         paths.extend(path for path in (ROOT / directory).rglob("*")
-                     if path.is_file() and "__pycache__" not in path.parts)
+                     if path.is_file() and path.suffix != ".md" and "__pycache__" not in path.parts)
     return {str(path.relative_to(ROOT)): sha256(path) for path in sorted(paths)}
 
 
-def build(pair, generator, m68kemu=False, state_of_the_art=False):
+def build(pair, generator, aros_source, m68kemu=False, state_of_the_art=False):
     disk_check()
     with (BUILD / "build.log").open("w") as log:
         commands = (
-            ("sh", ROOT / "scripts/prepare-rigel.sh"),
+            ("sh", ROOT / "scripts/fetch-sources.sh", "rigel"),
             ("cmake", "-S", ROOT, "-B", BUILD,
              f"-DCMAKE_TOOLCHAIN_FILE={ROOT / 'cmake/aros-x86_64.cmake'}",
              f"-DCHIPSET_AROS_PAIR={pair}", "-DCMAKE_BUILD_TYPE=Debug", "-DCHIPSET_SANITIZERS=OFF"),
@@ -61,6 +76,7 @@ def build(pair, generator, m68kemu=False, state_of_the_art=False):
                 run(*command, stdout=log, stderr=subprocess.STDOUT)
             if m68kemu:
                 run(sys.executable, ROOT / "scripts/build-m68kemu.py", pair, generator,
+                    "--aros-source", aros_source,
                     stdout=log, stderr=subprocess.STDOUT)
             if state_of_the_art:
                 run(sys.executable, ROOT / "examples/state-of-the-art/prepare.py",
@@ -158,7 +174,8 @@ def boot(guest, output, commands):
         startup.append("CD SYS:Demos/StateOfTheArt")
     if output.name == "demo-full":
         startup.append("Set M68KEMU_TRACE 1")
-    startup += [f"{command} >SYS:{label}.log" for command, label, _ in commands]
+    (guest / "S/Tests").write_text("".join(f"{command} >SYS:{label}.log\n" for command, label, _ in commands))
+    startup.append("C:chipset-run-tests S:Tests")
     startup += ["C:Shutdown"]
     (guest / "S/Startup-Sequence").write_text("\n".join(startup) + "\n")
     config = guest / "boot/linux/AROSBootstrap.conf"
@@ -175,7 +192,7 @@ def boot(guest, output, commands):
         try:
             process.stdin.write(b"Execute S:Startup-Sequence\nEndCLI\n")
             process.stdin.close()
-            deadline = time.monotonic() + 45
+            deadline = time.monotonic() + GUEST_TIMEOUT
             while process.poll() is None and time.monotonic() < deadline:
                 if CRASH.search(log_path.read_text(errors="replace")):
                     raise RuntimeError(f"Guest crash: {log_path}")
@@ -262,10 +279,13 @@ def guest_worker(run_dir, variant):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pair", type=Path,
-                        default=Path.home() / "aros-sdk/hosted-x86_64/current")
+                        help="hosted x86_64 AROS toolchain/image (default: make setup's, or AROS_PAIR)")
+    parser.add_argument("--aros-source", type=Path,
+                        help="AROS checkout with the pinned m68kemu revision (default: fetched copy)")
     parser.add_argument("--genmodule", type=Path,
-                        default=Path.home() / "aros-build-base-linux-x86_64-codex/bin/linux-x86_64/tools/genmodule")
+                        help="host genmodule executable (default: built from the fetched copy)")
     parser.add_argument("--run-only", action="store_true", help="reuse the existing native artifacts")
+    parser.add_argument("--build-only", action="store_true", help="build the AROS files without running guests")
     parser.add_argument("--m68kemu", action="store_true", help="build/test the private m68kemu integration proposal")
     parser.add_argument("--state-of-the-art", action="store_true", help="also prepare and attempt JST's demo test mode")
     parser.add_argument("--playback", action="store_true", help="observe a bounded full demo attempt; does not imply qualification")
@@ -284,17 +304,23 @@ def main():
         args.state_of_the_art = True
     if args.state_of_the_art:
         args.m68kemu = True
+    if args.pair is None:
+        args.pair = Path(subprocess.check_output(["sh", str(ROOT / "scripts/pair.sh")], text=True).strip())
+    missing = [name for name in PAIR_FILES if not (args.pair / name).exists()]
+    if missing:
+        raise RuntimeError(f"No usable AROS pair at {args.pair} (missing {', '.join(missing)}). "
+                           "Run make setup AROS_BUILD=dir, or see docs/build.md. make test works without one")
     disk_check()
     pair = args.pair.resolve(strict=True)  # Resolve current once; retain this path.
-    generator = args.genmodule.resolve(strict=True)
-    if not (pair / "pair.json").is_file():
-        raise RuntimeError("The selected SDK pair has no pair.json")
-    BUILD.mkdir(parents=True, exist_ok=True)
-    with (BUILD / "run.lock").open("a") as lock:
+    WORK.mkdir(exist_ok=True)
+    with (WORK / "native.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
+        if args.genmodule is None or args.aros_source is None:
+            run("sh", ROOT / "scripts/fetch-sources.sh", "aros")
+        generator = (args.genmodule or WORK / "tools/genmodule").resolve(strict=True)
+        aros_source = (args.aros_source or WORK / "aros-source").resolve(strict=True)
         if args.run_only:
-            cache = (BUILD / "CMakeCache.txt").read_text()
-            if f"CHIPSET_AROS_PAIR:UNINITIALIZED={pair}" not in cache:
+            if built_pair() != str(pair):
                 raise RuntimeError("The retained native build does not use the selected SDK pair")
             recorded = json.loads((BUILD / "build-inputs.json").read_text())
             if recorded != build_inputs():
@@ -303,13 +329,23 @@ def main():
                     "m68kemu": args.m68kemu, "state_of_the_art": args.state_of_the_art}:
                 raise RuntimeError("Native build mode changed; rerun without --run-only")
         else:
-            build(pair, generator, args.m68kemu, args.state_of_the_art)
+            if built_pair() not in (None, str(pair)):
+                print("SDK pair changed; discarding the previous native build", flush=True)
+                shutil.rmtree(BUILD)
+            BUILD.mkdir(exist_ok=True)
+            print(f"Building (log: {BUILD / 'build.log'})", flush=True)
+            build(pair, generator, aros_source, args.m68kemu, args.state_of_the_art)
+        if args.build_only:
+            for path in sorted(BUILD.glob("stage-*/*/*")):
+                if path.name in ("chipset.library", "m68kemu.library", "ChipsetRun") and "incompatible" not in str(path):
+                    print(path)
+            return
         stage, stage_key, files = publish_stage(args.m68kemu, args.state_of_the_art)
         RUNS.mkdir(parents=True, exist_ok=True)
         run_dir = RUNS / f"run-{time.time_ns()}"
         run_dir.mkdir()
         manifest = {
-            "pair": str(pair), "pair_manifest_sha256": sha256(pair / "pair.json"),
+            "pair": str(pair), "pair_manifest_sha256": sha256(pair / "pair.json") if (pair / "pair.json").is_file() else None,
             "rigel_revision": (ROOT / "deps/rigel.rev").read_text().strip(),
             "stage": str(stage), "stage_key": stage_key, "files": files,
             "generator": str(generator), "generator_sha256": sha256(generator),
