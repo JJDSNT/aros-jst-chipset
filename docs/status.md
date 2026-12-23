@@ -3,8 +3,8 @@
 The goal is complete playback of State of the Art with the original JST on AROS
 m68kemu, followed by a clean return to AROS. **It does not play yet.** JST and the
 slave load and return in `TEST` mode. In full
-execution JST takes over the machine and the slave starts, but it stops when it uses
-low memory that m68kemu reserves.
+execution JST takes over the machine and the demo's own code runs, but nothing
+presents Rigel's picture or sound in AROS.
 
 Checked on 2026-12-22 with AROS `d02e9b6ff6`, hosted x86_64:
 
@@ -38,7 +38,8 @@ Three findings are about m68kemu in general, not about the chipset, and need its
 maintainers' view:
 
 - **Low memory.** m68kemu keeps its own code at `$100`-`$1BF` and drops a program's
-  writes there. WHDLoad slaves own that memory. This is what stops the demo now.
+  writes there. WHDLoad slaves own that memory. A separate, removable patch moves
+  that code to the ROM area for programs that selected the chipset.
 - **Cache instructions.** `CPUSH`, `CINV` and `MOVE16` raise an exception when the
   program has its own Line-F handler. A separate, removable patch corrects the first
   two for programs that selected the chipset.
@@ -48,11 +49,10 @@ maintainers' view:
 
 Self-contained tasks:
 
-1. Low memory for programs that own the machine, with a 68k fixture.
-2. Presentation of Rigel frames in an AROS window or screen.
-3. Paula audio output through AROS.
-4. Keyboard input to the emulated CIA, including the slave's F10 exit key.
-5. Chipset time while a native call blocks the program.
+1. Presentation of Rigel frames in an AROS window or screen.
+2. Paula audio output through AROS.
+3. Keyboard input to the emulated CIA, including the slave's F10 exit key.
+4. Chipset time while a native call blocks the program.
 
 Selected contexts use the m68kemu interpreter. The JIT is future work and is
 refused for them before any engine library is opened.

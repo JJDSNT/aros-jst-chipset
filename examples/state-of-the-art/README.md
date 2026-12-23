@@ -5,8 +5,8 @@ JST executable and WHDLoad slave. It is the first real workload for the optional
 Rigel-backed `chipset.library` experiment on AROS m68kemu.
 
 **Current result, 2026-12-22:** JST's loader `TEST` mode succeeds. Full execution
-takes over the machine and starts the slave, which stops when it uses low memory
-that m68kemu reserves. No demo frames, audio or F10 exit have been qualified. The
+takes over the machine and runs the slave and the demo's own code until the test's
+time limit. Nothing is shown in AROS yet. No demo frames, audio or F10 exit have been qualified. The
 following procedure reproduces both.
 
 ## Prerequisites

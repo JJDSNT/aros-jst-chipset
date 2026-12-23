@@ -1,0 +1,2016 @@
+[Bootstrap] RAM memory block allocated: 0x4019e000 - 0x4c19e000 (201326592 bytes)
+[Bootstrap] Entering kernel at 0x4c19e000...
+[KRN] Protecting host process stack (0x00007fff9aee86a0 - 0x00007fff9aef26a0)
+Xlib:  extension "XFree86-VidModeExtension" missing on display ":99".
+[m68kemu] chipset: explicitly selected Rigel (interpreter experiment)
+[m68kemu] TRACE build Dec 22 2026 22:24:35 RunHunk seglist 0000000041885888 stack 65536 args 20 -> entry 00beb398
+[m68kemu] C:ChipsetRun runs on the interpreter (M68KEMU_CPU is interpreter)
+[m68kemu] TRACE core Dec 22 2026 22:24:57 start entry 00beb398 sp 01fffffc argptr 00bea3d8 argsize 20 sysbase 00001000
+[m68kemu] CALL exec.library LVO -132 d0 00000014 d1 00000000 d2 00000000 a0 00bea3d8 a1 00000000 ret 00beb3b6 from 00beb3b2 00beb3ac 00beb3a6
+[m68kemu]   -> 00000014
+[m68kemu] CALL exec.library LVO -294 d0 00000014 d1 00000000 d2 00000000 a0 00bea3d8 a1 00000000 ret 00beb3bc from 00beb3b8 00beb3b6 00f81000
+[m68kemu]   -> 00bea2e8
+[m68kemu] CALL exec.library LVO -138 d0 01ff0100 d1 00000000 d2 00000000 a0 00bea2e8 a1 00000000 ret 00beb3e8 from 00beb3e4 00beb3dc 00beb3d4
+[m68kemu]   -> 01ff0100
+[m68kemu] CALL exec.library LVO -552 d0 00000000 d1 00000000 d2 00000000 a0 00bea2e8 a1 00bee04e ret 00beb780 from 00beb77c 00beb77a 00beb774
+[m68kemu]   -> 00001e78
+[m68kemu] CALL dos.library LVO -60 d0 00000000 d1 00000000 d2 00000000 a0 00bea2e8 a1 00bee04e ret 00beb7a2 from 00beb79e 00beb798 00beb796
+[m68kemu]   -> 7f000004
+[m68kemu] CALL exec.library LVO -120 d0 00001910 d1 00050001 d2 00002000 a0 00bea2e8 a1 00bee04e ret 00bf245a from 00bf2456 00bf2450 00bf244e
+[m68kemu]   -> 00001910
+[m68kemu] CALL exec.library LVO -198 d0 00003910 d1 00050001 d2 00002000 a0 00bea2e8 a1 00bee04e ret 00bf2464 from 00bf2460 00bf245e 00bf245c
+[m68kemu]   -> 00bdfb48
+[m68kemu] CALL exec.library LVO -210 d0 00003910 d1 00050001 d2 00002000 a0 00bea2e8 a1 00bdfb48 ret 00bf2476 from 00bf2472 00bf2470 00bf246e
+[m68kemu]   -> 00000000
+[m68kemu] CALL exec.library LVO -204 d0 00001910 d1 00050001 d2 00002000 a0 00bea2e8 a1 00be0000 ret 00bf2486 from 00bf2482 00bf2480 00bf247e
+[m68kemu]   -> 00be0000
+[m68kemu] CALL exec.library LVO -126 d0 00be0000 d1 00050001 d2 00002000 a0 00bea2e8 a1 00be0000 ret 00bf248c from 00bf2488 00bf2486 00f81000
+[m68kemu]   -> 00be0000
+[m68kemu] CALL exec.library LVO -30 d0 0000000f d1 0005000f d2 00000000 a0 00bfb8f8 a1 00bee04e ret 00bfbb6a from 00bfbb66 00bfbb60 00bfbb5a
+[m68kemu] Supervisor: userFunc=0xbfb8f8
+[m68kemu]   -> 00000000
+[m68kemu] Supervisor: dispatching to 0xbfb8f8, ret=0xbfbb6a
+[m68kemu] GEN dos.library LVO -906 d0 00000000 d1 00bee4d0 d2 00bedce2 a0 00bea2e8 a1 00bee04e ret 00bec706 from 00bec702 00bec700 00bec6fe
+[m68kemu]   -> ffffffffffffffff
+[m68kemu] GEN dos.library LVO -906 d0 00000000 d1 00bee4c8 d2 00bedcce a0 00bea2e8 a1 00bee04e ret 00bec706 from 00bec702 00bec700 00bec6fe
+[m68kemu]   -> ffffffffffffffff
+[m68kemu] CALL dos.library LVO -798 d0 00000000 d1 00bee0c4 d2 00bee5ec a0 00bea2e8 a1 00bee04e ret 00bed1ec from 00bed1e8 00bed1e2 00bed1e0
+[m68kemu]   -> 7f000010
+[m68kemu] CALL dos.library LVO -858 d0 00000000 d1 7f000010 d2 00bee5ec a0 00bedcec a1 00000000 ret 00bed612 from 00bed60e 00bed608 00bed606
+[m68kemu]   -> 00000000
+[m68kemu] CALL exec.library LVO -30 d0 0000000f d1 00050001 d2 00000000 a0 00bea2e8 a1 00bee04e ret 00befb7c from 00befb78 00befb74 00befb70
+[m68kemu] Supervisor: userFunc=0xbefc02
+[m68kemu]   -> 00000000
+[m68kemu] Supervisor: dispatching to 0xbefc02, ret=0xbefb7c
+[m68kemu] CALL exec.library LVO -132 d0 00f81088 d1 00000000 d2 00000000 a0 00f81088 a1 00bee04e ret 00befbc8 from 00befbc4 00befbc0 00befb90
+[m68kemu]   -> 00f81088
+[m68kemu] CALL exec.library LVO -390 d0 00f81088 d1 00000000 d2 00000000 a0 00f81088 a1 00befc1a ret 00befbd0 from 00befbcc 00befbc8 00f81000
+[m68kemu]   -> 00000000
+[m68kemu] CALL exec.library LVO -138 d0 00000000 d1 00000000 d2 00000000 a0 00f81088 a1 00befc1a ret 00befbd8 from 00befbd4 00befbd0 00f81000
+[m68kemu]   -> 00000000
+[m68kemu] CALL dos.library LVO -150 d0 00000000 d1 00bedef0 d2 00000000 a0 00bea2e8 a1 00bee04e ret 00bec930 from 00bec92c 00bec926 00bec920
+[m68kemu] LoadSeg 'PROGDIR:MMUCode' -> 00000000
+[m68kemu]   -> 00000000
+[m68kemu] CALL exec.library LVO -198 d0 000079fc d1 00050001 d2 000079fc a0 00bea2e8 a1 00bee04e ret 00bf23b8 from 00bf23b4 00bf23b2 00bf23ae
+[m68kemu]   -> 00bd85f8
+[m68kemu] CALL exec.library LVO -30 d0 0000ffff d1 0004000f d2 00000000 a0 00bfb8f8 a1 00bdffe4 ret 00bfbb6a from 00bfbb66 00bfbb60 00bfbb5a
+[m68kemu] Supervisor: userFunc=0xbfb8f8
+[m68kemu]   -> 00000000
+[m68kemu] Supervisor: dispatching to 0xbfb8f8, ret=0xbfbb6a
+[m68kemu] CALL exec.library LVO -648 d0 00000000 d1 00000000 d2 00000000 a0 00bd85f8 a1 00bd882c ret 00bfb9ac from 00bfb9a8 00bfb9a2 00bfb9a0
+[m68kemu]   -> 80000101
+[m68kemu] CALL dos.library LVO -84 d0 00bedf01 d1 00bedf01 d2 fffffffe a0 00bea2e8 a1 00bee04e ret 00bf3282 from 00bf327e 00bf3278 00bf3272
+[m68kemu]   -> 7f000010
+[m68kemu] CALL exec.library LVO -198 d0 00000104 d1 00010001 d2 00000104 a0 00bea2e8 a1 00bee04e ret 00bf23b8 from 00bf23b4 00bf23b2 00bf239e
+[m68kemu]   -> 00bd84e8
+[m68kemu] CALL dos.library LVO -102 d0 00bd84e8 d1 7f000010 d2 00bd84e8 a0 00bea2e8 a1 00bee04e ret 00bf33b6 from 00bf33b2 00bf33ac 00bf330c
+[m68kemu]   -> ffffffffffffffff
+[m68kemu] CALL dos.library LVO -90 d0 ffffffff d1 7f000010 d2 00bd84e8 a0 00bd84e8 a1 00bee04e ret 00bf323a from 00bf3236 00bf3234 00bf3232
+[m68kemu]   -> 00000000
+[m68kemu] CALL exec.library LVO -210 d0 00000104 d1 7f000010 d2 00bd84e8 a0 00bd84e8 a1 00bd84e8 ret 00bf24ba from 00bf24b6 00bf24b0 00bf24ac
+[m68kemu]   -> 00000000
+[m68kemu] CALL exec.library LVO -198 d0 00000bd4 d1 00050001 d2 00000bd4 a0 00bea2e8 a1 00bee04e ret 00bf23b8 from 00bf23b4 00bf23b2 00bf23ae
+[m68kemu]   -> 00bd7a18
+[m68kemu] CALL dos.library LVO -30 d0 00bd7a18 d1 00bedf01 d2 000003ed a0 00bea2e8 a1 00bee04e ret 00becb66 from 00becb62 00becb5c 00becb56
+[m68kemu]   -> 002f5e78
+[m68kemu] CALL dos.library LVO -42 d0 002f5e78 d1 002f5e78 d2 00bd7a18 a0 00bea2e8 a1 00bee04e ret 00becb7a from 00becb76 00becb72 00becb6e
+[m68kemu]   -> 00000bd4
+[m68kemu] CALL dos.library LVO -36 d0 00000bd4 d1 002f5e78 d2 00bd7a18 a0 00bea2e8 a1 00bee04e ret 00becb80 from 00becb7c 00becb7a 00f81000
+[m68kemu]   -> ffffffffffffffff
+[m68kemu] CALL exec.library LVO -648 d0 00000000 d1 00000000 d2 00000000 a0 00bd7a38 a1 00be06e2 ret 00bfb9ac from 00bfb9a8 00bfb9a2 00bfb9a0
+[m68kemu]   -> 80000101
+[m68kemu] CALL exec.library LVO -552 d0 00000000 d1 00bedfc7 d2 00000000 a0 00bd7a38 a1 00bf0158 ret 00bf00c6 from 00bf00c2 00bf00be 00bf00bc
+[m68kemu]   -> 00002a30
+[m68kemu] GEN keymap.library LVO -36 d0 00002a30 d1 00bedfc7 d2 00000000 a0 00bd7a38 a1 00bf0158 ret 00bf00d2 from 00bf00ce 00bf00cc 00bf00c8
+[m68kemu]   -> 7f000010
+[m68kemu] CALL keymap.library LVO -42 d0 0000ffff d1 00000004 d2 00000000 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000001 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000002 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000003 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000004 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000005 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000006 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000007 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000008 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000009 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000000a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000000b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000000c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000000d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000000e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000000f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000010 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000011 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000012 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000013 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000014 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000015 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000016 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000017 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000018 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000019 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000001a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000001b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000001c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000001d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000001e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000001f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000020 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000021 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000022 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000023 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000024 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000025 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000026 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000027 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000028 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000029 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000002a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000002b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000002c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000002d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000002e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000002f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000030 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000031 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000032 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000033 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000034 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000035 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000036 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000037 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000038 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000039 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000003a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000003b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000003c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000003d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000003e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000003f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000040 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000041 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000042 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000043 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000044 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000045 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000046 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000047 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 00000048 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 00000049 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 0000004a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000004b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 0000004c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000002
+[m68kemu] CALL keymap.library LVO -42 d0 00000002 d1 00000004 d2 0000004d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000002
+[m68kemu] CALL keymap.library LVO -42 d0 00000002 d1 00000004 d2 0000004e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000002
+[m68kemu] CALL keymap.library LVO -42 d0 00000002 d1 00000004 d2 0000004f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000002
+[m68kemu] CALL keymap.library LVO -42 d0 00000002 d1 00000004 d2 00000050 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000051 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000052 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000053 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000054 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000055 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000056 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000057 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000058 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000059 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 0000005a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000005b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000005c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000005d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000005e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000005f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000060 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000061 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000062 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000063 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000064 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000065 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000066 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000067 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000068 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000069 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000006a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000006b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000006c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000006d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000006e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 0000006f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 00000070 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 00000071 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 00000072 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000073 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000074 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000075 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000076 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000077 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000078 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000079 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000007a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000007b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000007c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000007d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000007e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000007f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000000 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000001 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000002 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000003 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000004 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000005 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000006 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000007 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000008 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000009 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000000a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000000b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000000c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000000d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000000e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000000f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000010 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000011 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000012 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000013 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000014 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000015 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000016 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000017 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000018 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000019 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000001a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000001b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000001c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000001d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000001e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000001f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000020 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000021 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000022 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000023 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000024 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000025 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000026 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000027 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000028 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000029 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000002a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000002b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000002c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000002d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000002e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000002f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000030 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000031 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000032 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000033 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000034 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000035 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000036 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000037 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000038 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000039 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000003a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000003b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000003c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000003d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000003e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000003f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000040 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000041 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000042 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000002
+[m68kemu] CALL keymap.library LVO -42 d0 00000002 d1 00000004 d2 00000043 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000044 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000045 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000046 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000047 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 00000048 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 00000049 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 0000004a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000004b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 0000004c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000002
+[m68kemu] CALL keymap.library LVO -42 d0 00000002 d1 00000004 d2 0000004d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000002
+[m68kemu] CALL keymap.library LVO -42 d0 00000002 d1 00000004 d2 0000004e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 0000004f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000050 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 00000051 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 00000052 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 00000053 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 00000054 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 00000055 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 00000056 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 00000057 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 00000058 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 00000059 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 0000005a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000005b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000005c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000005d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000005e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000005f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000060 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000061 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000062 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000063 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000064 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000065 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000066 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000067 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000068 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000069 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000006a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000006b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000006c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000006d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000006e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 0000006f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 00000070 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 00000071 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 00000072 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000073 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000074 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000075 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000076 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000077 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000078 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000079 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000007a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000007b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000007c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000007d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000007e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000007f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000000 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000001 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000002 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000003 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000004 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000005 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000006 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000007 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000008 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000009 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000000a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000000b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000000c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000000d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000000e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000000f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000010 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000011 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000012 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000013 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000014 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000015 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000016 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000017 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000018 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000019 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000001a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000001b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000001c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000001d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000001e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000001f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000020 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000021 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000022 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000023 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000024 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000025 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000026 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000027 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000028 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000029 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000002a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000002b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000002c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000002d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000002e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000002f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000030 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000031 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000032 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000033 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000034 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000035 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000036 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000037 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000038 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000039 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000003a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000003b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000003c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000003d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000003e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000003f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000040 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000041 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000042 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000043 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000044 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000045 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000046 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000047 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 00000048 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 00000049 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 0000004a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000004b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 0000004c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000002
+[m68kemu] CALL keymap.library LVO -42 d0 00000002 d1 00000004 d2 0000004d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000002
+[m68kemu] CALL keymap.library LVO -42 d0 00000002 d1 00000004 d2 0000004e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000002
+[m68kemu] CALL keymap.library LVO -42 d0 00000002 d1 00000004 d2 0000004f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000002
+[m68kemu] CALL keymap.library LVO -42 d0 00000002 d1 00000004 d2 00000050 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000051 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000052 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000053 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000054 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000055 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000056 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000057 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000058 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000059 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 0000005a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000005b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000005c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000005d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000005e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000005f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000060 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000061 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000062 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000063 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000064 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000065 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000066 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000067 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000068 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000069 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000006a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000006b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000006c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000006d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000006e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 0000006f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 00000070 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 00000071 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 00000072 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000073 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000074 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000075 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000076 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000077 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000078 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000079 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000007a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000007b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000007c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000007d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000007e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000007f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000000 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000001 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000002 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000003 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000004 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000005 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000006 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000007 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000008 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000009 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000000a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000000b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000000c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000000d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000000e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000000f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000010 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000011 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000012 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000013 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000014 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000015 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000016 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000017 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000018 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000019 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000001a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000001b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000001c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000001d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000001e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000001f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000020 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000021 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000022 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000023 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000024 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000025 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000026 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000027 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000028 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000029 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000002a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000002b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000002c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000002d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000002e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000002f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000030 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000031 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000032 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000033 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000034 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000035 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000036 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000037 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000038 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000039 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000003a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000003b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000003c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000003d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000003e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000003f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000040 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000041 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000042 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000043 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000044 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000045 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000046 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 00000047 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 00000048 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 00000049 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 0000004a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000004b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 0000004c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000002
+[m68kemu] CALL keymap.library LVO -42 d0 00000002 d1 00000004 d2 0000004d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000002
+[m68kemu] CALL keymap.library LVO -42 d0 00000002 d1 00000004 d2 0000004e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000002
+[m68kemu] CALL keymap.library LVO -42 d0 00000002 d1 00000004 d2 0000004f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000002
+[m68kemu] CALL keymap.library LVO -42 d0 00000002 d1 00000004 d2 00000050 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000051 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000052 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000053 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000054 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000055 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000056 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000057 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000058 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000059 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 0000005a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000005b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000005c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000005d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000005e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000001
+[m68kemu] CALL keymap.library LVO -42 d0 00000001 d1 00000004 d2 0000005f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000003
+[m68kemu] CALL keymap.library LVO -42 d0 00000003 d1 00000004 d2 00000060 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000061 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000062 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000063 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000064 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000065 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000066 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000067 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000068 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000069 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000006a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000006b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000006c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000006d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000006e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 0000006f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 00000070 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 00000071 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000004
+[m68kemu] CALL keymap.library LVO -42 d0 00000004 d1 00000004 d2 00000072 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000073 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000074 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000075 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000076 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000077 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000078 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 00000079 a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000007a a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000007b a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000007c a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000007d a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000007e a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL keymap.library LVO -42 d0 00000000 d1 00000004 d2 0000007f a0 01ffff66 a1 01ffff5e ret 00bf013e from 00bf013a 00bf0136 00bf0134
+[m68kemu]   -> 00000000
+[m68kemu] CALL exec.library LVO -414 d0 00000000 d1 00000004 d2 00000080 a0 01ffff66 a1 00002a30 ret 00bf0124 from 00bf0120 00bf011a 00bf0118
+[m68kemu]   -> 00000000
+[m68kemu] CALL dos.library LVO -48 d0 00bedf00 d1 7f000004 d2 00bedf01 a0 00bedf15 a1 00bedf01 ret 00bf1ac0 from 00bf1abc 00bf1ab6 00bf1ab2
+[m68kemu]   -> 0000000d
+[m68kemu] CALL dos.library LVO -48 d0 00bedf00 d1 7f000004 d2 00bf2e6a a0 00bedf15 a1 00bf2e6a ret 00bf1ac0 from 00bf1abc 00bf1ab6 00bf1ab2
+[m68kemu]   -> 0000003b
+[m68kemu] CALL exec.library LVO -198 d0 00001000 d1 00050001 d2 00001000 a0 00bd7a38 a1 00bd7a38 ret 00bf23b8 from 00bf23b4 00bf23b2 00bf23ae
+[m68kemu]   -> 00bd6990
+[m68kemu] CALL exec.library LVO -198 d0 000000c8 d1 00050001 d2 000000c8 a0 00bd7a38 a1 00bd7a38 ret 00bf23b8 from 00bf23b4 00bf23b2 00bf23ae
+[m68kemu]   -> 00bd68c0
+[m68kemu] CALL exec.library LVO -198 d0 00000104 d1 00010001 d2 00000104 a0 00be08ba a1 00bd7a38 ret 00bf23b8 from 00bf23b4 00bf23b2 00bf239e
+[m68kemu]   -> 00bd67b0
+[m68kemu] CALL dos.library LVO -84 d0 00bd67b0 d1 00be08ba d2 fffffffe a0 00be08ba a1 00bd7a38 ret 00bf3282 from 00bf327e 00bf3278 00bf3272
+[m68kemu]   -> 7f000014
+[m68kemu] CALL dos.library LVO -102 d0 7f000014 d1 7f000014 d2 00bd67b0 a0 00be08ba a1 00bd7a38 ret 00bf33b6 from 00bf33b2 00bf33ac 00bf330c
+[m68kemu]   -> ffffffffffffffff
+[m68kemu] CALL dos.library LVO -108 d0 ffffffff d1 7f000014 d2 00bd67b0 a0 00be08ba a1 00bd7a38 ret 00bf3438 from 00bf3434 00bf342e 00bf3410
+[m68kemu]   -> ffffffffffffffff
+[m68kemu] CALL exec.library LVO -198 d0 00000a70 d1 00050001 d2 00000a70 a0 00be08ba a1 00bd7a38 ret 00bf23b8 from 00bf23b4 00bf23b2 00bf23ae
+[m68kemu]   -> 00bd5d38
+[m68kemu] CALL dos.library LVO -108 d0 01fffe38 d1 7f000014 d2 00bd67b0 a0 00be08ba a1 00bd68c0 ret 00bf3438 from 00bf3434 00bf342e 00bf3410
+[m68kemu]   -> ffffffffffffffff
+[m68kemu] CALL exec.library LVO -198 d0 00000cd4 d1 00050001 d2 00000cd4 a0 00be08ba a1 00bd68c0 ret 00bf23b8 from 00bf23b4 00bf23b2 00bf23ae
+[m68kemu]   -> 00bd5058
+[m68kemu] CALL dos.library LVO -108 d0 01fffe38 d1 7f000014 d2 00bd67b0 a0 00be08ba a1 00bd68ca ret 00bf3438 from 00bf3434 00bf342e 00bf3410
+[m68kemu]   -> ffffffffffffffff
+[m68kemu] CALL exec.library LVO -198 d0 000dc100 d1 00050001 d2 000dc100 a0 00be08ba a1 00bd68ca ret 00bf23b8 from 00bf23b4 00bf23b2 00bf23ae
+[m68kemu]   -> 00af8f50
+[m68kemu] CALL dos.library LVO -108 d0 01fffe38 d1 7f000014 d2 00bd67b0 a0 00be08ba a1 00bd68d4 ret 00bf3438 from 00bf3434 00bf342e 00bf3410
+[m68kemu]   -> 00000000
+[m68kemu] CALL dos.library LVO -90 d0 00000000 d1 7f000014 d2 00bd67b0 a0 00be08ba a1 00bd68d4 ret 00bf323a from 00bf3236 00bf3234 00bf3232
+[m68kemu]   -> 00000000
+[m68kemu] CALL exec.library LVO -210 d0 00000104 d1 7f000014 d2 00bd67b0 a0 00be08ba a1 00bd67b0 ret 00bf24ba from 00bf24b6 00bf24b0 00bf24ac
+[m68kemu]   -> 00000000
+[m68kemu] CALL dos.library LVO -30 d0 00000001 d1 00bf02cc d2 000003ed a0 00bd66a8 a1 00bd7a38 ret 00bf04b8 from 00bf04b4 00bf04ae 00bf04a8
+[m68kemu]   -> 002be3c6
+[m68kemu] CALL dos.library LVO -42 d0 002be3c6 d1 002be3c6 d2 00bd5d38 a0 00bd66a8 a1 00bd7a38 ret 00bf04ec from 00bf04e8 00bf04e6 00bf04e4
+[m68kemu]   -> 00000970
+[m68kemu] CALL dos.library LVO -36 d0 00000970 d1 002be3c6 d2 00bd5d38 a0 00bd66a8 a1 00bd7a38 ret 00bf0514 from 00bf0510 00bf050e 00bf04f2
+[m68kemu]   -> ffffffffffffffff
+[m68kemu] CALL dos.library LVO -30 d0 00000001 d1 00bf02cc d2 000003ed a0 00bd5c2c a1 00bf02cc ret 00bf04b8 from 00bf04b4 00bf04ae 00bf04a8
+[m68kemu]   -> 002be3c6
+[m68kemu] CALL dos.library LVO -42 d0 002be3c6 d1 002be3c6 d2 00bd5058 a0 00bd5c2c a1 00bf02cc ret 00bf04ec from 00bf04e8 00bf04e6 00bf04e4
+[m68kemu]   -> 00000bd4
+[m68kemu] CALL dos.library LVO -36 d0 00000bd4 d1 002be3c6 d2 00bd5058 a0 00bd5c2c a1 00bf02cc ret 00bf0514 from 00bf0510 00bf050e 00bf04f2
+[m68kemu]   -> ffffffffffffffff
+[m68kemu] CALL dos.library LVO -30 d0 00000001 d1 00bf02cc d2 000003ed a0 00bd4f50 a1 00bf02cc ret 00bf04b8 from 00bf04b4 00bf04ae 00bf04a8
+[m68kemu]   -> 002be3c6
+[m68kemu] CALL dos.library LVO -42 d0 002be3c6 d1 002be3c6 d2 00af8f50 a0 00bd4f50 a1 00bf02cc ret 00bf04ec from 00bf04e8 00bf04e6 00bf04e4
+[m68kemu]   -> 000dc000
+[m68kemu] CALL dos.library LVO -36 d0 000dc000 d1 002be3c6 d2 00af8f50 a0 00bd4f50 a1 00bf02cc ret 00bf0514 from 00bf0510 00bf050e 00bf04f2
+[m68kemu]   -> ffffffffffffffff
+[m68kemu] CALL exec.library LVO -216 d0 000fc000 d1 00020004 d2 00000000 a0 00bd7a38 a1 00bd7a38 ret 00bf2794 from 00bf2790 00bf278a 00bf2784
+[m68kemu]   -> 00fefff8
+[m68kemu] CALL dos.library LVO -84 d0 00bee07f d1 00bee07f d2 fffffffe a0 00bd7a38 a1 00bd7a38 ret 00bf3282 from 00bf327e 00bf3278 00bf3272
+[m68kemu]   -> 7f000014
+[m68kemu] CALL dos.library LVO -90 d0 7f000014 d1 7f000014 d2 00000000 a0 00bd7a38 a1 00bd7a38 ret 00bf323a from 00bf3236 00bf3234 00bf3232
+[m68kemu]   -> 00000000
+[m68kemu] CALL dos.library LVO -84 d0 00bee46e d1 00bee46e d2 fffffffe a0 00bd7a38 a1 00bd7a38 ret 00bf3282 from 00bf327e 00bf3278 00bf3272
+[m68kemu]   -> 00000000
+[m68kemu] CALL exec.library LVO -198 d0 00000028 d1 00010001 d2 00000028 a0 00bd7a38 a1 00bd7a38 ret 00bf23b8 from 00bf23b4 00bf23b2 00bf239e
+[m68kemu]   -> 00af8f20
+[m68kemu] CALL exec.library LVO -444 d0 00000000 d1 00000000 d2 00000000 a0 00bfbc0d a1 00af8f20 ret 00bfba10 from 00bfba0c 00bfba0a 00bfba08
+[m68kemu] C:ChipsetRun: cdtv.device is not supported for 68k programs yet
+[m68kemu]   -> ffffffffffffffff
+[m68kemu] CALL exec.library LVO -210 d0 00000028 d1 00000000 d2 00000000 a0 00bfbc0d a1 00af8f20 ret 00bf24ba from 00bf24b6 00bf24b0 00bf24ac
+[m68kemu]   -> 00000000
+[m68kemu] CALL exec.library LVO -120 d0 00000000 d1 00000000 d2 00000000 a0 00bd7a38 a1 00bd7a38 ret 00bfb368 from 00bfb364 00bfb35e 00bfb358
+[m68kemu]   -> 00000000
+[m68kemu] CALL exec.library LVO -126 d0 00000000 d1 00000000 d2 00000000 a0 00bd7a38 a1 00bd7a38 ret 00bfb422 from 00bfb41e 00bfb418 00bfb36c
+[m68kemu]   -> 00000000
+[m68kemu] CALL exec.library LVO -648 d0 00000000 d1 00000000 d2 00000000 a0 00bd7a38 a1 00bd7a38 ret 00bfb758 from 00bfb754 00bfb74e 00bfb746
+[m68kemu]   -> 80000101
+[m68kemu] CALL exec.library LVO -552 d0 00000000 d1 00000000 d2 00000000 a0 00bd7a38 a1 00bfbbea ret 00bfb914 from 00bfb910 00bfb90e 00bfb908
+[m68kemu]   -> 0000238e
+[m68kemu] CALL exec.library LVO -552 d0 00000024 d1 00000000 d2 00000000 a0 00bd7a38 a1 00bfbbfb ret 00bfb95c from 00bfb958 00bfb956 00bfb950
+[m68kemu]   -> 00002996
+[m68kemu] CALL intuition.library LVO -612 d0 00002996 d1 00000000 d2 00000000 a0 00000000 a1 00bfbb9e ret 00bfb55c from 00bfb558 00bfb552 00bfb550
+[m68kemu] OpenScreen 320x200x2 requested -> mode 00100500, screen 0000000041b27ac0 800x600, topaz 8 font
+[m68kemu]   -> 00af8de8
+[m68kemu] CALL graphics.library LVO -708 d0 00af8de8 d1 00000000 d2 00000000 a0 00af8d88 a1 01ffff68 ret 00bfb65a from 00bfb656 00bfb650 00bfb64e
+[m68kemu]   -> 00000000
+[m68kemu] CALL graphics.library LVO -708 d0 00000000 d1 00000000 d2 00000000 a0 00af8d88 a1 01ffff68 ret 00bfb684 from 00bfb680 00bfb67e 00bfb678
+[m68kemu]   -> 00000000
+[m68kemu] GEN intuition.library LVO -378 d0 00000000 d1 00000000 d2 00000000 a0 00af8de8 a1 01ffff68 ret 00bfb698 from 00bfb694 00bfb68e 00bfb688
+[m68kemu]   -> 00000000
+[m68kemu] CALL intuition.library LVO -390 d0 00000000 d1 00000000 d2 00000000 a0 00af8de8 a1 01ffff68 ret 00bfb69c from 00bfb698 00f81000 0000281c
+[m68kemu]   -> 00000000
+[m68kemu] CALL dos.library LVO -198 d0 00000000 d1 00000014 d2 00000000 a0 00af8de8 a1 01ffff68 ret 00bfb586 from 00bfb582 00bfb57c 00bfb576
+[m68kemu]   -> 00000000
+[m68kemu] CALL graphics.library LVO -222 d0 00000000 d1 00000014 d2 00000000 a0 00af8de8 a1 00000000 ret 00bfb5a2 from 00bfb59e 00bfb59c 00bfb594
+[m68kemu]   -> 00000000
+[m68kemu] CALL graphics.library LVO -270 d0 00000000 d1 00000014 d2 00000000 a0 00af8de8 a1 00000000 ret 00bfb5a6 from 00bfb5a2 00f81000 000022b0
+[m68kemu]   -> 00000000
+[m68kemu] CALL graphics.library LVO -270 d0 00000000 d1 00000014 d2 00000000 a0 00af8de8 a1 00000000 ret 00bfb5aa from 00bfb5a6 00f81000 00002280
+[m68kemu]   -> 00000000
+[m68kemu] CALL graphics.library LVO -270 d0 00000000 d1 00000014 d2 00000000 a0 00af8de8 a1 00000000 ret 00bfb5b4 from 00bfb5b0 00bfb5ae 00bfb5aa
+[m68kemu]   -> 00000000
+[m68kemu] CALL exec.library LVO -198 d0 000fc000 d1 00050001 d2 000fc000 a0 00bda53c a1 00bd7a38 ret 00bf23b8 from 00bf23b4 00bf23b2 00bf23ae
+[m68kemu]   -> 009f8ed8
+[m68kemu] CALL exec.library LVO -120 d0 009f8ed8 d1 00050001 d2 00000000 a0 00bda53c a1 00bd7a38 ret 00bef646 from 00bef642 00bef63c 00bef634
+[m68kemu]   -> 009f8ed8
+[m68kemu] C:ChipsetRun: exec.library function -144 is not supported yet
+[m68kemu] CALL exec.library LVO -150 d0 009f8ed8 d1 00050001 d2 00000000 a0 00bda53c a1 00bd7a38 ret 00befddc from 00befdd8 00befdd2 00befdcc
+[m68kemu]   -> 01ffff9c
+[m68kemu] CALL exec.library LVO -126 d0 00000000 d1 00050001 d2 00000000 a0 00bda53c a1 00bd7a38 ret 00bef676 from 00bef672 00bef66c 00befb54
+[m68kemu]   -> 00000000
+[m68kemu] CALL exec.library LVO -30 d0 00000000 d1 00050001 d2 00000000 a0 00bda53c a1 00bd7a38 ret 00bf24d8 from 00bf24d4 00bf24ce 00bf24ca
+[m68kemu] Supervisor: userFunc=0xbf24de
+[m68kemu]   -> 00000000
+[m68kemu] Supervisor: dispatching to 0xbf24de, ret=0xbf24d8
+[m68kemu] TRACE 1048576 instructions, PC 00bef6ec SP 00be1900 D0 009f8ed8 A6 00001000 SR 2704
+[m68kemu] WATCHDOG icount 1264334 pc 00bef6fe op 66ea 487a vbl 0 irq 1
+[m68kemu] TRACE exception 32 vector 32 at PC 00bdbe04 SP 00be18ac
+[m68kemu] TRACE last instructions (pc: opcode words):
+[m68kemu]   00bef6ec: 670c b488 6408
+[m68kemu]   00bef6fa: 22d8 b1c7 66ea
+[m68kemu]   00bef6fc: b1c7 66ea 487a
+[m68kemu]   00bef6fe: 66ea 487a 003e
+[m68kemu]   00bef6ea: 4a82 670c b488
+[m68kemu]   00bef6ec: 670c b488 6408
+[m68kemu]   00bef6fa: 22d8 b1c7 66ea
+[m68kemu]   00bef6fc: b1c7 66ea 487a
+[m68kemu]   00bef6fe: 66ea 487a 003e
+[m68kemu]   00bef6ea: 4a82 670c b488
+[m68kemu]   00bef6ec: 670c b488 6408
+[m68kemu]   00bef6fa: 22d8 b1c7 66ea
+[m68kemu]   00bef6fc: b1c7 66ea 487a
+[m68kemu]   00bef6fe: 66ea 487a 003e
+[m68kemu]   00bef6ea: 4a82 670c b488
+[m68kemu]   00bef6ec: 670c b488 6408
+[m68kemu]   00bef6fa: 22d8 b1c7 66ea
+[m68kemu]   00bef6fc: b1c7 66ea 487a
+[m68kemu]   00bef6fe: 66ea 487a 003e
+[m68kemu]   00bef6ea: 4a82 670c b488
+[m68kemu]   00bef6ec: 670c b488 6408
+[m68kemu]   00bef6fa: 22d8 b1c7 66ea
+[m68kemu]   00bef6fc: b1c7 66ea 487a
+[m68kemu]   00bef6fe: 66ea 487a 003e
+[m68kemu]   00bef6ea: 4a82 670c b488
+[m68kemu]   00bef6ec: 670c b488 6408
+[m68kemu]   00bef6fa: 22d8 b1c7 66ea
+[m68kemu]   00bef6fc: b1c7 66ea 487a
+[m68kemu]   00bef6fe: 66ea 487a 003e
+[m68kemu]   00bef6ea: 4a82 670c b488
+[m68kemu]   00bef6ec: 670c b488 6408
+[m68kemu]   00bef6fa: 22d8 b1c7 66ea
+[m68kemu]   00bef6fc: b1c7 66ea 487a
+[m68kemu]   00bef6fe: 66ea 487a 003e
+[m68kemu]   00bef6ea: 4a82 670c b488
+[m68kemu]   00bef6ec: 670c b488 6408
+[m68kemu]   00bef6fa: 22d8 b1c7 66ea
+[m68kemu]   00bef6fc: b1c7 66ea 487a
+[m68kemu]   00bef6fe: 66ea 487a 003e
+[m68kemu]   00bef6ea: 4a82 670c b488
+[m68kemu]   00bef6ec: 670c b488 6408
+[m68kemu]   00bef6fa: 22d8 b1c7 66ea
+[m68kemu]   00bef6fc: b1c7 66ea 487a
+[m68kemu]   00bef6fe: 66ea 487a 003e
+[m68kemu]   00bef6ea: 4a82 670c b488
+[m68kemu]   00bef6ec: 670c b488 6408
+[m68kemu]   00bef6fa: 22d8 b1c7 66ea
+[m68kemu]   00bef6fc: b1c7 66ea 487a
+[m68kemu]   00bef6fe: 66ea 487a 003e
+[m68kemu]   00bef6ea: 4a82 670c b488
+[m68kemu]   00bef6ec: 670c b488 6408
+[m68kemu]   00bef6fa: 22d8 b1c7 66ea
+[m68kemu]   00bef6fc: b1c7 66ea 487a
+[m68kemu]   00bef6fe: 66ea 487a 003e
+[m68kemu]   00bef6ea: 4a82 670c b488
+[m68kemu]   00bef6ec: 670c b488 6408
+[m68kemu]   00bef6fa: 22d8 b1c7 66ea
+[m68kemu]   00bef6fc: b1c7 66ea 487a
+[m68kemu]   00bef6fe: 66ea 487a 003e
+[m68kemu]   00bef6ea: 4a82 670c b488
+[m68kemu]   00bef6ec: 670c b488 6408
+[m68kemu]   00bef6fa: 22d8 b1c7 66ea
+[m68kemu]   00bef6fc: b1c7 66ea 487a
+[m68kemu]   00bef6fe: 66ea 487a 003e
+[m68kemu]   00bef6ea: 4a82 670c b488
+[m68kemu]   00bef6ec: 670c b488 6408
+[m68kemu]   00bef6fa: 22d8 b1c7 66ea
+[m68kemu]   00bef6fc: b1c7 66ea 487a
+[m68kemu]   00bef6fe: 66ea 487a 003e
+[m68kemu]   00bef6ea: 4a82 670c b488
+[m68kemu]   00bef6ec: 670c b488 6408
+[m68kemu]   00bef6fa: 22d8 b1c7 66ea
+[m68kemu]   00bef6fc: b1c7 66ea 487a
+[m68kemu]   00bef6fe: 66ea 487a 003e
+[m68kemu]   00bef6ea: 4a82 670c b488
+[m68kemu]   00bef6ec: 670c b488 6408
+[m68kemu]   00bef6fa: 22d8 b1c7 66ea
+[m68kemu]   00bef6fc: b1c7 66ea 487a
+[m68kemu]   00bef6fe: 66ea 487a 003e
+[m68kemu]   00bef6ea: 4a82 670c b488
+[m68kemu]   00bef6ec: 670c b488 6408
+[m68kemu]   00bef6fa: 22d8 b1c7 66ea
+[m68kemu]   00bef6fc: b1c7 66ea 487a
+[m68kemu]   00bef6fe: 66ea 487a 003e
+[m68kemu]   00bef6ea: 4a82 670c b488
+[m68kemu]   00bef6ec: 670c b488 6408
+[m68kemu]   00bef6fa: 22d8 b1c7 66ea
+[m68kemu]   00bef6fc: b1c7 66ea 487a
+[m68kemu]   00bef6fe: 66ea 487a 003e
+[m68kemu]   00bef6ea: 4a82 670c b488
+[m68kemu]   00bef6ec: 670c b488 6408
+[m68kemu]   00bef6fa: 22d8 b1c7 66ea
+[m68kemu]   00bef6fc: b1c7 66ea 487a
+[m68kemu]   00bef6fe: 66ea 487a 003e
+[m68kemu]   00bef6ea: 4a82 670c b488
+[m68kemu]   00bef6ec: 670c b488 6408
+[m68kemu]   00bef6fa: 22d8 b1c7 66ea
+[m68kemu]   00bef6fc: b1c7 66ea 487a
+[m68kemu]   00bef6fe: 66ea 487a 003e
+[m68kemu]   00bef700: 487a 003e 4878
+[m68kemu]   00bef704: 4878 0000 48e7
+[m68kemu]   00bef708: 48e7 0008 2879
+[m68kemu]   00bef70c: 2879 00be dea4
+[m68kemu]   00bef712: 2f6c 032c 0004
+[m68kemu]   00bef718: 4cdf 1000 4a97
+[m68kemu]   00bef71c: 4a97 660c 4eb9
+[m68kemu]   00bef71e: 660c 4eb9 00bf
+[m68kemu]   00bef72c: 0697 0000 014c
+[m68kemu]   00bef732: 2f08 206f 0004
+[m68kemu]   00bef734: 206f 0004 2f50
+[m68kemu]   00bef738: 2f50 0004 205f
+[m68kemu]   00bef73c: 205f 4e75 42b8
+[m68kemu]   00bef73e: 4e75 42b8 0000
+[m68kemu]   00bdbc24: 48e7 fffe 287a
+[m68kemu]   00bdbc28: 287a c9d2 4aac
+[m68kemu]   00bdbc2c: 4aac 0000 6700
+[m68kemu]   00bdbc30: 6700 0176 41fa
+[m68kemu]   00bdbc34: 41fa 0178 4a90
+[m68kemu]   00bdbc38: 4a90 6600 016c
+[m68kemu]   00bdbc3a: 6600 016c 20bc
+[m68kemu]   00bdbc3e: 20bc ffff ffff
+[m68kemu]   00bdbc44: 41f8 0008 45ec
+[m68kemu]   00bdbc48: 45ec 022c 43fa
+[m68kemu]   00bdbc4c: 43fa 0bbe 303c
+[m68kemu]   00bdbc50: 303c 003d 20c9
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc54: 20c9 24c9 51c8
+[m68kemu]   00bdbc56: 24c9 51c8 fffa
+[m68kemu]   00bdbc58: 51c8 fffa 4eba
+[m68kemu]   00bdbc5c: 4eba fe52 41ec
+[m68kemu]   00bdbab0: 48e7 fffe 287a
+[m68kemu]   00bdbab4: 287a cb46 4aac
+[m68kemu]   00bdbab8: 4aac 0000 6700
+[m68kemu]   00bdbabc: 6700 011c 41ec
+[m68kemu]   00bdbac0: 41ec 0224 20bc
+[m68kemu]   00bdbac4: 20bc 4a53 5421
+[m68kemu]   00bdbaca: 487a 1e7e 2157
+[m68kemu]   00bdbace: 2157 0008 21df
+[m68kemu]   00bdbad2: 21df 0008 6100
+[m68kemu]   00bdbad6: 6100 0108 487a
+[m68kemu]   00bdbbe0: 48e7 8080 7000
+[m68kemu]   00bdbbe4: 7000 4aac 0338
+[m68kemu]   00bdbbe6: 4aac 0338 6710
+[m68kemu]   00bdbbea: 6710 487a 000e
+[m68kemu]   00bdbbfc: 4a80 6708 41ec
+[m68kemu]   00bdbbfe: 6708 41ec 0224
+[m68kemu]   00bdbc08: 4cdf 0101 4e75
+[m68kemu]   00bdbc0c: 4e75 48e7 0008
+[m68kemu]   00bdbada: 487a 0d6a 2157
+[m68kemu]   00bdbade: 2157 000c 21df
+[m68kemu]   00bdbae2: 21df 000c 487a
+[m68kemu]   00bdbae6: 487a 0db0 2157
+[m68kemu]   00bdbaea: 2157 0010 21df
+[m68kemu]   00bdbaee: 21df 0010 487a
+[m68kemu]   00bdbaf2: 487a 0dfc 2157
+[m68kemu]   00bdbaf6: 2157 0014 21df
+[m68kemu]   00bdbafa: 21df 0014 487a
+[m68kemu]   00bdbafe: 487a 0e44 2157
+[m68kemu]   00bdbb02: 2157 0018 21df
+[m68kemu]   00bdbb06: 21df 0018 487a
+[m68kemu]   00bdbb0a: 487a 0e92 2157
+[m68kemu]   00bdbb0e: 2157 001c 21df
+[m68kemu]   00bdbb12: 21df 001c 487a
+[m68kemu]   00bdbb16: 487a 1dd8 2157
+[m68kemu]   00bdbb1a: 2157 0020 21df
+[m68kemu]   00bdbb1e: 21df 0020 487a
+[m68kemu]   00bdbb22: 487a 0f18 2157
+[m68kemu]   00bdbb26: 2157 0024 21df
+[m68kemu]   00bdbb2a: 21df 0024 487a
+[m68kemu]   00bdbb2e: 487a 0f64 2157
+[m68kemu]   00bdbb32: 2157 0028 21df
+[m68kemu]   00bdbb36: 21df 0028 487a
+[m68kemu]   00bdbb3a: 487a 0fac 2157
+[m68kemu]   00bdbb3e: 2157 002c 21df
+[m68kemu]   00bdbb42: 21df 002c 487a
+[m68kemu]   00bdbb46: 487a 0ff4 2157
+[m68kemu]   00bdbb4a: 2157 0030 21df
+[m68kemu]   00bdbb4e: 21df 0030 487a
+[m68kemu]   00bdbb52: 487a 1042 2157
+[m68kemu]   00bdbb56: 2157 0034 21df
+[m68kemu]   00bdbb5a: 21df 0034 487a
+[m68kemu]   00bdbb5e: 487a 1098 2157
+[m68kemu]   00bdbb62: 2157 0038 21df
+[m68kemu]   00bdbb66: 21df 0038 487a
+[m68kemu]   00bdbb6a: 487a 10dc 2157
+[m68kemu]   00bdbb6e: 2157 003c 21df
+[m68kemu]   00bdbb72: 21df 003c 487a
+[m68kemu]   00bdbb76: 487a 112c 2157
+[m68kemu]   00bdbb7a: 2157 0040 21df
+[m68kemu]   00bdbb7e: 21df 0040 487a
+[m68kemu]   00bdbb82: 487a 117a 2157
+[m68kemu]   00bdbb86: 2157 0044 21df
+[m68kemu]   00bdbb8a: 21df 0044 487a
+[m68kemu]   00bdbb8e: 487a 11c8 2157
+[m68kemu]   00bdbb92: 2157 0048 21df
+[m68kemu]   00bdbb96: 21df 0048 487a
+[m68kemu]   00bdbb9a: 487a 1216 2157
+[m68kemu]   00bdbb9e: 2157 004c 21df
+[m68kemu]   00bdbba2: 21df 004c 487a
+[m68kemu]   00bdbba6: 487a 1264 2157
+[m68kemu]   00bdbbaa: 2157 0050 21df
+[m68kemu]   00bdbbae: 21df 0050 487a
+[m68kemu]   00bdbbb2: 487a 12b2 2157
+[m68kemu]   00bdbbb6: 2157 0054 21df
+[m68kemu]   00bdbbba: 21df 0054 487a
+[m68kemu]   00bdbbbe: 487a 1300 2157
+[m68kemu]   00bdbbc2: 2157 0058 21df
+[m68kemu]   00bdbbc6: 21df 0058 487a
+[m68kemu]   00bdbbca: 487a 134e 2157
+[m68kemu]   00bdbbce: 2157 005c 21df
+[m68kemu]   00bdbbd2: 21df 005c 6100
+[m68kemu]   00bdbbd6: 6100 d036 4cdf
+[m68kemu]   00bd8c0e: 487a 0084 2157
+[m68kemu]   00bd8c12: 2157 00f4 21df
+[m68kemu]   00bd8c16: 21df 00f4 4e75
+[m68kemu]   00bd8c1a: 4e75 48e7 8080
+[m68kemu]   00bdbbda: 4cdf 7fff 4e75
+[m68kemu]   00bdbbde: 4e75 48e7 8080
+[m68kemu]   00bdbc60: 41ec 0224 487a
+[m68kemu]   00bdbc64: 487a 130e 2157
+[m68kemu]   00bdbc68: 2157 0060 21df
+[m68kemu]   00bdbc6c: 21df 0060 487a
+[m68kemu]   00bdbc70: 487a 1e7a 2157
+[m68kemu]   00bdbc74: 2157 0064 21df
+[m68kemu]   00bdbc78: 21df 0064 487a
+[m68kemu]   00bdbc7c: 487a 1e9a 2157
+[m68kemu]   00bdbc80: 2157 0068 21df
+[m68kemu]   00bdbc84: 21df 0068 487a
+[m68kemu]   00bdbc88: 487a 1eea 2157
+[m68kemu]   00bdbc8c: 2157 006c 21df
+[m68kemu]   00bdbc90: 21df 006c 487a
+[m68kemu]   00bdbc94: 487a 25f2 2157
+[m68kemu]   00bdbc98: 2157 0070 21df
+[m68kemu]   00bdbc9c: 21df 0070 487a
+[m68kemu]   00bdbca0: 487a 2612 2157
+[m68kemu]   00bdbca4: 2157 0074 21df
+[m68kemu]   00bdbca8: 21df 0074 487a
+[m68kemu]   00bdbcac: 487a 2632 2157
+[m68kemu]   00bdbcb0: 2157 0078 21df
+[m68kemu]   00bdbcb4: 21df 0078 487a
+[m68kemu]   00bdbcb8: 487a 265a 2157
+[m68kemu]   00bdbcbc: 2157 007c 21df
+[m68kemu]   00bdbcc0: 21df 007c 6000
+[m68kemu]   00bdbcc4: 6000 0002 487a
+[m68kemu]   00bdbcc8: 487a 15c8 2157
+[m68kemu]   00bdbccc: 2157 0080 21df
+[m68kemu]   00bdbcd0: 21df 0080 487a
+[m68kemu]   00bdbcd4: 487a 1616 2157
+[m68kemu]   00bdbcd8: 2157 0084 21df
+[m68kemu]   00bdbcdc: 21df 0084 487a
+[m68kemu]   00bdbce0: 487a 1664 2157
+[m68kemu]   00bdbce4: 2157 0088 21df
+[m68kemu]   00bdbce8: 21df 0088 487a
+[m68kemu]   00bdbcec: 487a 16b2 2157
+[m68kemu]   00bdbcf0: 2157 008c 21df
+[m68kemu]   00bdbcf4: 21df 008c 487a
+[m68kemu]   00bdbcf8: 487a 1700 2157
+[m68kemu]   00bdbcfc: 2157 0090 21df
+[m68kemu]   00bdbd00: 21df 0090 487a
+[m68kemu]   00bdbd04: 487a 174e 2157
+[m68kemu]   00bdbd08: 2157 0094 21df
+[m68kemu]   00bdbd0c: 21df 0094 487a
+[m68kemu]   00bdbd10: 487a 179c 2157
+[m68kemu]   00bdbd14: 2157 0098 21df
+[m68kemu]   00bdbd18: 21df 0098 487a
+[m68kemu]   00bdbd1c: 487a 17ea 2157
+[m68kemu]   00bdbd20: 2157 009c 21df
+[m68kemu]   00bdbd24: 21df 009c 487a
+[m68kemu]   00bdbd28: 487a 1838 2157
+[m68kemu]   00bdbd2c: 2157 00a0 21df
+[m68kemu]   00bdbd30: 21df 00a0 487a
+[m68kemu]   00bdbd34: 487a 1886 2157
+[m68kemu]   00bdbd38: 2157 00a4 21df
+[m68kemu]   00bdbd3c: 21df 00a4 487a
+[m68kemu]   00bdbd40: 487a 18d4 2157
+[m68kemu]   00bdbd44: 2157 00a8 21df
+[m68kemu]   00bdbd48: 21df 00a8 487a
+[m68kemu]   00bdbd4c: 487a 1922 2157
+[m68kemu]   00bdbd50: 2157 00ac 21df
+[m68kemu]   00bdbd54: 21df 00ac 487a
+[m68kemu]   00bdbd58: 487a 1970 2157
+[m68kemu]   00bdbd5c: 2157 00b0 21df
+[m68kemu]   00bdbd60: 21df 00b0 487a
+[m68kemu]   00bdbd64: 487a 19be 2157
+[m68kemu]   00bdbd68: 2157 00b4 21df
+[m68kemu]   00bdbd6c: 21df 00b4 487a
+[m68kemu]   00bdbd70: 487a 1a0c 2157
+[m68kemu]   00bdbd74: 2157 00b8 21df
+[m68kemu]   00bdbd78: 21df 00b8 487a
+[m68kemu]   00bdbd7c: 487a 1a5a 2157
+[m68kemu]   00bdbd80: 2157 00bc 21df
+[m68kemu]   00bdbd84: 21df 00bc 487a
+[m68kemu]   00bdbd88: 487a 1aa8 2157
+[m68kemu]   00bdbd8c: 2157 00e4 21df
+[m68kemu]   00bdbd90: 21df 00e4 487a
+[m68kemu]   00bdbd94: 487a 1afc 2157
+[m68kemu]   00bdbd98: 2157 00e8 21df
+[m68kemu]   00bdbd9c: 21df 00e8 6100
+[m68kemu]   00bdbda0: 6100 ce6c 6100
+[m68kemu]   00bd8c0e: 487a 0084 2157
+[m68kemu]   00bd8c12: 2157 00f4 21df
+[m68kemu]   00bd8c16: 21df 00f4 4e75
+[m68kemu]   00bd8c1a: 4e75 48e7 8080
+[m68kemu]   00bdbda4: 6100 0032 4cdf
+[m68kemu]   00bdbdd8: 48e7 80c8 287a
+[m68kemu]   00bdbddc: 287a c81e 6100
+[m68kemu]   00bdbde0: 6100 ffd0 4eba
+[m68kemu]   00bdbdb2: 48e7 0088 287a
+[m68kemu]   00bdbdb6: 287a c844 206c
+[m68kemu]   00bdbdba: 206c 0104 b1fc
+[m68kemu]   00bdbdbe: b1fc 0000 0001
+[m68kemu]   00bdbdc4: 660c 206c 0134
+[m68kemu]   00bdbdd2: 4cdf 1100 4e75
+[m68kemu]   00bdbdd6: 4e75 48e7 80c8
+[m68kemu]   00bdbde4: 4eba fb50 0800
+[m68kemu]   00bdb936: 48e7 0008 287a
+[m68kemu]   00bdb93a: 287a ccc0 202c
+[m68kemu]   00bdb93e: 202c 0144 4cdf
+[m68kemu]   00bdb942: 4cdf 1000 4e75
+[m68kemu]   00bdb946: 4e75 48e7 0088
+[m68kemu]   00bdbde8: 0800 0000 671a
+[m68kemu]   00bdbdec: 671a 4aac 009c
+[m68kemu]   00bdbdee: 4aac 009c 6614
+[m68kemu]   00bdbdf2: 6614 226c 034c
+[m68kemu]   00bdbdf4: 226c 034c 43e9
+[m68kemu]   00bdbdf8: 43e9 0080 2011
+[m68kemu]   00bdbdfc: 2011 41fa 0032
+[m68kemu]   00bdbdfe: 41fa 0032 2288
+[m68kemu]   00bdbe02: 2288 4e40 2280
+[m68kemu]   00bdbe04: 4e40 2280 4cdf
+[m68kemu]   stack: 009fffff 00be0224 00bdc80c 00be0000 00bdbda8 009f8ed8
+[m68kemu]   SR 2700 vectors 2-15: 00bdd94a 00bdc846 00bdc898 00bdc8f0 00bdc944 00bdc99e 00bdd8f0 00bdca3c 00bdca94 00bdcae8 00bdcb3c 00bdcb96 00bdcbf8 00bdcc48
+[m68kemu]   handler 00bdbe32: 48e7 8000 486c 0224 4cdf 0001 4e7b 0801 2940 034c 4cdf 0001 4e73 4bfa 0006 6000
+[m68kemu] CPU wrote into the vector table at 00000000 from PC 00bef744 (dropped)
+[m68kemu] CPU wrote into the vector table at 00000002 from PC 00bef744 (dropped)
+[m68kemu] CPU wrote into the vector table at 00000004 from PC 00bef758 (dropped)
+[m68kemu] CPU wrote into the vector table at 00000006 from PC 00bef758 (dropped)
+[m68kemu] TRACE exception 32 vector 46 at PC 00bdea22 SP 00be18e6
+[m68kemu] TRACE exception 32 vector 32 at PC 00bef7f2 SP 00be1900
+[m68kemu] TRACE exception 32 vector 32 at PC 00bef810 SP 000fbc00
+[m68kemu] TRACE 2097152 instructions, PC 00bdfe1e SP 000fbfde D0 00000000 A6 00dff000 SR 2700
+[m68kemu] TRACE exception 32 vector 32 at PC 00bdb96a SP 000fbfd6
+[m68kemu] CPU wrote into the vector table at 00000000 from PC 00bda574 (dropped)
+[m68kemu] CPU wrote into the vector table at 00000002 from PC 00bda574 (dropped)
+[m68kemu] CPU wrote into the vector table at 00000004 from PC 00bda574 (dropped)
+[m68kemu] CPU wrote into the vector table at 00000006 from PC 00bda574 (dropped)
+[m68kemu] TRACE exception 32 vector 46 at PC 00bdea22 SP 00bdb7b0
+[m68kemu] WATCHDOG icount 3014389 pc 00bd821a op b3c8 62be vbl 0 irq 1
+[m68kemu] TRACE exception 32 vector 46 at PC 00bdea22 SP 00bdb7b0
+[m68kemu] TRACE exception 32 vector 46 at PC 00bdea22 SP 00bdb7b0
+[m68kemu] TRACE 3145728 instructions, PC 00bd81dc SP 00bd7860 D0 000000f3 A6 0003f000 SR 2000
+[m68kemu] TRACE exception 32 vector 46 at PC 00bdea22 SP 00bdb7b0
+[m68kemu] TRACE exception 32 vector 46 at PC 00bdea22 SP 00bdb7b0
+[m68kemu] TRACE exception 32 vector 46 at PC 00bdea22 SP 00bdb7b0
+[m68kemu] TRACE exception 32 vector 46 at PC 00bdea22 SP 00bdb7b0
+[m68kemu] TRACE exception 32 vector 46 at PC 00bdea22 SP 00bdb7b0
+[m68kemu] TRACE 4194304 instructions, PC 0003f2c4 SP 00bd7890 D0 00021000 A6 00082d60 SR 2009
+[m68kemu] WATCHDOG icount 4472800 pc 0003f2bc op 0c79 03c1 vbl 0 irq 0
+[m68kemu] TRACE 5242880 instructions, PC 0003f2c4 SP 00bd7890 D0 00021000 A6 00082d60 SR 2009
+[m68kemu] WATCHDOG icount 5853640 pc 0003f2bc op 0c79 03c1 vbl 0 irq 0
+[m68kemu] TRACE 6291456 instructions, PC 0003f2c4 SP 00bd7890 D0 00021000 A6 00082d60 SR 2009
+[m68kemu] WATCHDOG icount 7229653 pc 0003faf0 op 9a43 6c04 vbl 0 irq 0
+[m68kemu] TRACE 7340032 instructions, PC 0003f2bc SP 00bd7890 D0 00021000 A6 00082d60 SR 2009
+[m68kemu] TRACE 8388608 instructions, PC 0003f2c4 SP 00bd7890 D0 00021000 A6 00082d60 SR 2009
+[m68kemu] WATCHDOG icount 8635913 pc 0003f2c4 op 65f6 33fc vbl 0 irq 0
+[m68kemu] TRACE 9437184 instructions, PC 0003f2bc SP 00bd7890 D0 00021000 A6 00082d60 SR 2009
+[m68kemu] WATCHDOG icount 10029160 pc 0003f2c4 op 65f6 33fc vbl 0 irq 0
+[m68kemu] TRACE 10485760 instructions, PC 0003f2bc SP 00bd7890 D0 00021000 A6 00082d60 SR 2009
+[m68kemu] WATCHDOG icount 11397693 pc 0003f95e op e642 7000 vbl 0 irq 0
+[m68kemu] TRACE 11534336 instructions, PC 0003f794 SP 00bd7842 D0 00009901 A6 00dff000 SR 2104
+[m68kemu] TRACE 12582912 instructions, PC 0003f2c4 SP 00bd7890 D0 00021000 A6 00082d60 SR 2009
+[m68kemu] WATCHDOG icount 12729652 pc 0003f974 op d641 d440 vbl 0 irq 0
+[m68kemu] TRACE 13631488 instructions, PC 0003f2bc SP 00bd7890 D0 00021000 A6 00082d60 SR 2009
+[m68kemu] WATCHDOG icount 14021865 pc 0003f6ec op 3632 3000 vbl 0 irq 0
+[m68kemu] TRACE 14680064 instructions, PC 0003f2bc SP 00bd7890 D0 00021000 A6 00082d60 SR 2009
+[m68kemu] WATCHDOG icount 15282058 pc 0003f2bc op 0c79 03c1 vbl 0 irq 0
+[m68kemu] TRACE 15728640 instructions, PC 0003f6fc SP 00bd7842 D0 00000001 A6 00dff000 SR 2104
+[m68kemu] WATCHDOG icount 16564352 pc 0003f2c4 op 65f6 33fc vbl 0 irq 0
+[m68kemu] TRACE 16777216 instructions, PC 0003f2bc SP 00bd7890 D0 00021000 A6 00082d60 SR 2009
+[m68kemu] TRACE 17825792 instructions, PC 0003f2c4 SP 00bd7890 D0 00021000 A6 00082d60 SR 2009
+[m68kemu] WATCHDOG icount 17913754 pc 0003f2c4 op 65f6 33fc vbl 0 irq 0
+[m68kemu] TRACE 18874368 instructions, PC 0003f2c4 SP 00bd7890 D0 00021000 A6 00082d60 SR 2009
+[m68kemu] WATCHDOG icount 19246270 pc 0003f2bc op 0c79 03c1 vbl 0 irq 0
+[m68kemu] TRACE 19922944 instructions, PC 0003f2bc SP 00bd7890 D0 00021000 A6 00082d60 SR 2009
+[m68kemu] WATCHDOG icount 20587706 pc 0003f2bc op 0c79 03c1 vbl 0 irq 0
+[m68kemu] TRACE 20971520 instructions, PC 0003f2bc SP 00bd7890 D0 00021000 A6 00082d60 SR 2009
+[m68kemu] WATCHDOG icount 21927453 pc 0003fcb4 op 33fc 4896 vbl 0 irq 0
+[m68kemu] TRACE 22020096 instructions, PC 0003f774 SP 00bd7848 D0 0000011d A6 00dff000 SR 2104
+[m68kemu] TRACE 23068672 instructions, PC 0003f2c4 SP 00bd7890 D0 00021000 A6 00082d60 SR 2009
+[m68kemu] WATCHDOG icount 23255834 pc 0003f2c4 op 65f6 33fc vbl 0 irq 0
+[m68kemu] TRACE 24117248 instructions, PC 0003f2bc SP 00bd7890 D0 00021000 A6 00082d60 SR 2009
+[m68kemu] WATCHDOG icount 24620510 pc 0003f2bc op 0c79 03c1 vbl 0 irq 0
+[m68kemu] TRACE 25165824 instructions, PC 0003fa86 SP 00bd7844 D0 00000000 A6 00dff000 SR 2100
+[m68kemu] WATCHDOG icount 26007779 pc 000521bc op 67f8 41f9 vbl 0 irq 0
+[m68kemu] TRACE 26214400 instructions, PC 000521bc SP 00bd788c D0 00000354 A6 00052000 SR 2004
+[m68kemu] TRACE 27262976 instructions, PC 000524e4 SP 00bd788c D0 0000002b A6 00052000 SR 2010
+[m68kemu] WATCHDOG icount 27432935 pc 000521b6 op 4a79 0005 vbl 0 irq 0
+[m68kemu] TRACE 28311552 instructions, PC 000521bc SP 00bd788c D0 00000111 A6 00052000 SR 2004
+[m68kemu] WATCHDOG icount 28853358 pc 000524ea op 6600 fff8 vbl 0 irq 0
+[m68kemu] TRACE 29360128 instructions, PC 000521b6 SP 00bd788c D0 00000454 A6 00052000 SR 2004
+[m68kemu] WATCHDOG icount 30272306 pc 000527c8 op b9c8 658c vbl 0 irq 0
+[m68kemu] TRACE 30408704 instructions, PC 000524ea SP 00bd788c D0 00000000 A6 00052000 SR 2010
+[m68kemu] TRACE 31457280 instructions, PC 000521bc SP 00bd788c D0 00000122 A6 00052000 SR 2004
+[m68kemu] WATCHDOG icount 31665698 pc 000527c6 op 6af8 b9c8 vbl 0 irq 0
+[m68kemu] TRACE exception 32 vector 46 at PC 00bdea22 SP 00bdb7b0
+[m68kemu] TRACE exception 32 vector 46 at PC 00bdea22 SP 00bdb7b0
+[m68kemu] TRACE exception 32 vector 46 at PC 00bdea22 SP 00bdb7b0
+[m68kemu] TRACE 32505856 instructions, PC 0003e43c SP 00bd7888 D0 000000f3 A6 00052000 SR 2008
+[m68kemu] WATCHDOG icount 33228609 pc 0003e44c op 6606 2e25 vbl 0 irq 0
+[m68kemu] TRACE 33554432 instructions, PC 00052298 SP 00bd788c D0 00000233 A6 00052000 SR 2004
+[m68kemu] TRACE exception 32 vector 46 at PC 00bdea22 SP 00bdb7b0
+[m68kemu] WATCHDOG icount 34500935 pc 00bd93e6 op 66f4 e98b vbl 0 irq 0
+[m68kemu] TRACE exception 32 vector 46 at PC 00bdea22 SP 00bdb7b0
+[m68kemu] TRACE 34603008 instructions, PC 00bd821c SP 00bd785c D0 00061018 A6 0003e000 SR 2000
+[m68kemu] WATCHDOG icount 35455515 pc 0003e29e op 67f6 33fc vbl 0 irq 0
+[m68kemu] TRACE 35651584 instructions, PC 0003e296 SP 00bd7890 D0 00063000 A6 0003e000 SR 2004
+[m68kemu] WATCHDOG icount 36363600 pc 0003e296 op 0839 0005 vbl 0 irq 0
+[m68kemu] TRACE 36700160 instructions, PC 0003e296 SP 00bd7890 D0 00063000 A6 0003e000 SR 2004
+[m68kemu] WATCHDOG icount 37273840 pc 0003e2ba op 0839 0005 vbl 0 irq 0
+[m68kemu] TRACE 37748736 instructions, PC 000504a6 SP 00bd788c D0 00000003 A6 00050000 SR 2004
+[m68kemu] TRACE exception 32 vector 46 at PC 00bdea22 SP 00bdb7b0
+[m68kemu] TRACE exception 32 vector 46 at PC 00bdea22 SP 00bdb7b0
+[m68kemu] WATCHDOG icount 38443532 pc 000401de op b9c8 658c vbl 0 irq 0
+[m68kemu] TRACE 38797312 instructions, PC 000401a4 SP 00bd7888 D0 00000003 A6 00050000 SR 2000
+[m68kemu] WATCHDOG icount 39729138 pc 00040190 op 51c9 fff4 vbl 0 irq 0
+[m68kemu] TRACE 39845888 instructions, PC 00050bdc SP 00bd7838 D0 0006c1da A6 00dff000 SR 2100
+[m68kemu] TRACE 40894464 instructions, PC 00050260 SP 00bd7890 D0 0000051e A6 00050000 SR 2019
+[m68kemu] WATCHDOG icount 40943766 pc 00050260 op 65f6 33fc vbl 0 irq 0
+[m68kemu] TRACE 41943040 instructions, PC 00050260 SP 00bd7890 D0 0000051e A6 00050000 SR 2019
+[m68kemu] WATCHDOG icount 42132615 pc 00050258 op 0c79 00f0 vbl 0 irq 0
+[m68kemu] TRACE 42991616 instructions, PC 00050b74 SP 00bd7848 D0 00066760 A6 00dff000 SR 2100
+[m68kemu] WATCHDOG icount 43323622 pc 00bd8238 op b039 00df vbl 0 irq 0
+[m68kemu] TRACE 44040192 instructions, PC 00050258 SP 00bd7890 D0 0000051e A6 00050000 SR 2019
+[m68kemu] WATCHDOG icount 44527835 pc 00050260 op 65f6 33fc vbl 0 irq 0
+[m68kemu] TRACE 45088768 instructions, PC 00050258 SP 00bd7890 D0 0000051e A6 00050000 SR 2019
+[m68kemu] WATCHDOG icount 45734114 pc 00050258 op 0c79 00f0 vbl 0 irq 0
+[m68kemu] TRACE 46137344 instructions, PC 00050b30 SP 00bd783e D0 00000016 A6 00dff000 SR 2108
+[m68kemu] WATCHDOG icount 46953491 pc 00050258 op 0c79 00f0 vbl 0 irq 0
+[m68kemu] TRACE 47185920 instructions, PC 00050258 SP 00bd7890 D0 0000051e A6 00050000 SR 2019
+[m68kemu] WATCHDOG icount 48162732 pc 00050258 op 0c79 00f0 vbl 0 irq 0
+[m68kemu] TRACE 48234496 instructions, PC 00050260 SP 00bd7890 D0 0000051e A6 00050000 SR 2019
+[m68kemu] TRACE 49283072 instructions, PC 00050b74 SP 00bd7848 D0 000603b0 A6 00dff000 SR 2100
+[m68kemu] WATCHDOG icount 49389767 pc 00050260 op 65f6 33fc vbl 0 irq 0
+[m68kemu] TRACE exception 32 vector 46 at PC 00bdea22 SP 00bdb7b0
+[m68kemu] TRACE 50331648 instructions, PC 0004021c SP 00bd7890 D0 00074e00 A6 00040000 SR 2009
+[m68kemu] WATCHDOG icount 50811727 pc 00040214 op 0c79 0096 vbl 0 irq 0
+[m68kemu] TRACE 51380224 instructions, PC 00040214 SP 00bd7890 D0 00074e00 A6 00040000 SR 2009
+[m68kemu] WATCHDOG icount 52237110 pc 0004021c op 65f6 33fc vbl 0 irq 0
+[m68kemu] TRACE 52428800 instructions, PC 0004021c SP 00bd7890 D0 00074e00 A6 00040000 SR 2009
+[m68kemu] TRACE exception 32 vector 46 at PC 00bdea22 SP 00bdb7b0
+[m68kemu] TRACE exception 32 vector 46 at PC 00bdea22 SP 00bdb7b0
+[m68kemu] TRACE exception 32 vector 46 at PC 00bdea22 SP 00bdb7b0
+[m68kemu] TRACE 53477376 instructions, PC 0004505e SP 00bd7890 D0 0008da00 A6 00045000 SR 2009
+[m68kemu] WATCHDOG icount 53551100 pc 0004505e op 0c79 0236 vbl 0 irq 0
+[m68kemu] TRACE 54525952 instructions, PC 0004505e SP 00bd7890 D0 0008da00 A6 00045000 SR 2009
+[m68kemu] WATCHDOG icount 54715754 pc 0004505e op 0c79 0236 vbl 0 irq 0
+[m68kemu] TRACE 55574528 instructions, PC 00045b2e SP 00bd783e D0 00000001 A6 00dff000 SR 2104
+[m68kemu] WATCHDOG icount 55880247 pc 00045066 op 65f6 33fc vbl 0 irq 0
+[m68kemu] TRACE 56623104 instructions, PC 00045066 SP 00bd7890 D0 0008da00 A6 00045000 SR 2009
+[m68kemu] WATCHDOG icount 57050543 pc 0004505e op 0c79 0236 vbl 0 irq 0
+[m68kemu] TRACE 57671680 instructions, PC 00045066 SP 00bd7890 D0 0008da00 A6 00045000 SR 2009
+[m68kemu] WATCHDOG icount 58202436 pc 0004505e op 0c79 0236 vbl 0 irq 0
+[m68kemu] TRACE 58720256 instructions, PC 00045aa2 SP 00bd7844 D0 00000084 A6 00dff000 SR 2100
+[m68kemu] WATCHDOG icount 59357374 pc 0004505e op 0c79 0236 vbl 0 irq 0
+[m68kemu] TRACE 59768832 instructions, PC 00045066 SP 00bd7890 D0 0008da00 A6 00045000 SR 2009
+[m68kemu] WATCHDOG icount 60513319 pc 00045066 op 65f6 33fc vbl 0 irq 0
+[m68kemu] TRACE 60817408 instructions, PC 00045066 SP 00bd7890 D0 0008da00 A6 00045000 SR 2009
+[m68kemu] WATCHDOG icount 61673552 pc 00045066 op 65f6 33fc vbl 0 irq 0
+[m68kemu] TRACE 61865984 instructions, PC 00045066 SP 00bd7890 D0 0008da00 A6 00045000 SR 2009
+[m68kemu] WATCHDOG icount 62832022 pc 0004505e op 0c79 0236 vbl 0 irq 0
+[m68kemu] TRACE 62914560 instructions, PC 0004505e SP 00bd7890 D0 0008da00 A6 00045000 SR 2009
+[m68kemu] TRACE 63963136 instructions, PC 00045066 SP 00bd7890 D0 0008da00 A6 00045000 SR 2009
+[m68kemu] WATCHDOG icount 63987871 pc 00bd8238 op b039 00df vbl 0 irq 0
+[m68kemu] WATCHDOG icount 64930817 pc 0004505e op 0c79 0236 vbl 0 irq 0
+[m68kemu] TRACE 65011712 instructions, PC 0004505e SP 00bd7890 D0 0008da00 A6 00045000 SR 2009
+[m68kemu] WATCHDOG icount 66053545 pc 0004505e op 0c79 0236 vbl 0 irq 0
+[m68kemu] TRACE 66060288 instructions, PC 0004505e SP 00bd7890 D0 0008da00 A6 00045000 SR 2009
+[m68kemu] TRACE exception 32 vector 46 at PC 00bdea22 SP 00bdb7b0
+[m68kemu] TRACE 67108864 instructions, PC 00050766 SP 00bd7844 D0 0000007f A6 00dff000 SR 2100
+[m68kemu] WATCHDOG icount 67212810 pc 0005007e op 67f8 33fc vbl 0 irq 0
+[m68kemu] TRACE 68157440 instructions, PC 0005007e SP 00bd7890 D0 00094800 A6 00050000 SR 2004
+[m68kemu] WATCHDOG icount 68348741 pc 00050078 op 4a79 0005 vbl 0 irq 0
+[m68kemu] TRACE 69206016 instructions, PC 000507c6 SP 00bd783e D0 0000005f A6 00dff000 SR 2119
+[m68kemu] WATCHDOG icount 69461783 pc 00050078 op 4a79 0005 vbl 0 irq 0
+[m68kemu] TRACE 70254592 instructions, PC 00050078 SP 00bd7890 D0 00094800 A6 00050000 SR 2004
+[m68kemu] WATCHDOG icount 70606460 pc 00050078 op 4a79 0005 vbl 0 irq 0
+[m68kemu] TRACE 71303168 instructions, PC 0005007e SP 00bd7890 D0 00094800 A6 00050000 SR 2004
+[m68kemu] WATCHDOG icount 71773590 pc 0005007e op 67f8 33fc vbl 0 irq 0
+[m68kemu] TRACE 72351744 instructions, PC 0005007e SP 00bd7890 D0 00094800 A6 00050000 SR 2004
+[m68kemu] WATCHDOG icount 72908452 pc 0005007e op 67f8 33fc vbl 0 irq 0
+[m68kemu] TRACE 73400320 instructions, PC 0005007e SP 00bd7890 D0 00094800 A6 00050000 SR 2004
+[m68kemu] WATCHDOG icount 74043420 pc 00050760 op 082e 000e vbl 0 irq 0
+[m68kemu] TRACE 74448896 instructions, PC 00050078 SP 00bd7890 D0 00094800 A6 00050000 SR 2004
+[m68kemu] WATCHDOG icount 75196186 pc 00050078 op 4a79 0005 vbl 0 irq 0
+[m68kemu] TRACE 75497472 instructions, PC 00050078 SP 00bd7890 D0 00094800 A6 00050000 SR 2004
+[m68kemu] TRACE exception 32 vector 46 at PC 00bdea22 SP 00bdb7b0
+[m68kemu] TRACE exception 32 vector 46 at PC 00bdea22 SP 00bdb7b0
+[m68kemu] TRACE exception 32 vector 46 at PC 00bdea22 SP 00bdb7b0
+[m68kemu] WATCHDOG icount 76338928 pc 000409fc op 33fc 4896 vbl 0 irq 0
+[m68kemu] TRACE 76546048 instructions, PC 00040076 SP 00bd7890 D0 00098a00 A6 00dff000 SR 2009
+[m68kemu] WATCHDOG icount 77415121 pc 00040076 op 0c79 015e vbl 0 irq 0
+[m68kemu] TRACE 77594624 instructions, PC 0004007e SP 00bd7890 D0 00098a00 A6 00dff000 SR 2009
+[m68kemu] WATCHDOG icount 78503779 pc 00040076 op 0c79 015e vbl 0 irq 0
+[m68kemu] TRACE 78643200 instructions, PC 000408ca SP 00bd7844 D0 0000005d A6 00dff000 SR 2100
+[m68kemu] WATCHDOG icount 79576502 pc 00040076 op 0c79 015e vbl 0 irq 0
+[m68kemu] TRACE 79691776 instructions, PC 0004007e SP 00bd7890 D0 00098a00 A6 00dff000 SR 2009
+[m68kemu] WATCHDOG icount 80651472 pc 00040076 op 0c79 015e vbl 0 irq 0
+[m68kemu] TRACE 80740352 instructions, PC 00040076 SP 00bd7890 D0 00098a00 A6 00dff000 SR 2009
+[m68kemu] WATCHDOG icount 81741534 pc 000407ac op 81c6 33c3 vbl 0 irq 0
+[m68kemu] TRACE 81788928 instructions, PC 00040932 SP 00bd783e D0 0000001e A6 00dff000 SR 2119
+[m68kemu] WATCHDOG icount 82814065 pc 00040076 op 0c79 015e vbl 0 irq 0
+[m68kemu] TRACE 82837504 instructions, PC 0004007e SP 00bd7890 D0 00098a00 A6 00dff000 SR 2009
+[m68kemu] WATCHDOG icount 83882463 pc 0004007e op 65f6 33fc vbl 0 irq 0
+[m68kemu] TRACE 83886080 instructions, PC 0000129e SP 00bd7850 D0 00000000 A6 0000216c SR 2604
+[m68kemu] TRACE 84934656 instructions, PC 0005022c SP 00bd7890 D0 000003bb A6 00050000 SR 2019
+[m68kemu] WATCHDOG icount 85298672 pc 0005022c op 0c79 008f vbl 0 irq 0
+[m68kemu] TRACE 85983232 instructions, PC 0005022c SP 00bd7890 D0 000003bb A6 00050000 SR 2019
+[m68kemu] WATCHDOG icount 86721336 pc 0005022c op 0c79 008f vbl 0 irq 0
+[m68kemu] TRACE 87031808 instructions, PC 0005022c SP 00bd7890 D0 000003bb A6 00050000 SR 2019
+[m68kemu] TRACE exception 32 vector 46 at PC 00bdea22 SP 00bdb7b0
+[m68kemu] TRACE exception 32 vector 46 at PC 00bdea22 SP 00bdb7b0
+[m68kemu] WATCHDOG icount 88074302 pc 00045cc4 op 0839 000e vbl 0 irq 0
+[m68kemu] TRACE 88080384 instructions, PC 00045266 SP 00bd7890 D0 000a2400 A6 00045000 SR 2019
+[m68kemu] TRACE 89128960 instructions, PC 00045266 SP 00bd7890 D0 000a2400 A6 00045000 SR 2019
+[m68kemu] WATCHDOG icount 89292105 pc 0004526e op 65f6 33fc vbl 0 irq 0
+[m68kemu] TRACE 90177536 instructions, PC 00045266 SP 00bd7890 D0 000a2400 A6 00045000 SR 2019
+[m68kemu] WATCHDOG icount 90511482 pc 00045266 op 0c79 0178 vbl 0 irq 0
+[m68kemu] TRACE 91226112 instructions, PC 00045c6a SP 00bd7838 D0 0000000f A6 00dff000 SR 2119
+[m68kemu] WATCHDOG icount 91725335 pc 0004526e op 65f6 33fc vbl 0 irq 0
+[m68kemu] TRACE 92274688 instructions, PC 0004526e SP 00bd7890 D0 000a2400 A6 00045000 SR 2019
+[m68kemu] WATCHDOG icount 92937105 pc 00045266 op 0c79 0178 vbl 0 irq 0
+[m68kemu] TRACE 93323264 instructions, PC 00045266 SP 00bd7890 D0 000a2400 A6 00045000 SR 2019
+[m68kemu] WATCHDOG icount 94143440 pc 00045266 op 0c79 0178 vbl 0 irq 0
+[m68kemu] TRACE 94371840 instructions, PC 00045266 SP 00bd7890 D0 000a2400 A6 00045000 SR 2019
+[m68kemu] WATCHDOG icount 95355177 pc 0004526e op 65f6 33fc vbl 0 irq 0
+[m68kemu] TRACE 95420416 instructions, PC 0004526e SP 00bd7890 D0 000a2400 A6 00045000 SR 2019
+[m68kemu] TRACE 96468992 instructions, PC 00045266 SP 00bd7890 D0 000a2400 A6 00045000 SR 2019
+[m68kemu] WATCHDOG icount 96538445 pc 00045ccc op 66f6 23fc vbl 0 irq 0
+[m68kemu] TRACE 97517568 instructions, PC 00bd823e SP 00bd7844 D0 000000de A6 0000216c SR 2604
+[m68kemu] WATCHDOG icount 97748280 pc 00045266 op 0c79 0178 vbl 0 irq 0
+[m68kemu] TRACE 98566144 instructions, PC 00045950 SP 00bd7842 D0 00000029 A6 00dff000 SR 2100
+[m68kemu] WATCHDOG icount 98970529 pc 0004526e op 65f6 33fc vbl 0 irq 0
+[m68kemu] TRACE 99614720 instructions, PC 0004526e SP 00bd7890 D0 000a2400 A6 00045000 SR 2019
+[m68kemu] WATCHDOG icount 100187773 pc 00045cc4 op 0839 000e vbl 0 irq 0
+[m68kemu] TRACE 100663296 instructions, PC 0004526e SP 00bd7890 D0 000a2400 A6 00045000 SR 2019
+[m68kemu] WATCHDOG icount 101440281 pc 00045266 op 0c79 0178 vbl 0 irq 0
+[m68kemu] TRACE 101711872 instructions, PC 00045ccc SP 00bd7848 D0 000603b0 A6 00dff000 SR 2100
+[m68kemu] WATCHDOG icount 102685144 pc 00045266 op 0c79 0178 vbl 0 irq 0
+[m68kemu] TRACE 102760448 instructions, PC 00045266 SP 00bd7890 D0 000a2400 A6 00045000 SR 2019
+[m68kemu] TRACE 103809024 instructions, PC 0004526e SP 00bd7890 D0 000a2400 A6 00045000 SR 2019
+[m68kemu] WATCHDOG icount 103895487 pc 00045266 op 0c79 0178 vbl 0 irq 0
+[m68kemu] TRACE 104857600 instructions, PC 0004526e SP 00bd7890 D0 000a2400 A6 00045000 SR 2019
+[m68kemu] TRACE exception 32 vector 46 at PC 00bdea22 SP 00bdb7b0
+[m68kemu] WATCHDOG icount 105096370 pc 00bd8218 op 5488 b3c8 vbl 0 irq 0
+[m68kemu] TRACE 105906176 instructions, PC 0005007c SP 00bd7890 D0 000aea00 A6 00050000 SR 2019
+[m68kemu] WATCHDOG icount 106211496 pc 00050a7a op 66f8 3d7c vbl 0 irq 0
+[m68kemu] TRACE 106954752 instructions, PC 00050074 SP 00bd7890 D0 000aea00 A6 00050000 SR 2019
+[m68kemu] WATCHDOG icount 107338142 pc 0005007c op 65f6 33fc vbl 0 irq 0
+[m68kemu] TRACE 108003328 instructions, PC 0005007c SP 00bd7890 D0 000aea00 A6 00050000 SR 2019
+[m68kemu] WATCHDOG icount 108445619 pc 00050074 op 0c79 02cb vbl 0 irq 0
+[m68kemu] TRACE 109051904 instructions, PC 00050074 SP 00bd7890 D0 000aea00 A6 00050000 SR 2019
+[m68kemu] WATCHDOG icount 109558242 pc 0005007c op 65f6 33fc vbl 0 irq 0
+[m68kemu] TRACE 110100480 instructions, PC 00050778 SP 00bd7848 D0 0000007c A6 00dff000 SR 2100
+[m68kemu] WATCHDOG icount 110652710 pc 0005007c op 65f6 33fc vbl 0 irq 0
+[m68kemu] TRACE 111149056 instructions, PC 00050074 SP 00bd7890 D0 000aea00 A6 00050000 SR 2019
+[m68kemu] WATCHDOG icount 111744698 pc 00050074 op 0c79 02cb vbl 0 irq 0
+[m68kemu] TRACE 112197632 instructions, PC 00050a7a SP 00bd7844 D0 0000008b A6 00dff000 SR 2100
+[m68kemu] WATCHDOG icount 112838794 pc 0005007c op 65f6 33fc vbl 0 irq 0
+[m68kemu] TRACE 113246208 instructions, PC 00050074 SP 00bd7890 D0 000aea00 A6 00050000 SR 2019
+[m68kemu] WATCHDOG icount 113930033 pc 00050074 op 0c79 02cb vbl 0 irq 0
+[m68kemu] TRACE 114294784 instructions, PC 00050ac2 SP 00bd7838 D0 0000009c A6 00dff000 SR 2119
+[m68kemu] WATCHDOG icount 115026250 pc 0005095e op c1c5 83c4 vbl 0 irq 0
+[m68kemu] TRACE 115343360 instructions, PC 0005007c SP 00bd7890 D0 000aea00 A6 00050000 SR 2019
+[m68kemu] WATCHDOG icount 116102095 pc 00050ad8 op 6c04 c543 vbl 0 irq 0
+[m68kemu] TRACE 116391936 instructions, PC 00050074 SP 00bd7890 D0 000aea00 A6 00050000 SR 2019
+[m68kemu] WATCHDOG icount 117192333 pc 00050074 op 0c79 02cb vbl 0 irq 0
+[m68kemu] TRACE 117440512 instructions, PC 00050074 SP 00bd7890 D0 000aea00 A6 00050000 SR 2019
+[m68kemu] WATCHDOG icount 118269031 pc 0000134a op 5480 51ca vbl 0 irq 0
+[m68kemu] TRACE 118489088 instructions, PC 0005007c SP 00bd7890 D0 000aea00 A6 00050000 SR 2019
+[m68kemu] WATCHDOG icount 119368862 pc 00050a74 op 082e 000e vbl 0 irq 0
+[m68kemu] TRACE 119537664 instructions, PC 00050074 SP 00bd7890 D0 000aea00 A6 00050000 SR 2019
+[m68kemu] WATCHDOG icount 120456508 pc 0005007c op 65f6 33fc vbl 0 irq 0
+[m68kemu] TRACE 120586240 instructions, PC 00050a7a SP 00bd7844 D0 000000bb A6 00dff000 SR 2100
+[m68kemu] WATCHDOG icount 121545410 pc 00050074 op 0c79 02cb vbl 0 irq 0
+[m68kemu] TRACE 121634816 instructions, PC 0005007c SP 00bd7890 D0 000aea00 A6 00050000 SR 2019
+[m68kemu] TRACE exception 32 vector 46 at PC 00bdea22 SP 00bdb7b0
+[m68kemu] WATCHDOG icount 122582237 pc 00040d92 op 66f8 d643 vbl 0 irq 0
+[m68kemu] TRACE 122683392 instructions, PC 0004006e SP 00bd7890 D0 000b8400 A6 00040000 SR 2019
+[m68kemu] WATCHDOG icount 123678768 pc 00040066 op 0c79 0652 vbl 0 irq 0
+[m68kemu] TRACE 123731968 instructions, PC 00040066 SP 00bd7890 D0 000b8400 A6 00040000 SR 2019
+[m68kemu] WATCHDOG icount 124762884 pc 0004006e op 65f6 33fc vbl 0 irq 0
+[m68kemu] TRACE 124780544 instructions, PC 00040066 SP 00bd7890 D0 000b8400 A6 00040000 SR 2019
+[m68kemu] TRACE 125829120 instructions, PC 00040066 SP 00bd7890 D0 000b8400 A6 00040000 SR 2019
+[m68kemu] WATCHDOG icount 125843216 pc 0004006e op 65f6 33fc vbl 0 irq 0
+[m68kemu] TRACE 126877696 instructions, PC 0004006e SP 00bd7890 D0 000b8400 A6 00040000 SR 2019
+[m68kemu] WATCHDOG icount 126928425 pc 00040cfc op 66f8 3d7c vbl 0 irq 0
+[m68kemu] TRACE 127926272 instructions, PC 00040066 SP 00bd7890 D0 000b8400 A6 00040000 SR 2019
+[m68kemu] WATCHDOG icount 128006987 pc 0004006e op 65f6 33fc vbl 0 irq 0
+[m68kemu] TRACE 128974848 instructions, PC 00040066 SP 00bd7890 D0 000b8400 A6 00040000 SR 2019
+[m68kemu] WATCHDOG icount 129094330 pc 0004006e op 65f6 33fc vbl 0 irq 0
+[m68kemu] TRACE 130023424 instructions, PC 00040b90 SP 00bd783e D0 fffffffd A6 00040000 SR 2118
+[m68kemu] WATCHDOG icount 130190197 pc 0004006e op 65f6 33fc vbl 0 irq 0
+[m68kemu] TRACE 131072000 instructions, PC 0004006e SP 00bd7890 D0 000b8400 A6 00040000 SR 2019
+[m68kemu] WATCHDOG icount 131252251 pc 0004006e op 65f6 33fc vbl 0 irq 0
+[m68kemu] TRACE 132120576 instructions, PC 00040066 SP 00bd7890 D0 000b8400 A6 00040000 SR 2019
+[m68kemu] WATCHDOG icount 132314611 pc 0004006e op 65f6 33fc vbl 0 irq 0
+[m68kemu] TRACE 133169152 instructions, PC 00001bec SP 00bd77f4 D0 00000000 A6 00002140 SR 2604
+[m68kemu] WATCHDOG icount 133411244 pc 0004006e op 65f6 33fc vbl 0 irq 0
+[m68kemu] TRACE 134217728 instructions, PC 0004006e SP 00bd7890 D0 000b8400 A6 00040000 SR 2019
+[m68kemu] WATCHDOG icount 134490058 pc 00040066 op 0c79 0652 vbl 0 irq 0

@@ -60,7 +60,7 @@ experimental context fixed the actual blitter test. Unselected contexts retain
 
 | Area | Evidence at this checkpoint |
 | --- | --- |
-| JST/slave loading and argument handling | Exact original inputs pass `TEST`; full takeover starts and stops when the slave uses low memory |
+| JST/slave loading and argument handling | Exact original inputs pass `TEST`; full takeover runs the demo's own code until the time limit |
 | Chip RAM, MMIO, Copper, Blitter, IRQ/RTE | Passed independent real-Rigel/68k fixtures; demo-specific coverage not established |
 | Display ownership (`LoadView`, `ActiView`) | Passed a 68k fixture, with a native check that AROS's own display is kept |
 | Bitplanes, sprites and visible frames | No demo playback qualification; native presentation bridge pending |
@@ -155,25 +155,36 @@ which the provider switches on. Its header says when and how to remove it.
 MOVE16 is not covered. The `cacheflush` fixture checks both settings, and that
 other Line-F instructions still reach the program's handler.
 
-## Current blocker: low memory
+## Low memory
 
-[The current attempt](evidence/state-of-the-art-low-memory/README.md) completes JST's
-takeover and runs the slave, which then jumps to a wrong address. A WHDLoad slave
-owns memory from address 0, and this one keeps a pointer at `$100`. m68kemu keeps
-its own `RTE`, interrupt and exception stubs at `$100`-`$1BF`, and protects them:
-while `low_guard` is set, a program's writes there and to addresses 0-7 are dropped.
+A WHDLoad slave owns memory from address 0, and this one keeps a pointer at `$100`.
+m68kemu keeps its own `RTE`, interrupt and exception stubs at `$100`-`$1BF` and drops
+a program's writes there, so the slave read an `RTE` back and
+[jumped to a wrong address](evidence/state-of-the-art-low-memory/README.md).
 
-That protection is right for programs that share the machine with AROS. A program
-that takes over the machine needs the opposite. This is a decision about how much
-of the machine a program may own, so nothing is implemented yet. Options:
+The emulated CPU needs those stubs as 68k code, but not at that address. On an Amiga
+such code is in the Kickstart ROM.
+[`0003-stubs-outside-low-memory.patch`](../integration/m68kemu/0003-stubs-outside-low-memory.patch)
+makes their position a private field of the running context: `$100` by default, and
+`$F81000`, in the ROM area m68kemu already reserves, for programs that selected the
+chipset. It is experimental and independent of the other patches; its header says
+when and how to remove it. The `lowmemory` fixture fills `$100`-`$1BF`, then makes a
+library call, a `TRAP` and takes an interrupt, and checks that its data is intact.
+Without the chipset it still finds its writes dropped, as before.
 
-- Move the stubs out of low memory for every program, for example next to the ROM
-  header m68kemu already provides. This solves the cause, but every use of the
-  stub addresses must be checked, including m68kjit's.
-- Move them only for programs with the emulated chipset. Less risk, two layouts.
+Limits and open points:
 
-Addresses 0-7 need their own answer: the program may write them, while m68kemu
-relies on ExecBase at 4 until JST restores the system.
+- Moving the stubs for every program would solve the cause, with one layout. That is
+  for the m68kemu maintainers. In the pinned revision m68kjit's sources do not
+  mention these addresses, but the change has not been tested with the JIT.
+- Writes to addresses 0-7 are still dropped, because m68kemu relies on ExecBase at 4.
+  JST and the slave write there; no failure has been traced to it.
+
+## Current state: the demo runs unseen
+
+[The current attempt](evidence/state-of-the-art-running/README.md) runs the demo's
+code until the time limit. The next obstacle is on our side: `chipset.library` has no
+interface through which Rigel's frames and sound could leave it.
 
 ### Where to look
 
@@ -187,20 +198,18 @@ Edit the tracked patch or the files beside it. The prepared sources below
 
 ## Next experiments and completion criteria
 
-1. Decide where m68kemu's stubs live, then add a fixture that writes and reads all of
-   `$100`-`$3FF`, takes an interrupt and an exception, and returns to AROS.
-2. Run `make playback` again and diagnose the next failure before changing
-   anything else.
-3. Decide the display boundary with the maintainers (see the question above).
-4. Complete the Rigel-to-AROS presentation bridge: frame availability and
+1. Read one completed Rigel frame during `make playback` and save it, to learn
+   whether the demo draws correctly before designing any presentation.
+2. Decide the display boundary with the maintainers (see the question above).
+3. Complete the Rigel-to-AROS presentation bridge: frame availability and
    lifetime, colour/pixel format, native window/screen ownership, pacing and
    redraw. No completed public provider path for this exists in the current
    private table. The native screen opened during JST setup is not proof that
    Rigel frames are being displayed.
-5. Complete audio production/buffering and native playback, input-to-CIA/guest
+4. Complete audio production/buffering and native playback, input-to-CIA/guest
    routing (including F10), and advancement while native calls block. Then
    compare actual audiovisual output and timing with an Amiga reference.
-6. Qualify F10 exit, native display/audio restoration, context/resource cleanup,
+5. Qualify F10 exit, native display/audio restoration, context/resource cleanup,
    repeat runs and ordinary unselected 68k/native applications alongside them.
    Add subsystem-specific tests for anything the demo does not exercise.
 

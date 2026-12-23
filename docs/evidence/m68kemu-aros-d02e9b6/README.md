@@ -1,8 +1,8 @@
 # m68kemu integration and JST loader on AROS d02e9b6ff6
 
-2026-12-22: `make demo` passed its **58 checks twice** with both patches; these files
+2026-12-22: `make demo` passed its **58 checks twice** with all three patches; these files
 are from the first of those runs. The guests used the unmodified AROS image of that revision,
-with a private m68kemu built from the same revision plus the patch.
+with a private m68kemu built from the same revision plus the patches.
 
 | Guest | Checks |
 | --- | ---: |
@@ -15,7 +15,7 @@ with a private m68kemu built from the same revision plus the patch.
 Each test ran in its own process, because of the AROS problem described in
 [the status](../../status.md#known-aros-problem). `chipset.library` was linked
 without the C runtime libraries. For full playback, see
-[the separate attempt](../state-of-the-art-after-loadview/README.md).
+[the separate attempt](../state-of-the-art-running/README.md).
 
 The five `view` checks compare `ActiView` before and after `LoadView()`, with and
 without the chipset. `view-default` expects result 103: without the chipset, the

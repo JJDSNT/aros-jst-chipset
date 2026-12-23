@@ -83,7 +83,8 @@ Any reasonably recent AROS should do; only `d02e9b6ff6` itself has been tested.
 
 To move them to another revision, change all records together. The build stops if
 they differ. `0001` adds the chipset provider. `0002` is an independent correction
-to m68kemu; delete it when AROS no longer needs it, as its header explains.
+to m68kemu for cache instructions, and `0003` another for low memory; delete each
+when AROS no longer needs it, as its header explains.
 
 ## In an AROS source tree
 
