@@ -150,16 +150,15 @@ enabled. Its effective AROS command is:
 C:ChipsetRun C:JST StateOfTheArt.Slave
 ```
 
-**Expected at this checkpoint: m68kemu reports `jumped to 4e730028 outside its
-memory, program stopped`** in `boot.log`, and the harness prints an `OBSERVED` marker. That marker, and
-`CHIPSET RUN result=0`, only record that the command returned; the demo did not
-run. The printed run directory contains `demo-full/boot.log` and
-`demo-full/upper/sota-full.log`. See the
-[diagnosis](../../docs/state-of-the-art-integration.md#current-blocker-low-memory)
-and the [recorded attempt](../../docs/evidence/state-of-the-art-low-memory/README.md).
+**Expected at this checkpoint: the demo's code runs until the time limit, and nothing
+is shown.** The harness stops its guest and reports `Guest did not shut down
+successfully (timeout)`. The limit is 120 seconds; `GUEST_TIMEOUT=230` allows a longer
+run. The printed run directory contains `demo-full/boot.log`, which samples the
+program counter, and `demo-full/upper/sota-full.log`. See the
+[diagnosis](../../docs/state-of-the-art-integration.md#current-state-the-demo-runs-unseen)
+and the [recorded attempt](../../docs/evidence/state-of-the-art-running/README.md).
 
-If a later attempt hangs, the harness stops its guest after the time limit. That
-is not a successful demo exit or a restoration test.
+Being stopped at the time limit is not a successful demo exit or a restoration test.
 
 ## Exit and remaining qualification
 
