@@ -17,7 +17,7 @@
   },
   {
     "case": "m68k-default",
-    "report": "M68K fixture=identity path=RunFile stack=0 result=0 expected=0 ioerr=0 PASS\nM68K fixture=plain path=RunFile stack=0 result=42 expected=42 ioerr=0 PASS\nM68K fixture=plain path=RunHunk stack=0 result=42 expected=42 ioerr=205 PASS\nM68K INTEGRATION default PASS"
+    "report": "M68K fixture=identity path=RunFile stack=0 result=0 expected=0 ioerr=0 PASS\nM68K fixture=plain path=RunFile stack=0 result=42 expected=42 ioerr=0 PASS\nM68K fixture=plain path=RunHunk stack=0 result=42 expected=42 ioerr=205 PASS\nM68K fixture=cacheflush path=RunFile stack=0 result=101 expected=101 ioerr=0 PASS\nM68K INTEGRATION default PASS"
   },
   {
     "case": "m68k-view-default",

@@ -60,7 +60,7 @@ the next boot.
 | `make library` | Builds `chipset.library`, `m68kemu.library` and `ChipsetRun`, and prints where they are |
 | `make check-aros` | The above, then tests them in four AROS guests |
 | `make demo` | The above, then prepares State of the Art and lets JST load it in `TEST` mode |
-| `make playback` | Attempts the full demo; it currently stops at [a known blocker](state-of-the-art-integration.md#current-blocker-cache-instructions) |
+| `make playback` | Attempts the full demo; it currently stops at [a known blocker](state-of-the-art-integration.md#current-blocker-low-memory) |
 
 The first build takes a few minutes, most of it in m68kemu's CPU core. Later
 builds compile only what changed. `make check-aros ARGS=--run-only` repeats the
@@ -73,16 +73,17 @@ in `.work/native/build.log`.
 
 ## AROS version
 
-The patch in [`integration/m68kemu`](../integration/m68kemu) was made for one
-AROS revision, recorded in its header and in [`deps/aros.rev`](../deps/aros.rev):
+The patches in [`integration/m68kemu`](../integration/m68kemu) were made for one
+AROS revision, recorded in their headers and in [`deps/aros.rev`](../deps/aros.rev):
 `d02e9b6ff6` (upstream master, 2026-12-22).
 
 `make check-aros` does not need your AROS to be at that revision. It fetches
 m68kemu at the recorded revision and builds that one module against your SDK.
 Any reasonably recent AROS should do; only `d02e9b6ff6` itself has been tested.
 
-To move the patch to another revision, change both records together. The build
-stops if they differ.
+To move them to another revision, change all records together. The build stops if
+they differ. `0001` adds the chipset provider. `0002` is an independent correction
+to m68kemu; delete it when AROS no longer needs it, as its header explains.
 
 ## In an AROS source tree
 

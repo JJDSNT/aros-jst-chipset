@@ -2,8 +2,9 @@
 
 The goal is complete playback of State of the Art with the original JST on AROS
 m68kemu, followed by a clean return to AROS. **It does not play yet.** JST and the
-slave load and return in `TEST` mode. Full execution takes over the display and then
-stops at a cache instruction, before the demo starts, and returns to AROS.
+slave load and return in `TEST` mode. In full
+execution JST takes over the machine and the slave starts, but it stops when it uses
+low memory that m68kemu reserves.
 
 Checked on 2026-12-22 with AROS `d02e9b6ff6`, hosted x86_64:
 
@@ -33,18 +34,21 @@ after `ChipsetRun` in an interactive Shell, suspect this first.
 The [investigation](state-of-the-art-integration.md) has the diagnosis, the source
 locations and the next experiments in order.
 
-Two findings are about m68kemu in general, not about the chipset, and need its
+Three findings are about m68kemu in general, not about the chipset, and need its
 maintainers' view:
 
-- **Cache instructions.** `CPUSHA`, `CINV` and `MOVE16` raise an exception when the
-  program has its own Line-F handler. This is what stops the demo now.
+- **Low memory.** m68kemu keeps its own code at `$100`-`$1BF` and drops a program's
+  writes there. WHDLoad slaves own that memory. This is what stops the demo now.
+- **Cache instructions.** `CPUSH`, `CINV` and `MOVE16` raise an exception when the
+  program has its own Line-F handler. A separate, removable patch corrects the first
+  two for programs that selected the chipset.
 - **`View` has no native twin.** `LoadView()` never updates the program's
   `ActiView` and passes 68k memory to native code. The patch corrects this only for
   programs that selected the chipset.
 
 Self-contained tasks:
 
-1. Cache instructions with a program's own Line-F handler, with a 68k fixture.
+1. Low memory for programs that own the machine, with a 68k fixture.
 2. Presentation of Rigel frames in an AROS window or screen.
 3. Paula audio output through AROS.
 4. Keyboard input to the emulated CIA, including the slave's F10 exit key.

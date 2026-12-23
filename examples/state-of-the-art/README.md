@@ -5,8 +5,8 @@ JST executable and WHDLoad slave. It is the first real workload for the optional
 Rigel-backed `chipset.library` experiment on AROS m68kemu.
 
 **Current result, 2026-12-22:** JST's loader `TEST` mode succeeds. Full execution
-takes over the display, stops at a cache instruction before the demo starts, and
-returns to AROS. No demo frames, audio or F10 exit have been qualified. The
+takes over the machine and starts the slave, which stops when it uses low memory
+that m68kemu reserves. No demo frames, audio or F10 exit have been qualified. The
 following procedure reproduces both.
 
 ## Prerequisites
@@ -150,13 +150,13 @@ enabled. Its effective AROS command is:
 C:ChipsetRun C:JST StateOfTheArt.Slave
 ```
 
-**Expected at this checkpoint: JST reports `Exception: LINE-F emulation` and
-returns**, and the harness prints an `OBSERVED` marker. That marker, and
+**Expected at this checkpoint: m68kemu reports `jumped to 4e730028 outside its
+memory, program stopped`** in `boot.log`, and the harness prints an `OBSERVED` marker. That marker, and
 `CHIPSET RUN result=0`, only record that the command returned; the demo did not
 run. The printed run directory contains `demo-full/boot.log` and
 `demo-full/upper/sota-full.log`. See the
-[diagnosis](../../docs/state-of-the-art-integration.md#current-blocker-cache-instructions)
-and the [recorded attempt](../../docs/evidence/state-of-the-art-after-loadview/README.md).
+[diagnosis](../../docs/state-of-the-art-integration.md#current-blocker-low-memory)
+and the [recorded attempt](../../docs/evidence/state-of-the-art-low-memory/README.md).
 
 If a later attempt hangs, the harness stops its guest after the time limit. That
 is not a successful demo exit or a restoration test.

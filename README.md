@@ -74,8 +74,8 @@ also covers building inside an AROS source tree with `mmakefile.src`.
 ## What works
 
 JST and the State of the Art slave load and return in JST's `TEST` mode. **The
-demo does not play yet**: JST takes over the display, then stops at a cache
-instruction that m68kemu does not accept from it, and returns to AROS. See
+demo does not play yet**: JST takes over the machine and the slave
+starts, then stops because it uses low memory that m68kemu keeps for itself. See
 [docs/status.md](docs/status.md) for the tested scope, the next tasks and the open
 questions for m68kemu.
 

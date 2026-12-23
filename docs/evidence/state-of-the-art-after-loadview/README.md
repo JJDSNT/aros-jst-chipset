@@ -1,5 +1,8 @@
 # State of the Art after the LoadView correction
 
+**Superseded:** `CPUSHA` was corrected later the same day; see the
+[later attempt](../state-of-the-art-low-memory/README.md).
+
 2026-12-22, AROS `d02e9b6ff6`. `make playback` no longer stops in the `ActiView`
 loop. This is **not playback**: the demo itself does not start.
 
@@ -15,5 +18,5 @@ What the [trace](boot.log) shows, in order:
 
 [sota-full.log](sota-full.log) has JST's messages. The `CHIPSET RUN result=0` line
 is JST's return code, not a sign that the demo ran. The
-[investigation](../../state-of-the-art-integration.md#current-blocker-cache-instructions)
+[investigation](../../state-of-the-art-integration.md#cache-instructions)
 explains step 3.

@@ -1,7 +1,7 @@
 # m68kemu integration and JST loader on AROS d02e9b6ff6
 
-2026-12-22: `make demo` passed its **58 checks three times in a row**; these files
-are from the last run. The guests used the unmodified AROS image of that revision,
+2026-12-22: `make demo` passed its **58 checks twice** with both patches; these files
+are from the first of those runs. The guests used the unmodified AROS image of that revision,
 with a private m68kemu built from the same revision plus the patch.
 
 | Guest | Checks |

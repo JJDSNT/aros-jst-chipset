@@ -60,7 +60,7 @@ experimental context fixed the actual blitter test. Unselected contexts retain
 
 | Area | Evidence at this checkpoint |
 | --- | --- |
-| JST/slave loading and argument handling | Exact original inputs pass `TEST`; full takeover starts and stops at a cache instruction |
+| JST/slave loading and argument handling | Exact original inputs pass `TEST`; full takeover starts and stops when the slave uses low memory |
 | Chip RAM, MMIO, Copper, Blitter, IRQ/RTE | Passed independent real-Rigel/68k fixtures; demo-specific coverage not established |
 | Display ownership (`LoadView`, `ActiView`) | Passed a 68k fixture, with a native check that AROS's own display is kept |
 | Bitplanes, sprites and visible frames | No demo playback qualification; native presentation bridge pending |
@@ -140,21 +140,40 @@ View of its screens to Intuition's own, and refuse Views that cannot be
 translated. That also removes the unsafe pointer, but changes programs that did
 not ask for the chipset, so it is not done here.
 
-## Current blocker: cache instructions
+## Cache instructions
 
-[The current attempt](evidence/state-of-the-art-after-loadview/README.md) passes the
-loop and then stops at `CPUSHA BC`, which JST uses to flush the caches in
-supervisor mode. A 68040 executes it; m68kemu reports a Line-F exception.
+JST flushes the caches in supervisor mode with `CPUSHA BC`, which a 68040 executes.
+Moira's 68LC040 core traps on CINV, CPUSH and MOVE16. m68kemu carries them out in
+`willExecute()`, but only while the Line-F vector is unset or its own. JST installs
+a handler in every exception vector, so it got an exception a 68040 never raises.
+This is general to m68kemu; the master branch of 2026-12-22 has the same condition.
 
-This is general too. Moira's 68LC040 core traps on CINV, CPUSH and MOVE16, and
-m68kemu carries them out in `willExecute()` through `emulate040()`, but only while
-the Line-F vector is unset or one of its own. JST installs its own handler in every
-exception vector, so it receives an exception that a 68040 would never raise. The
-master branch of 2026-12-22 has the same condition.
+[`0002-supervisor-cache-instructions.patch`](../integration/m68kemu/0002-supervisor-cache-instructions.patch)
+makes CINV and CPUSH work in supervisor mode. It is experimental and independent
+of the chipset patch: a private option of the running context, off by default,
+which the provider switches on. Its header says when and how to remove it.
+MOVE16 is not covered. The `cacheflush` fixture checks both settings, and that
+other Line-F instructions still reach the program's handler.
 
-A correction would carry out these three instructions first and only pass the
-remaining Line-F instructions to the program's handler. We leave it to m68kemu's
-maintainers, because it affects every program.
+## Current blocker: low memory
+
+[The current attempt](evidence/state-of-the-art-low-memory/README.md) completes JST's
+takeover and runs the slave, which then jumps to a wrong address. A WHDLoad slave
+owns memory from address 0, and this one keeps a pointer at `$100`. m68kemu keeps
+its own `RTE`, interrupt and exception stubs at `$100`-`$1BF`, and protects them:
+while `low_guard` is set, a program's writes there and to addresses 0-7 are dropped.
+
+That protection is right for programs that share the machine with AROS. A program
+that takes over the machine needs the opposite. This is a decision about how much
+of the machine a program may own, so nothing is implemented yet. Options:
+
+- Move the stubs out of low memory for every program, for example next to the ROM
+  header m68kemu already provides. This solves the cause, but every use of the
+  stub addresses must be checked, including m68kjit's.
+- Move them only for programs with the emulated chipset. Less risk, two layouts.
+
+Addresses 0-7 need their own answer: the program may write them, while m68kemu
+relies on ExecBase at 4 until JST restores the system.
 
 ### Where to look
 
@@ -168,12 +187,10 @@ Edit the tracked patch or the files beside it. The prepared sources below
 
 ## Next experiments and completion criteria
 
-1. Let CINV, CPUSH and MOVE16 work with the program's own Line-F handler, with a
-   fixture that installs one, runs `CPUSHA` in supervisor mode, and checks that
-   other Line-F instructions still reach the handler.
+1. Decide where m68kemu's stubs live, then add a fixture that writes and reads all of
+   `$100`-`$3FF`, takes an interrupt and an exception, and returns to AROS.
 2. Run `make playback` again and diagnose the next failure before changing
-   anything else. The trace already shows dropped writes to the vector table at
-   0 to 7 and an unsupported `exec` function -144; neither has been shown to matter.
+   anything else.
 3. Decide the display boundary with the maintainers (see the question above).
 4. Complete the Rigel-to-AROS presentation bridge: frame availability and
    lifetime, colour/pixel format, native window/screen ownership, pacing and
