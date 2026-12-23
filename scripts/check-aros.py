@@ -134,7 +134,7 @@ def cases(variant, m68kemu=False):
     if variant == "demo":
         return [("C:ChipsetRun C:JST StateOfTheArt.Slave TEST", "sota-test", "Test mode, exiting")]
     if variant == "reference":
-        return [activation("disabled", "before"), emulated("default"), activation("disabled", "after")]
+        return [activation("disabled", "before"), emulated("default"), emulated("view-default"), activation("disabled", "after")]
     commands = [activation("disabled", "before"), activation("invalid")]
     if variant == "absent":
         commands += [activation("missing"), activation("disabled", "after")]
@@ -150,11 +150,11 @@ def cases(variant, m68kemu=False):
                      ("C:chipset-adapter-tests copper", "reload-copper", "PASS copper"),
                      activation("expunge", "final-expunge")]
     if m68kemu:
-        commands += [emulated("default"), emulated("invalid"), emulated("arguments")]
+        commands += [emulated("default"), emulated("view-default"), emulated("invalid"), emulated("arguments")]
         if variant in ("absent", "incompatible"):
             commands.append(emulated("missing" if variant == "absent" else "incompatible"))
         else:
-            commands += [emulated("selected"), emulated("engine"), emulated("default", "default-after")]
+            commands += [emulated("selected"), emulated("view"), emulated("engine"), emulated("default", "default-after")]
     return commands
 
 

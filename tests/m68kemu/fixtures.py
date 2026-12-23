@@ -200,10 +200,131 @@ def readargs():
     return code.finish()
 
 
+def open_library(code, name, target):
+    code.words(0x2c78, 4, 0x7000)  # SysBase; any version
+    code.relative(0x43fa, name)
+    code.words(0x4eae, -552, target, 0x4a80)  # OpenLibrary; MOVEA.L D0,An; TST.L D0
+
+
+def view():
+    """ActiView follows LoadView(). A failure returns the step number in D7."""
+    code = Code()
+    # A2 screen, A3 GfxBase, A4 IntuitionBase, D4 the View found in ActiView
+    actiview, load_view, wait_tof = 34, -222, -270
+
+    def step(number):
+        code.words(0x7e00 | number)
+
+    def expect_null():
+        code.words(0x4aab, actiview)  # TST.L ActiView(A3)
+        code.relative(0x6600, "failed")
+
+    def expect_saved():
+        code.words(0xb8ab, actiview)  # CMP.L ActiView(A3),D4
+        code.relative(0x6600, "failed")
+
+    def expect_screen_viewport():
+        code.words(0x2044, 0x43ea, 44, 0xb3d0)  # View(D4)->ViewPort == &Screen(A2)->ViewPort
+        code.relative(0x6600, "failed")
+
+    def load_null():
+        code.words(0x93c9, 0x4eae, load_view)
+
+    step(100)
+    open_library(code, "graphics", 0x2640)
+    code.relative(0x6700, "no_graphics")
+    open_library(code, "intuition", 0x2840)
+    code.relative(0x6700, "no_intuition")
+    code.words(0x2c4c)
+    code.relative(0x41fa, "newscreen")
+    code.words(0x4eae, -198, 0x2440, 0x4a80)  # OpenScreen
+    code.relative(0x6700, "no_screen")
+    code.words(0x2c4b)  # A6 = GfxBase from here on
+
+    step(101)  # before: a View that shows the program's screen
+    code.words(0x282b, actiview)
+    code.relative(0x6700, "failed")
+    step(102)
+    expect_screen_viewport()
+
+    step(103)  # LoadView(NULL), also after the vertical blanks and when repeated
+    load_null()
+    expect_null()
+    code.words(0x4eae, wait_tof, 0x4eae, wait_tof)
+    expect_null()
+    load_null()
+    expect_null()
+
+    step(104)  # restore the saved View
+    code.words(0x2244, 0x4eae, load_view)
+    expect_saved()
+    step(105)
+    expect_screen_viewport()
+
+    step(106)  # a View of the program's own
+    code.relative(0x41fa, "own_view")
+    code.words(0x43ea, 44, 0x2089)  # own_view.ViewPort = &Screen->ViewPort
+    code.relative(0x43fa, "own_view")
+    code.words(0x4eae, load_view)
+    code.relative(0x41fa, "own_view")
+    code.words(0xb1eb, actiview)  # CMPA.L ActiView(A3),A0
+    code.relative(0x6600, "failed")
+
+    step(107)  # RethinkDisplay() shows Intuition's View again
+    load_null()
+    code.words(0x2c4c, 0x4eae, -390, 0x2c4b)
+    expect_saved()
+    expect_screen_viewport()
+
+    step(108)  # closing the screen must not bring a View back or leave its ViewPort
+    load_null()
+    code.words(0x2c4c, 0x204a, 0x4eae, -66)  # CloseScreen(A2)
+    code.words(0x2044, 0x4a90)  # TST.L View(D4)->ViewPort
+    code.relative(0x6600, "no_screen")
+    code.words(0x4aab, actiview)
+    code.relative(0x6600, "no_screen")
+    step(47)
+    code.relative(0x6000, "no_screen")
+
+    code.label("failed")
+    code.words(0x2c4c, 0x204a, 0x4eae, -66)
+    code.label("no_screen")
+    code.words(0x2c78, 4, 0x224c, 0x4eae, -414)  # CloseLibrary(A4)
+    code.label("no_intuition")
+    code.words(0x2c78, 4, 0x224b, 0x4eae, -414)  # CloseLibrary(A3)
+    code.label("no_graphics")
+    code.words(0x2007, 0x4e75)
+    code.label("graphics")
+    code.data.extend(b"graphics.library\0\0")
+    code.label("intuition")
+    code.data.extend(b"intuition.library\0")
+    code.label("newscreen")
+    code.words(0, 0, 320, 200, 2, 0x0001, 0, 0x000f)  # CUSTOMSCREEN
+    code.data.extend(bytes(16))
+    code.label("own_view")
+    code.data.extend(bytes(18))
+    return code.finish()
+
+
+def takeover():
+    """LoadView(NULL) and nothing else: the caller looks at the native display."""
+    code = Code()
+    open_library(code, "graphics", 0x2c40)
+    code.relative(0x6700, "failed")
+    code.words(0x93c9, 0x4eae, -222)
+    code.words(0x224e, 0x2c78, 4, 0x4eae, -414, 0x7030, 0x4e75)  # CloseLibrary; return 48
+    code.label("failed")
+    code.words(0x707f, 0x4e75)
+    code.label("graphics")
+    code.data.extend(b"graphics.library\0\0")
+    return code.finish()
+
+
 def main(output):
     output.mkdir(parents=True, exist_ok=True)
     for name, fixture in (("plain", plain), ("identity", identity),
-                          ("blitter", blitter), ("copper", copper), ("irq", irq), ("readargs", readargs)):
+                          ("blitter", blitter), ("copper", copper), ("irq", irq),
+                          ("readargs", readargs), ("view", view), ("takeover", takeover)):
         (output / name).write_bytes(fixture())
 
 

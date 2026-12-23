@@ -180,6 +180,15 @@ the new files this patch refers to and reports a different revision.
      ULONG   irq_stack_top;      /* containment stack for the interrupt frame in user mode */
  
      /* Native BPTRs (file handles, locks, seglists) the m68k side holds, by
+@@ -536,6 +539,8 @@
+     /* OpenFont() reference held for the 68k GfxBase->DefaultFont shadow */
+     struct TextFont *default_font;
+ 
++    ULONG   screen_view;        /* 68k View of the program's screens, for LoadView() */
++
+     /* Program name for GetProgramName */
+     char    program_name[256];
+ 
 --- a/rom/m68kemu/m68kemu_memory.c
 +++ b/rom/m68kemu/m68kemu_memory.c
 @@ -312,6 +312,7 @@
@@ -328,6 +337,111 @@ the new files this patch refers to and reports a different revision.
      struct M68KReadArgs *slot = rda_find(ctx, 0);
      struct M68KReadArgs call = {0};
      SIPTR *values;
+@@ -5519,6 +5519,69 @@
+     }
+ }
+ 
++/* A program's View is 68k memory without a native twin: the native LoadView()
++   cannot read it, changes the display of all of AROS and leaves the program's
++   ActiView as it was. With an emulated chipset the program has a display of its
++   own, so its View belongs to that display: LoadView() sets the program's
++   ActiView and the native View stays. Without one the native call is made, as
++   before. */
++static BOOL view_is_guests(const struct M68KEmuContext *ctx)
++{
++    return ctx->chipset_provider != NULL;
++}
++
++static void guest_load_view(struct M68KEmuContext *ctx, ULONG view)
++{
++    ULONG gb = M68KEmu_FindLibBase(ctx, "graphics.library");
++
++    if (gb)
++        m68k_write32(ctx, gb + M68K_GB_ACTIVIEW, view);
++}
++
++/* graphics -222: LoadView(A1=view). The emulated display has nothing to clear
++   for NULL: AROS screens are not shown on it, and Copper and DMA stay as the
++   program set them, as with LoadView(NULL) on an Amiga whose View is NULL. */
++static IPTR thunk_gfx_LoadView_m(struct M68KEmuContext *ctx, void *cpu)
++{
++    ULONG view = THUNK_A(1);
++
++    if (!view_is_guests(ctx))
++    {
++        LoadView(THUNK_PTR(1));
++        return 0;
++    }
++    if (view && !m68k_in_mem(ctx, view, M68K_SIZEOF_VIEW))
++    {
++        m68k_log(ctx, "LoadView: %08lx is not a View in program memory", (unsigned long)view);
++        return 0;
++    }
++    /* v_LOFCprList: MakeVPort() and MrgCop() cannot build one for a program yet */
++    if (view && m68k_read32(ctx, view + 4))
++        m68k_log(ctx, "LoadView: the Copper list of View %08lx is not loaded", (unsigned long)view);
++    guest_load_view(ctx, view);
++    return 0;
++}
++
++/* intuition -384, -390: RemakeDisplay(), RethinkDisplay() end by loading
++   Intuition's View, which is the one that shows the program's screens. */
++static IPTR thunk_intuition_RemakeDisplay_m(struct M68KEmuContext *ctx, void *cpu)
++{
++    LONG failure = RemakeDisplay();
++
++    if (view_is_guests(ctx) && !failure && ctx->screen_view)
++        guest_load_view(ctx, ctx->screen_view);
++    return (IPTR)failure;
++}
++
++static IPTR thunk_intuition_RethinkDisplay_m(struct M68KEmuContext *ctx, void *cpu)
++{
++    LONG failure = RethinkDisplay();
++
++    if (view_is_guests(ctx) && !failure && ctx->screen_view)
++        guest_load_view(ctx, ctx->screen_view);
++    return (IPTR)failure;
++}
++
+ static void note_screen_in_bases(struct M68KEmuContext *ctx, ULONG ms, BOOL opened)
+ {
+     ULONG ib = M68KEmu_FindLibBase(ctx, "intuition.library");
+@@ -5539,7 +5602,8 @@
+     }
+     if (gb)
+     {
+-        ULONG view = m68k_read32(ctx, gb + M68K_GB_ACTIVIEW);
++        /* after LoadView() the View of the screens need not be the active one */
++        ULONG view = view_is_guests(ctx) ? ctx->screen_view : m68k_read32(ctx, gb + M68K_GB_ACTIVIEW);
+         if (opened)
+         {
+             if (!view)
+@@ -5548,6 +5612,7 @@
+             {
+                 m68k_write32(ctx, view, ms + M68K_SCR_VIEWPORT);     /* v_ViewPort */
+                 m68k_write32(ctx, gb + M68K_GB_ACTIVIEW, view);
++                ctx->screen_view = view;
+             }
+         }
+         else if (view && m68k_read32(ctx, view) == ms + M68K_SCR_VIEWPORT)
+@@ -10019,6 +10084,8 @@
+ }
+ 
+ const struct M68KThunkEntry m68kemu_thunks_intuition_manual[] = {
++    { 384, thunk_intuition_RemakeDisplay_m },
++    { 390, thunk_intuition_RethinkDisplay_m },
+     { 84,  thunk_intuition_CurrentTime_m },
+     { 126, thunk_intuition_GetDefPrefs_m },
+     { 132, thunk_intuition_GetPrefs_m },
+@@ -12978,6 +13045,7 @@
+ }
+ 
+ const struct M68KThunkEntry m68kemu_thunks_graphics_manual[] = {
++    { 222, thunk_gfx_LoadView_m },
+     { 228, thunk_gfx_WaitBlit },
+     { 276, thunk_gfx_QBlit },
+     { 294, thunk_gfx_QBSBlit },
 --- a/rom/m68kemu/mmakefile.src
 +++ b/rom/m68kemu/mmakefile.src
 @@ -17,6 +17,7 @@

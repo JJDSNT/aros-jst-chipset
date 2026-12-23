@@ -2,6 +2,9 @@
 #include <proto/exec.h>
 #include <proto/dos.h>
 #include <proto/m68kemu.h>
+#include <proto/graphics.h>
+#include <proto/intuition.h>
+#include <graphics/gfxbase.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -61,6 +64,24 @@ static BOOL arguments65(void)
     return result == 46;
 }
 
+/* The native display while a 68k program has none: with the emulated chipset it
+ * must stay as it was. Without it, LoadView(NULL) has always reached AROS. */
+static BOOL takeover(BOOL selected)
+{
+    struct Screen *screen = LockPubScreen(NULL);
+    if (screen == NULL)
+        return FALSE;
+    struct View *before = GfxBase->ActiView;
+    BOOL ran = execute("takeover", 48, 0, FALSE);
+    struct View *after = GfxBase->ActiView;
+    RethinkDisplay();
+    UnlockPubScreen(NULL, screen);
+    BOOL ok = ran && before != NULL && after == (selected ? before : NULL);
+    printf("M68K NATIVE VIEW selected=%d before=%d kept=%d %s\n", selected, before != NULL,
+        after == before, ok ? "PASS" : "FAIL");
+    return ok;
+}
+
 int main(int argc, char **argv)
 {
     if (argc != 2)
@@ -84,6 +105,12 @@ int main(int argc, char **argv)
             execute("copper", 44, 65536, FALSE);
         choose(NULL);
         ok = execute("identity", 0, 0, FALSE) && ok;
+    } else if (strcmp(mode, "view") == 0) {
+        ok = choose("rigel") && execute("view", 47, 0, FALSE) && takeover(TRUE);
+    } else if (strcmp(mode, "view-default") == 0) {
+        /* Step 103: ActiView does not follow LoadView(NULL). This records what
+         * m68kemu does by itself; the reference guest must agree. */
+        ok = execute("view", 103, 0, FALSE) && takeover(FALSE);
     } else if (strcmp(mode, "arguments") == 0) {
         ok = arguments65();
     } else if (strcmp(mode, "missing") == 0 || strcmp(mode, "incompatible") == 0) {
