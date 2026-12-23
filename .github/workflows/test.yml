@@ -1,0 +1,23 @@
+name: test
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  adapter:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: make test
+      - run: make test ARGS=-DCHIPSET_SANITIZERS=ON
+  patch:
+    # The pinned AROS sources can be fetched, genmodule builds and the patch applies.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh scripts/fetch-sources.sh rigel
+      - run: sh scripts/fetch-sources.sh aros
+      - run: python3 scripts/prepare-m68kemu.py
