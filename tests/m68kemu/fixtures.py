@@ -200,6 +200,70 @@ def readargs():
     return code.finish()
 
 
+def lowmemory():
+    """$100-$1BF belongs to the program, while calls, traps and interrupts work."""
+    code = Code()
+
+    def verify(label):
+        code.words(0x41f8, 0x0100, 0x702f)  # 48 longs, 47..0
+        code.label(label)
+        code.words(0xb098)
+        code.relative(0x6600, "failed")
+        code.relative(0x51c8, label)
+
+    code.words(0x2c78, 4, 0x7e65)  # SysBase; step 101: what is written is read back
+    code.words(0x41f8, 0x0100, 0x702f)
+    code.label("fill")
+    code.words(0x20c0)
+    code.relative(0x51c8, "fill")
+    verify("verify")
+
+    code.words(0x7e66, 0x93c9, 0x4eae, -294, 0x4a80)  # 102: a library call, FindTask(NULL)
+    code.relative(0x6700, "failed")
+
+    code.words(0x7e67, 0x7a00, 0x2838, 0x0084)  # 103: TRAP #1 with the program's handler
+    code.relative(0x41fa, "trap")
+    code.words(0x21c8, 0x0084, 0x4e41, 0x21c4, 0x0084, 0x4a85)
+    code.relative(0x6700, "failed")
+
+    code.words(0x7e68)  # 104: a BLIT interrupt through SetIntVector()
+    code.relative(0x43fa, "interrupt")
+    code.relative(0x41fa, "count")
+    code.words(0x2348, 14)
+    code.relative(0x41fa, "server")
+    code.words(0x2348, 18, 0x7006, 0x4eae, -162, 0x2800)
+    code.custom(0x09c, 0x0040)
+    code.custom(0x09a, 0xc040)
+    code.custom(0x09c, 0x8040)
+    code.words(0x7c7f)
+    code.relative(0x47fa, "count")
+    code.label("poll")
+    code.words(0x4a93)
+    code.relative(0x6600, "served")
+    code.relative(0x51ce, "poll")
+    code.label("served")
+    code.custom(0x09a, 0x0040)
+    code.words(0x2244, 0x7006, 0x4eae, -162, 0x4a93)  # put the old vector back
+    code.relative(0x6700, "failed")
+
+    code.words(0x7e69)  # 105: none of that touched the program's data
+    verify("again")
+    code.words(0x7e32)  # result 50
+    code.label("failed")
+    code.words(0x2007, 0x4e75)
+    code.label("trap")
+    code.words(0x5285, 0x4e73)  # ADDQ.L #1,D5; RTE
+    code.label("server")
+    code.words(0x5291)  # ADDQ.L #1,(A1)
+    code.custom(0x09c, 0x0040)
+    code.words(0x7000, 0x4e75)
+    code.label("interrupt")
+    code.data.extend(bytes(22))
+    code.label("count")
+    code.data.extend(bytes(4))
+    return code.finish()
+
+
 def cacheflush():
     """Cache instructions in supervisor mode, with a Line-F handler installed."""
     code = Code()
@@ -350,7 +414,7 @@ def main(output):
     for name, fixture in (("plain", plain), ("identity", identity),
                           ("blitter", blitter), ("copper", copper), ("irq", irq),
                           ("readargs", readargs), ("view", view), ("takeover", takeover),
-                          ("cacheflush", cacheflush)):
+                          ("cacheflush", cacheflush), ("lowmemory", lowmemory)):
         (output / name).write_bytes(fixture())
 
 

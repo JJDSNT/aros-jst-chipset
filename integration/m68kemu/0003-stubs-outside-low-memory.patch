@@ -1,0 +1,156 @@
+Let the 68k stubs of m68kemu live in the ROM area instead of low memory
+
+AROS-Revision: d02e9b6ff6995d89244e7621ce4c677b41a05307
+AROS-Date: 2026-12-22
+Upstream: https://github.com/aros-development-team/AROS
+
+The emulated CPU needs a few 68k instructions of m68kemu's own to return from
+exceptions and library calls and to serve interrupts. They are at 0x100-0x1BF,
+and a program's writes there are dropped. On an Amiga such code is in the
+Kickstart ROM, and a program that takes over the machine, as every WHDLoad slave
+does, may use that memory. m68kemu already keeps a ROM area at 0xF80000 that
+holds little more than a header. This patch makes the position of the stubs a
+field of the running context, and gives it a second value there: 0xF81000.
+
+It has nothing to do with the emulated chipset, and applies with or without the
+other patches.
+
+EXPERIMENTAL. The position is a private field, 0x100 by default, so that no other
+program changes. It is not an interface: no variable, tag or library call sets
+it, and nothing may rely on it. Addresses 0-7 stay protected in both cases.
+
+Remove it when AROS keeps its stubs out of low memory for every program:
+  1. delete this file;
+  2. delete the M68KEMU_ROM_STUBS block in m68kemu_provider.c, the only place that
+     selects the second position (it compiles without this patch as well).
+The "lowmemory" fixture must still return 50 for selected programs, and then also
+for all others, where the tests now expect 101. chipset.library is not involved.
+
+--- a/rom/m68kemu/m68kemu_chipset.h
++++ b/rom/m68kemu/m68kemu_chipset.h
+@@ -20,12 +20,18 @@
+ #define M68KEMU_CUSTOM_BASE 0xDFF000
+ #define M68KEMU_CUSTOM_END  0xE00000
+ 
+-#define M68KEMU_RTE_ADDR     0x100
+-#define M68KEMU_IRQ_STUB     0x140  /* save registers and enter the dispatcher */
+-#define M68KEMU_IRQ_FIRST    0x144
+-#define M68KEMU_IRQ_CALL     0x146  /* jsr (a5) */
+-#define M68KEMU_IRQ_RETURN   0x148
+-#define M68KEMU_IRQ_EXIT     0x14A  /* restore registers and rte */
++/* The library's 68k stubs: at 0x100 among the exception vectors, or in the ROM
++   area for a program that owns all of low memory (ctx->stubs, set before the
++   program is loaded). */
++#define M68KEMU_LOW_STUBS    0x100
++#define M68KEMU_ROM_STUBS    0xF81000
++#define M68KEMU_STUBS_SIZE   0xC0
++#define M68KEMU_RTE_ADDR     (ctx->stubs + 0x00)
++#define M68KEMU_IRQ_STUB     (ctx->stubs + 0x40)  /* save registers and enter the dispatcher */
++#define M68KEMU_IRQ_FIRST    (ctx->stubs + 0x44)
++#define M68KEMU_IRQ_CALL     (ctx->stubs + 0x46)  /* jsr (a5) */
++#define M68KEMU_IRQ_RETURN   (ctx->stubs + 0x48)
++#define M68KEMU_IRQ_EXIT     (ctx->stubs + 0x4A)  /* restore registers and rte */
+ #define M68KEMU_IRQ_LEVELS   6
+ 
+ struct M68KIntServer;
+--- a/rom/m68kemu/m68kemu_intern.h
++++ b/rom/m68kemu/m68kemu_intern.h
+@@ -260,8 +260,9 @@
+     /* Default exception handling: a MOVEC the core does not implement is
+        skipped (addq.l #4,2(sp); rte), any other exception a program did not
+        install a handler for stops the emulation with a message */
+-    #define M68KEMU_SKIP4_STUB   0x180
+-    #define M68KEMU_FAULT_STUB   0x188
++    #define M68KEMU_SKIP4_STUB   (ctx->stubs + 0x80)
++    #define M68KEMU_FAULT_STUB   (ctx->stubs + 0x88)
++    ULONG   stubs;              /* M68KEMU_LOW_STUBS or M68KEMU_ROM_STUBS */
+     ULONG   last_exc;
+     ULONG   last_exc_pc;
+     BOOL    pc_exit_dumped;
+@@ -827,7 +828,7 @@
+ }
+ 
+ /* The program's own writes while low_guard is active: the reset vectors
+-   (0-7) and the emulator's stubs and cells (0x100-0x1BF) are not its to
++   (0-7) and the emulator's stubs and cells (at ctx->stubs) are not its to
+    change; the rest of the vector table is. TRUE when a write of size bytes
+    at addr touches one of the two. These are the two ranges that the CPU's
+    write8 and write16 drop (m68kemu_moira.cpp); CopyMem asks about its span.
+@@ -836,7 +837,8 @@
+ static inline BOOL m68k_guest_write_guarded(struct M68KEmuContext *ctx, ULONG addr, ULONG size)
+ {
+     return ctx->low_guard && size &&
+-        (addr < 8 || (addr < 0x1C0 && (addr >= 0x100 || size > 0x100 - addr)));
++        (addr < 8 || (addr < ctx->stubs + M68KEMU_STUBS_SIZE &&
++                      (addr >= ctx->stubs || size > ctx->stubs - addr)));
+ }
+ 
+ static inline void m68k_write16(struct M68KEmuContext *ctx, ULONG addr, UWORD val)
+--- a/rom/m68kemu/m68kemu_memory.c
++++ b/rom/m68kemu/m68kemu_memory.c
+@@ -62,6 +62,7 @@
+ 
+     ctx->mem      = mem;
+     ctx->mem_size = M68KEMU_MEM_SIZE;
++    ctx->stubs    = M68KEMU_LOW_STUBS;
+     /* programs size windows from the classic border widths; M68KEMU_CLASSICBORDERS=0 shows the real ones */
+     {
+         char v[4];
+--- a/rom/m68kemu/m68kemu_moira.cpp
++++ b/rom/m68kemu/m68kemu_moira.cpp
+@@ -25,7 +25,7 @@
+ 
+ #define SENTINEL_ADDR 0xFFDEAD00u /* return address of the program itself, outside memory */
+ #define NEST_SENTINEL 0xFFDEAE00u /* return address of a call from native code, outside memory */
+-#define SV_TRAMP_ADDR 0x000108u   /* supervisor trampoline: skip frame + JMP (A5) */
++#define SV_TRAMP_ADDR (ctx->stubs + 8)   /* supervisor trampoline: skip frame + JMP (A5) */
+ 
+ #define ENG_SLICE     1024        /* instructions an engine run may retire before the loop looks around */
+ #define ENG_LOW       0x1000u     /* below: vectors and the host's stubs, the interpreter's */
+@@ -225,7 +225,7 @@
+         u32 slot = vectorSlot(10);
+         if (ctx->mem_size < 4 || slot > ctx->mem_size - 4)
+             return;
+-        if (slot < 0x1C0 && slot + 4 > 0x100)
++        if (slot < ctx->stubs + M68KEMU_STUBS_SIZE && slot + 4 > ctx->stubs)
+             return;
+         u32 cur = m68k_read32(ctx, slot);
+         if (cur == target)
+@@ -707,7 +707,7 @@
+        written; that refusal is reported like the guard's. */
+     void pokeVectorSlot(u32 slot, u32 value)
+     {
+-        if (slot < 8 || (slot < 0x1C0 && slot + 4 > 0x100))
++        if (slot < 8 || (slot < ctx->stubs + M68KEMU_STUBS_SIZE && slot + 4 > ctx->stubs))
+             m68k_low_write_trap(ctx, slot, "exception hook");
+         else
+             m68k_write32_raw(ctx, slot, value);
+@@ -1309,7 +1309,7 @@
+         if (m68k_chipset_mapped(addr) && m68k_chipset_write8(ctx, addr, val, getPC0()))
+             return;
+         if (addr >= ctx->mem_size) return;
+-        if (ctx->low_guard && (addr < 8 || (addr >= 0x100 && addr < 0x1C0)))
++        if (ctx->low_guard && (addr < 8 || addr - ctx->stubs < M68KEMU_STUBS_SIZE))
+         {
+             if (ts && ctx->low_trap_count++ < 8 && ctx->trace_calls)
+                 bug("[m68kemu] CPU wrote into the vector table at %08x from PC %08x (dropped)\n",
+@@ -1331,7 +1331,7 @@
+             return;
+         }
+         if (addr >= ctx->mem_size || ctx->mem_size - addr < 2) return;
+-        if (ctx->low_guard && (addr < 8 || (addr >= 0x100 && addr < 0x1C0)))
++        if (ctx->low_guard && (addr < 8 || addr - ctx->stubs < M68KEMU_STUBS_SIZE))
+         {
+             if (ts && ctx->low_trap_count++ < 8 && ctx->trace_calls)
+                 bug("[m68kemu] CPU wrote into the vector table at %08x from PC %08x (dropped)\n",
+--- a/rom/m68kemu/m68kemu_thunks.c
++++ b/rom/m68kemu/m68kemu_thunks.c
+@@ -780,7 +780,7 @@
+     if (m68k_guest_write_guarded(ctx, to, size))
+     {
+         /* the first byte of the span that is not the program's to write */
+-        m68k_low_write_trap(ctx, (to >= 8 && to < 0x100) ? 0x100 : to, "CopyMem");
++        m68k_low_write_trap(ctx, (to >= 8 && to < ctx->stubs) ? ctx->stubs : to, "CopyMem");
+         return 0;
+     }
+     memmove(ctx->mem + to, ctx->mem + from, size);

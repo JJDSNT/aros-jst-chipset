@@ -99,13 +99,16 @@ int main(int argc, char **argv)
             execute("plain", 42, 0, TRUE) &&
             /* 101: m68kemu by itself gives CPUSHA to the program's handler */
             execute("cacheflush", 101, 0, FALSE) &&
+            /* 101: and keeps its own code at $100, dropping the program's writes */
+            execute("lowmemory", 101, 0, FALSE) &&
             loaded() == before;
     } else if (strcmp(mode, "selected") == 0) {
         ok = choose("rigel") && arguments65() && execute("identity", 252, 0, FALSE) &&
             execute("identity", 252, 0, TRUE) && execute("blitter", 43, 0, FALSE) &&
             execute("copper", 44, 0, FALSE) && execute("irq", 45, 0, FALSE) &&
             execute("copper", 44, 65536, FALSE) &&
-            execute("cacheflush", 49, 0, FALSE);
+            execute("cacheflush", 49, 0, FALSE) &&
+            execute("lowmemory", 50, 0, FALSE);
         choose(NULL);
         ok = execute("identity", 0, 0, FALSE) && ok;
     } else if (strcmp(mode, "view") == 0) {

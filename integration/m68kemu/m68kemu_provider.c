@@ -153,6 +153,10 @@ LONG m68k_provider_select(struct M68KEmuContext *ctx)
     chip->end = config.chip_ram_size;
     chip->avail = chip->end - chip->start;
     m68k_write32(ctx, chip->free + FB_SIZE, chip->avail);
+#ifdef M68KEMU_ROM_STUBS
+    /* From the separate patch 0003, which may be absent. No stub is written yet. */
+    ctx->stubs = M68KEMU_ROM_STUBS;
+#endif
 #ifdef M68KEMU_HAS_SUPERVISOR_CACHE_OPS
     /* From the separate patch 0002, which may be absent. */
     ctx->supervisor_cache_ops = TRUE;
