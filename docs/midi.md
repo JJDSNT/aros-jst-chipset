@@ -45,4 +45,35 @@ late a message was at most.
 - On Linux: message forms, damaged and too long SysEx, and two million random bytes. In Rigel: one
   minute at 31250 baud without a loss.
 
-**Not tested:** `MIDIHub Synth` or any sound (S4), a MIDI interface, and a real program (S5).
+- [Heard through MIDIHub Synth](evidence/synth/README.md) and a SoundFont, together with Paula:
+  `make check-synth` measures it, `make listen` plays it on your own computer.
+
+**Not tested:** a MIDI interface.
+
+## Real programs
+
+None plays yet. Tried on 2026-12-24, from Aminet's `mus/midi`:
+
+| Program | Writes to the port itself | Result |
+| --- | --- | --- |
+| Camouflage 1.49E demo, a sequencer with General MIDI lists | Yes | Starts and recognises the processor. Then: "Unable to open the screen!" |
+| Bars & Pipes demo | Yes | Crashes in `graphics.library`, `SetRast()` without a `RastPort` |
+| Tracks & Fields 1.02 demo | Yes | Not run successfully yet; needs a missing directory |
+| B5MIDI's `PlaySMF` | No, through `serial.device` | Not possible: m68kemu does not offer that device |
+
+**These are matters of m68kemu, independent of the chipset.** Nothing in Rigel, `chipset.library`
+or `ChipsetRun` works around them:
+
+- **Bars & Pipes:** without the chipset selected it crashes too, in `GetBitMapAttr()`. Open; to be
+  investigated in m68kemu's handling of `graphics.library`.
+- **Camouflage:** opening its screen fails. Whether m68kemu's or AROS's Intuition refuses it is not known.
+
+**Camouflage and the 68020.** "You need a 68020 or faster" is fixed text in its first window, shown on
+every machine. It has three texts for the processor that it finds, and here shows the one for the
+"68030/40/60". Its code uses real 68020 instructions, such as long multiplications and scaled
+indexes. m68kemu announces a 68040 without FPU (`AttnFlags` `$000F`) and executes a 68LC040's instructions,
+so nothing is announced that is not there, and nothing had to be changed.
+
+**Games.** No game that can be freely distributed was found that sends MT-32 music to an *Amiga's* serial
+port. Candidates from other systems, with their terms, are in aros-midihub's
+`docs/mt32-gm-converter.md`.

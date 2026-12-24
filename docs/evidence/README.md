@@ -10,7 +10,8 @@ Counts from successive stages overlap and must not be added as coverage totals.
 | [Native provider](adapter-aros.md) and [raw manifest](native-aros/manifest.json) | Loading/ABI, explicit activation, mixed contexts, fixtures through the library, expunge/reload | 35 reports passed in three AROS guests |
 | [First module integration](m68kemu-first-pass/manifest.json) | Earlier 68k execution/MMIO/DMA/IRQ checkpoint | 49 reports passed; historical, superseded by the loader checkpoint |
 | [Keyboard](keyboard/README.md) | F10 through JST's slave, 2026-12-24 | Ends the demo, three times in a row; keys sent by `input.device`, not typed |
-| [MIDI](../midi.md#tested) | 68k program to a CAMD receiver, 2026-12-24 | Complete and in order; nothing heard yet |
+| [MIDI](../midi.md#tested) | 68k program to a CAMD receiver, 2026-12-24 | Complete and in order |
+| [MIDI through a SoundFont](synth/README.md) | The same program recorded through MIDIHub Synth and Paula, 2026-12-24 | Right pitches, both at once; the synthesizer about 80 ms late |
 | [Sound through AHI](sound/README.md) | Demo for 4 minutes, timing for 10, 2026-12-24 | Sound and picture stay together; a few short gaps; not compared with an Amiga |
 | [Full demo in an AROS window](state-of-the-art-window/README.md) | `make watch`, 2026-12-22 | The picture is visible at about 50 frames a second; no sound or input |
 | [Full demo attempt after the low memory correction](state-of-the-art-running/README.md) | `make playback`, 2026-12-22 | The demo's code runs until the time limit; no picture or sound presented |

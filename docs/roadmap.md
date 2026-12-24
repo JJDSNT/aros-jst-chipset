@@ -32,7 +32,7 @@ This track does not block the others.
 | Q3 | A real sound device | Recorded from a real output, with its delay measured, on WSL and on plain Linux |
 | Q4 | Compare with a reference Amiga | Levels, filter, modulation and stereo compared on recordings of the same programs. Needs a real Amiga or trusted recordings |
 | Q5 | Less delay between creation and presentation, now about 120 ms | A lower figure without more gaps than before. After Q2b |
-| Q6 | Checks left from the clean clone of 2026-12-24 | The full demo runs from a fresh clone, and `mmakefile.src` builds in an AROS source tree at the published revision |
+| Q6 | Checks left from the clean clone of 2026-12-24 | **Done on 2026-12-24.** The full demo ran for a minute from a fresh clone of the published revision. `mmakefile.src` built in a new AROS tree after one correction, and its files passed 15 checks in a guest |
 
 ## Track J: compatibility with JST
 
@@ -170,8 +170,9 @@ program -> Paula serial port (Rigel) -> chipset.library -> MIDI process -> CAMD 
 | S1 | Rigel: a correct serial port, with a stream of timed words. **Done** | - | Tests from the Hardware Reference Manual pass; 60 seconds at 31250 baud lose nothing when read once a frame |
 | S2 | `chipset.library`: read and write the serial stream. **Done** | S1, L1's rules | The adapter, native and 68k fixtures pass; MIDI is not mentioned in the interface |
 | S3 | [`ChipsetRun MIDI`](midi.md): a process that sends to CAMD. **Done**, with the spacing measured by an unreliable clock | S2 | Notes, running status, interleaved clock and SysEx arrive complete, in order, byte for byte, and with the measured spacing; all notes off at the end; refused without CAMD |
-| S4 | Heard through MIDIHub Synth | S3, the synth verified inside AROS | A 68k fixture plays General MIDI through a SoundFont, with its delay against Paula's sound measured |
-| S5 | A real program | S4 | One title below plays its music. With an MT-32 title, wrong instruments are accepted and stated |
+| S4 | Heard through MIDIHub Synth. **[Done](evidence/synth/README.md)**: about 80 ms after Paula | S3, the synth verified inside AROS | A 68k fixture plays General MIDI through a SoundFont, with its delay against Paula's sound measured |
+| S4b | Paula and synthesizer in time | S4; a change in MIDIHub Synth | The delay between them stays under 25 ms, with no more gaps |
+| S5 | A real program. [Tried](midi.md#real-programs): m68kemu's limits stop them first | S4 | One title below plays its music. With an MT-32 title, wrong instruments are accepted and stated |
 | S6 | MIDI input | S3 | Bytes arrive at the baud rate, never faster, with overruns as on hardware |
 | S7 | Optional: MT-32 to General MIDI converter | S3 for real data; its core needs neither Rigel nor JST | See below. Belongs to aros-midihub |
 | S8 | Optional, not planned: MT-32 emulation | S3 | Munt is the known engine. It needs the owner's own MT-32 ROM images and is LGPL |
@@ -200,7 +201,7 @@ that name reaches it, and no new interface is needed there. Points to respect:
   match Paula's sound, not hurried.
 - TinySoundFont ignores SysEx.
 
-**Two routes that do not work today**, seen in m68kemu's source: 68k programs cannot open
+**Two routes that do not work today**, seen in m68kemu's source and in [programs tried](midi.md#real-programs): 68k programs cannot open
 `serial.device`, and `camd.library` is not offered to them. Only programs that use the
 hardware, or carry their own operating system, reach the emulated port.
 
@@ -242,7 +243,7 @@ S1 -> S2 -> S3 -> S4 -> S5      S2 follows L1's rules; S6 and S7 after S3
 - **Track L does not wait for track Q.** The interface, Autodocs and Chipset Playground need
   the sound stream that already works, not its final qualification.
 - **One after the other:** L1, J5 and S2 all change `include/chipset.h` and the provider.
-- **Next:** S4, with MIDIHub Synth inside AROS; J5 once L1 is agreed.
+- **Next:** S4b in MIDIHub Synth; L1 and then J5 once the interface is agreed.
 
 ## Risks
 
@@ -252,7 +253,6 @@ S1 -> S2 -> S3 -> S4 -> S5      S2 follows L1's rules; S6 and S7 after S3
 | The interface is frozen too early | Native programs break, or the JST integration is held back | Keep it private until L5 |
 | Rigel has no licence file | Others may not be allowed to distribute it or programs containing it | MIT after the audit's open points; before L5 |
 | Music for the MT-32 on a General MIDI SoundFont | It works, but sounds wrong | Say so; our own General MIDI player is the public demonstration; S7 improves it later |
-| MIDIHub's synth is unverified inside AROS | S4 is delayed | S3 is tested with a CAMD receiver of our own |
 | Results from WSL2 only, with a clock that is not reliable | Wrong conclusions about cause, wrong times | `scripts/check-clock.py` before each measurement; repeat on plain Linux |
 
 ## Decisions

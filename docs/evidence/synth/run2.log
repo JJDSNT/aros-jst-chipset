@@ -1,0 +1,14 @@
+ChipsetRun: MIDI 196 messages, 1 SysEx, 0 bytes lost, 0 outside messages, 0 SysEx cut, at most 4 ms late
+ChipsetRun: sound 22950 ms, 0 gaps, 0 ms lost, 43840 to 44224 Hz
+ChipsetRun: 1154 video frames in 23.04 seconds, 38% of them idle, 0 ms behind
+synth: MIDIHub Synth: CAMD port 'MIDIHub Synth', backend tiny, bank SYS:Fixtures/bank.sf2
+synth: MIDIHub Synth: 206 MIDI messages received
+command result 55; synthesizer was ready, stopped
+test card: 1 underruns
+recorded 29.8 s; loudest: Paula 2848, synthesizer 32768
+flute, A4: 441.3 Hz, 440.0 expected, right
+trumpet, A5: 880.0 Hz, 880.0 expected, right
+bass, A2: 108.4 Hz, 108.4 expected, right
+synthesizer after Paula, ms: 72 77 82 86 91 95 100 104 62 66 71 75 79 83 88 45 96 55 63 70 77 38 91 97
+  least 38, median 78, most 104; Paula's own beeps moved by at most 32.8 ms
+SYNTH SOUND PASS

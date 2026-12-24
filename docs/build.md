@@ -61,6 +61,8 @@ the next boot.
 | `make check-aros` | The above, then tests them in four AROS guests |
 | `make demo` | The above, then prepares State of the Art and lets JST load it in `TEST` mode |
 | `make playback` | Runs the full demo on a virtual display, traced, until the time limit |
+| `make check-synth` | Sends a 68k program's MIDI through MIDIHub Synth, records it beside Paula, and [checks both](evidence/synth/README.md) |
+| `make listen` | The same in a window and on your own sound output |
 | `make watch` | Shows the full demo in [an AROS window](video-window.md) on your own X display, with [sound](sound.md), until you close it. `ARGS=--no-sound` leaves the sound out |
 
 The first build takes a few minutes, most of it in m68kemu's CPU core. Later
@@ -102,6 +104,10 @@ cd /path/to/aros-build
 make contrib-emu-chipset                          # chipset.library and ChipsetRun
 make kernel-m68kemu                               # the patched m68kemu.library
 ```
+
+In a build directory where AROS has not been built completely, `kernel-m68kemu` stops with
+`cannot find -latomic`: AROS does not state that dependency. Run `make linklibs-libatomic` first.
+In a new worktree, initialise AROS's submodules, including the `translations` inside AHI.
 
 The Rigel sources are fetched into AROS's ports directory, and its static library
 stays in the private build directory. The targets exist for the processors m68kemu

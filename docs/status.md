@@ -16,7 +16,8 @@ Checked on 2026-12-24 with AROS `d02e9b6ff6`, hosted x86_64:
 | JST and the State of the Art slave | Load and return in `TEST` mode |
 | Rigel's picture in an AROS window | Passes with synthetic frames: colours, whole frames, a blocked window, closing |
 | Rigel's sound through AHI | Passes with a silent driver, a stalled card and no card. [Measured](evidence/sound/README.md): no drift in 10 minutes, a few short gaps |
-| MIDI from the emulated serial port | Reaches CAMD complete, in order and in time, from a 68k test program. [Not heard yet](midi.md) |
+| MIDI from the emulated serial port | Reaches CAMD complete, in order and in time, from a 68k test program |
+| That MIDI through a SoundFont | [Heard](evidence/synth/README.md) together with Paula, about 80 ms after it. No real program plays yet |
 | m68kemu's own Paula bridge | Unchanged for programs that did not select the chipset |
 | Full demo | **Picture and sound** at full speed on one machine; not compared with an Amiga |
 | Other processors, timing accuracy | Not tested |
@@ -60,8 +61,7 @@ device, fidelity against an Amiga and a lower delay are open.
 
 The [roadmap](roadmap.md) has these items (track Q), compatibility with JST including the
 keyboard (track J), the chipset for native programs (track L), and MIDI through the
-serial port (track S), with their dependencies and completion criteria. It also lists
-what the clean clone of 2026-12-24 did not check: the full demo, and `mmakefile.src`.
+serial port (track S), with their dependencies and completion criteria.
 
 Selected contexts use the m68kemu interpreter. The JIT is future work and is
 refused for them before any engine library is opened.
