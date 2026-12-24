@@ -3,7 +3,10 @@
  *
  * ALSA_CLOCK_FILE receives the samples, silence included where the program did
  * not write in time. ALSA_CLOCK_FILE.txt receives a line for each start, with
- * the CLOCK_MONOTONIC at which that sample is heard, and each underrun.
+ * the CLOCK_MONOTONIC at which that sample is heard, and each underrun. "heard" and
+ * "closed" have the processor's counter and CLOCK_MONOTONIC_RAW.
+ * With ALSA_CLOCK_HEARD, a file of that name appears with the first sample that is
+ * not silence: the program has loaded and begun to play.
  * ALSA_CLOCK_PPM makes the card run fast or slow. */
 #include <alsa/asoundlib.h>
 #include <alsa/pcm_external.h>
@@ -12,13 +15,18 @@
 #include <sys/eventfd.h>
 #include <time.h>
 #include <unistd.h>
+#ifdef __x86_64__
+#include <x86intrin.h>
+#else
+#define __rdtsc() 0ull
+#endif
 
 struct clock_card {
     snd_pcm_ioplug_t io;
     FILE *samples, *events;
     double rate_error, started;     /* CLOCK_MONOTONIC seconds */
     snd_pcm_uframes_t recorded, written;
-    int running;
+    int running, heard;
 };
 
 static double seconds(clockid_t id)
@@ -26,6 +34,13 @@ static double seconds(clockid_t id)
     struct timespec now;
     clock_gettime(id, &now);
     return now.tv_sec + now.tv_nsec / 1e9;
+}
+
+/* The processor's counter beside the hardware's time, for ChipsetRun's traces. */
+static void note_clock(struct clock_card *card, const char *when)
+{
+    fprintf(card->events, "%s %llu %.6f\n", when, (unsigned long long)__rdtsc(), seconds(CLOCK_MONOTONIC_RAW));
+    fflush(card->events);
 }
 
 static int card_start(snd_pcm_ioplug_t *io)
@@ -75,6 +90,17 @@ static snd_pcm_sframes_t card_transfer(snd_pcm_ioplug_t *io, const snd_pcm_chann
 {
     struct clock_card *card = io->private_data;
     const char *from = (const char *)areas[0].addr + (areas[0].first + areas[0].step * offset) / 8;
+    const char *mark = getenv("ALSA_CLOCK_HEARD");
+    for (snd_pcm_uframes_t i = 0; !card->heard && i < size; i++) {
+        const short *pair = (const short *)(from + i * areas[0].step / 8);
+        if (pair[0] == 0 && pair[1] == 0)
+            continue;
+        card->heard = 1;
+        note_clock(card, "heard");
+        FILE *file = mark != NULL ? fopen(mark, "w") : NULL;
+        if (file != NULL)
+            fclose(file);
+    }
     fwrite(from, areas[0].step / 8, size, card->samples);
     card->recorded += size;
     card->written += size;
@@ -84,6 +110,7 @@ static snd_pcm_sframes_t card_transfer(snd_pcm_ioplug_t *io, const snd_pcm_chann
 static int card_close(snd_pcm_ioplug_t *io)
 {
     struct clock_card *card = io->private_data;
+    note_clock(card, "closed");
     fclose(card->samples);
     fclose(card->events);
     close(io->poll_fd);

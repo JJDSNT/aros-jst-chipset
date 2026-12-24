@@ -1,0 +1,8 @@
+same pictures and sound in 900 frames, and the same 5060 changes of the interrupt level
+harness, with its CPU: 5.91 ms a frame
+chipset alone on Linux, instructions: 10.34 ms a frame; 27811 steps, 99.9% without effect; 9575 instructions, 555 regist
+chipset alone on Linux, events: 6.16 ms a frame; 4161 steps, 99.2% without effect; 9575 instructions, 555 register acces
+chipset alone on Linux, lines: 5.35 ms a frame; 1350 steps, 97.5% without effect; 9575 instructions, 555 register access
+chipset.library in AROS, events: 5.88 ms a frame
+chipset.library in AROS, instructions: 10.18 ms a frame
+chipset.library in AROS, lines: 5.18 ms a frame

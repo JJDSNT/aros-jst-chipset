@@ -9,7 +9,8 @@ Checked on 2026-12-24 with AROS `d02e9b6ff6`, hosted x86_64:
 
 | Part | Result |
 | --- | --- |
-| Adapter and sound queue on Linux | 14 tests pass |
+| Adapter and sound queue on Linux | 15 tests pass |
+| [Synchronization by events](synchronization.md) | Same picture, sound, serial output and interrupts as step by step, for [about half the time](evidence/performance/README.md) |
 | `chipset.library` in AROS | Loading, explicit activation, refusal of missing or incompatible libraries, and unloading pass |
 | m68kemu integration | 68k programs pass for Chip RAM, registers, Copper, Blitter, interrupts and arguments |
 | `LoadView()` and `ActiView` | Pass for selected programs; AROS's own display is kept; other programs behave as before |

@@ -55,6 +55,8 @@ def main():
     run("sh", ROOT / "scripts/disk-check.sh", ROOT / ".work/native")
     run(sys.executable, ROOT / "scripts/prepare-m68kemu.py", "--aros-source", args.aros_source)
     source = WORK / "source/rom/m68kemu"
+    if os.environ.get("CHIPSET_COUNT"):     # scripts/profile-aros.py --count
+        run("patch", "--batch", "--forward", "-p1", "-d", WORK / "source", "-i", ROOT / "tests/host/m68kemu-count.patch")
     generated, includes, objects = (WORK / name for name in ("generated", "include", "objects"))
     for path in (generated, objects, *(includes / name for name in ("proto", "clib", "defines", "inline"))):
         path.mkdir(parents=True, exist_ok=True)
@@ -100,6 +102,8 @@ def main():
     # Set by scripts/measure-playback.py: "on", or the counts in a millisecond to add delays.
     trace = os.environ.get("CHIPSET_TRACE", "")
     trace = [] if not trace else ["-DCHIPSET_TRACE"] + ([f"-DCHIPSET_TRACE_DELAYS={int(trace)}"] if trace != "on" else [])
+    if os.environ.get("CHIPSET_DIGEST"):    # scripts/check-sync.py
+        trace.append("-DCHIPSET_DIGEST")
     (clients / "C").mkdir(parents=True, exist_ok=True)
     run(c_compiler, "-O2", "-std=gnu11", "-fno-pic", "-fno-pie", "-Wa,-mrelax-relocations=no",
         "-Wall", "-Wextra", "-Werror", "-I", ROOT / "include", "-I", ROOT / "native",
@@ -125,6 +129,10 @@ def main():
         "-Wall", "-Wextra", "-Werror", ROOT / "tests/native/press_key.c", "-o", clients / "C/chipset-press-key")
     run(c_compiler, "-O2", "-std=gnu11", "-fno-pic", "-fno-pie", "-Wa,-mrelax-relocations=no",
         "-Wall", "-Wextra", "-Werror", ROOT / "tests/native/synth_play.c", "-o", clients / "C/chipset-synth-play")
+    run(c_compiler, "-O2", "-std=gnu11", "-fno-pic", "-fno-pie", "-Wa,-mrelax-relocations=no",
+        "-Wall", "-Wextra", "-Werror", "-I", ROOT / "include", "-I", ROOT / "native",
+        "-I", ROOT / ".work/rigel/include", "-I", ROOT / ".work/native/native/include",
+        ROOT / "tests/host/replay_chipset.c", ROOT / "native/client.c", "-o", clients / "C/chipset-replay")
     run(sys.executable, ROOT / "tests/m68kemu/fixtures.py", clients / "Fixtures")
     print(f"Private module: {output}", flush=True)
 

@@ -19,7 +19,8 @@ struct M68KChipsetProvider {
     WORD sound[2 * 2048];       /* more than two video frames at 48 kHz */
     struct ChipsetSerialWord serial[1024];  /* all that the chipset keeps */
     struct ChipsetState state;  /* after the last operation */
-    UQUAD time_cck;
+    UQUAD time_cck;             /* the chipset's time */
+    UQUAD cpu_cck;              /* the CPU's, which may be ahead: see m68k_provider_cycles() */
     ULONG accesses, dma_writes, irq_changes;
     UBYTE cycle_phase, ipl;
 };
@@ -103,12 +104,27 @@ static void take_state(struct M68KEmuContext *ctx, struct M68KChipsetProvider *p
     ctx->chipset.intreq = provider->state.intreq;
 }
 
+static LONG get_setting(CONST_STRPTR name, char *value, LONG size)
+{
+    LONG saved_error = IoErr();
+    LONG length = GetVar(name, (STRPTR)value, size, GVF_LOCAL_ONLY);
+    SetIoErr(saved_error);
+    if (length >= size - 1)
+        return -1;
+    length = length < 0 ? 0 : length;
+    while (length > 0 && (value[length - 1] == '\n' || value[length - 1] == '\r' || value[length - 1] == ' '))
+        value[--length] = 0;
+    return length;
+}
+
 void m68k_provider_refresh(struct M68KEmuContext *ctx)
 {
     struct M68KChipsetProvider *provider = ctx->chipset_provider;
     if (provider == NULL || provider->chipset == NULL || ctx->chipset_refused)
         return;
-    take_state(ctx, provider);
+    m68k_provider_catch_up(ctx);        /* interrupt code writes memory too */
+    if (!ctx->chipset_refused)
+        take_state(ctx, provider);
 }
 
 /* M68KEMU_CPU as m68k_engine_select() reads it: unset, empty or "interpreter". */
@@ -129,17 +145,11 @@ static BOOL interpreter_requested(void)
 LONG m68k_provider_select(struct M68KEmuContext *ctx)
 {
     char value[32] = {0};
-    LONG saved_error = IoErr();
-    LONG length = GetVar((CONST_STRPTR)"M68KEMU_CHIPSET", (STRPTR)value, sizeof(value), GVF_LOCAL_ONLY);
-    SetIoErr(saved_error);
-    if (length <= 0)
-        return 0;
-    if (length >= (LONG)sizeof(value) - 1) {
+    LONG length = get_setting((CONST_STRPTR)"M68KEMU_CHIPSET", value, sizeof(value));
+    if (length < 0) {
         provider_failed(ctx, "M68KEMU_CHIPSET value is too long");
         return -1;
     }
-    while (length > 0 && (value[length - 1] == '\n' || value[length - 1] == '\r' || value[length - 1] == ' '))
-        value[--length] = 0;
     if (length == 0 || strcmp(value, "existing") == 0)
         return 0;
     if (strcmp(value, "rigel") != 0) {
@@ -150,6 +160,15 @@ LONG m68k_provider_select(struct M68KEmuContext *ctx)
      * combination here, before m68k_engine_select() opens an engine library. */
     if (!interpreter_requested()) {
         provider_failed(ctx, "rigel currently requires M68KEMU_CPU=interpreter");
+        return -1;
+    }
+    /* For qualification only: the earlier way, which events must equal. */
+    enum ChipsetSync sync = CHIPSET_SYNC_EVENTS;
+    length = get_setting((CONST_STRPTR)"M68KEMU_CHIPSET_SYNC", value, sizeof(value));
+    if (length > 0 && strcmp(value, "instructions") == 0) {
+        sync = CHIPSET_SYNC_INSTRUCTIONS;
+    } else if (length != 0 && (length < 0 || strcmp(value, "events") != 0)) {
+        provider_failed(ctx, "M68KEMU_CHIPSET_SYNC must be events or instructions");
         return -1;
     }
     if (ctx->chipset_provider != NULL) {
@@ -175,7 +194,8 @@ LONG m68k_provider_select(struct M68KEmuContext *ctx)
     struct ChipsetConfig config = {
         .profile = CHIPSET_PROFILE_RIGEL,
         .chip_ram = ctx->mem,
-        .chip_ram_size = 0x100000u,
+        .chip_ram_size = M68KEMU_PROVIDER_CHIP_RAM,
+        .sync = sync,
         .opaque = provider,
         .dma_changed = dma_changed,
         .set_ipl = set_ipl
@@ -201,6 +221,7 @@ LONG m68k_provider_select(struct M68KEmuContext *ctx)
     }
     chip->end = config.chip_ram_size;
     chip->avail = chip->end - chip->start;
+    take_state(ctx, provider);
     m68k_write32(ctx, chip->free + FB_SIZE, chip->avail);
 #ifdef M68KEMU_ROM_STUBS
     /* From the separate patch 0003, which may be absent. No stub is written yet. */
@@ -210,7 +231,8 @@ LONG m68k_provider_select(struct M68KEmuContext *ctx)
     /* From the separate patch 0002, which may be absent. */
     ctx->supervisor_cache_ops = TRUE;
 #endif
-    m68k_log(ctx, "chipset: explicitly selected Rigel (interpreter experiment)");
+    m68k_log(ctx, "chipset: explicitly selected Rigel (interpreter experiment), synchronized by %s",
+        sync == CHIPSET_SYNC_EVENTS ? "events" : "instructions");
     return 0;
 }
 
@@ -221,6 +243,9 @@ BOOL m68k_provider_read(struct M68KEmuContext *ctx, ULONG addr, UBYTE size, ULON
         return FALSE;
     *value = 0;
     if (ctx->chipset_refused || provider->chipset == NULL)
+        return TRUE;
+    m68k_provider_catch_up(ctx);
+    if (ctx->chipset_refused)
         return TRUE;
     uint32_t result = 0;
     provider->accesses++;
@@ -240,6 +265,9 @@ BOOL m68k_provider_write(struct M68KEmuContext *ctx, ULONG addr, UBYTE size, ULO
     if (provider == NULL)
         return FALSE;
     if (ctx->chipset_refused || provider->chipset == NULL)
+        return TRUE;
+    m68k_provider_catch_up(ctx);
+    if (ctx->chipset_refused)
         return TRUE;
     provider->accesses++;
     if (provider->connection.provider->write(provider->chipset, provider->time_cck,
@@ -292,28 +320,18 @@ static BOOL hand_over(struct M68KEmuContext *ctx, struct M68KChipsetProvider *pr
     return TRUE;
 }
 
-void m68k_provider_cycles(struct M68KEmuContext *ctx, UQUAD cpu_cycles)
+/* The chipset lags behind the CPU as long as the CPU cannot notice: until the next
+ * event, unless the chipset may surprise it at any time (state.follow). Registers and
+ * Chip RAM are the other two places where they meet: see m68k_provider_read(), _write()
+ * and chipset_behind. docs/synchronization.md has the rules and why they suffice. */
+void m68k_provider_catch_up(struct M68KEmuContext *ctx)
 {
     struct M68KChipsetProvider *provider = ctx->chipset_provider;
-    if (provider == NULL || ctx->chipset_refused || provider->chipset == NULL)
+    if (provider == NULL || provider->chipset == NULL)
         return;
-    /* PAL CPU clock / 2 -> CCK. This uses Moira's accounted cycles, not a
-     * hardware-fidelity claim about its 68040 instruction timings. */
-    UQUAD delta = cpu_cycles / 2u;
-    unsigned phase = provider->cycle_phase + (unsigned)(cpu_cycles & 1u);
-    delta += phase / 2u;
-    provider->cycle_phase = phase & 1u;
-    if (delta > UINT64_MAX - provider->time_cck) {
-        provider_failed(ctx, "chipset clock overflow");
-        return;
-    }
-    UQUAD target = provider->time_cck + delta;
-    while (provider->time_cck < target && !ctx->chipset_refused) {
-        UQUAD next = provider->state.next_deadline_cck;
-        if (next <= provider->time_cck || next > target)
-            next = target;
-        if (next - provider->time_cck > UINT32_MAX)
-            next = provider->time_cck + UINT32_MAX;
+    ctx->chipset_behind = FALSE;
+    while (provider->time_cck < provider->cpu_cck && !ctx->chipset_refused) {
+        UQUAD next = chipset_next_stop(&provider->state, provider->time_cck, provider->cpu_cck);
         if (!provider->connection.provider->sync(provider->chipset, next)) {
             provider_failed(ctx, "chipset time or memory failure");
             return;
@@ -328,6 +346,28 @@ void m68k_provider_cycles(struct M68KEmuContext *ctx, UQUAD cpu_cycles)
             }
         }
     }
+}
+
+void m68k_provider_cycles(struct M68KEmuContext *ctx, UQUAD cpu_cycles)
+{
+    struct M68KChipsetProvider *provider = ctx->chipset_provider;
+    if (provider == NULL || ctx->chipset_refused || provider->chipset == NULL)
+        return;
+    /* PAL CPU clock / 2 -> CCK. This uses Moira's accounted cycles, not a
+     * hardware-fidelity claim about its 68040 instruction timings. */
+    UQUAD delta = cpu_cycles / 2u;
+    unsigned phase = provider->cycle_phase + (unsigned)(cpu_cycles & 1u);
+    delta += phase / 2u;
+    provider->cycle_phase = phase & 1u;
+    if (delta > UINT64_MAX - provider->cpu_cck) {
+        provider_failed(ctx, "chipset clock overflow");
+        return;
+    }
+    provider->cpu_cck += delta;
+    if (chipset_must_sync(&provider->state, provider->cpu_cck))
+        m68k_provider_catch_up(ctx);
+    else
+        ctx->chipset_behind = TRUE;
 }
 
 void m68k_provider_ack(struct M68KEmuContext *ctx, UWORD mask)

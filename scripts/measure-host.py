@@ -141,7 +141,7 @@ def analyse(report, probe, calls_file):
     return outcome
 
 
-def run(measure, name, own_display, own_sound, seconds, beside):
+def run(measure, name, own_display, own_sound, seconds, beside, sync):
     base = WORK / f"host-{name}"
     paths = {kind: base.with_suffix(f".{kind}") for kind in ("raw", "raw.txt", "calls", "probe", "log")}
     for path in paths.values():
@@ -156,7 +156,7 @@ def run(measure, name, own_display, own_sound, seconds, beside):
         others = [subprocess.Popen(command, shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
                   for command in beside]
         before = machine()
-        guest = subprocess.run([sys.executable, str(ROOT / "scripts/check-aros.py"), "--beacon", "--limit", str(seconds), "--run-only"], env=environment, capture_output=True, text=True)
+        guest = subprocess.run([sys.executable, str(ROOT / "scripts/check-aros.py"), "--beacon", "--limit", str(seconds), "--run-only", "--sync", sync], env=environment, capture_output=True, text=True)
         after = machine()
         ended = [other.poll() is not None for other in others]
         for other in others:
@@ -185,6 +185,7 @@ def main():
     parser.add_argument("--only", choices=("virtual-test", "own-test", "virtual-own", "own-own"), action="append")
     parser.add_argument("--beside", action="append", default=[], metavar="COMMAND",
                         help="run this meanwhile, to see what other activity costs AROS; may be repeated")
+    parser.add_argument("--sync", choices=("events", "instructions"), action="append", help="may be repeated, to compare")
     parser.add_argument("--label", help="name for the results, instead of the combination's")
     parser.add_argument("--build", action="store_true", help="build with the trace first; needed once")
     parser.add_argument("--output", type=Path, default=WORK / "host.jsonl", help="results are added here")
@@ -207,12 +208,13 @@ def main():
             for name, own_display, own_sound in cases[turn:] + cases[:turn]:
                 if args.only and name not in args.only:
                     continue
-                outcome = {"case": args.label or name, "beside": args.beside,
-                           **run(measure, name, own_display, own_sound, args.seconds, args.beside)}
-                with args.output.open("a") as stream:
-                    stream.write(json.dumps(outcome) + "\n")
-                print(f"\n== {name}", *(f"{key}: {value}" for key, value in outcome.items() if key != "case"), sep="\n", flush=True)
-                time.sleep(2)
+                for sync in args.sync or ["events"]:
+                    outcome = {"case": args.label or name, "sync": sync, "beside": args.beside,
+                               **run(measure, name, own_display, own_sound, args.seconds, args.beside, sync)}
+                    with args.output.open("a") as stream:
+                        stream.write(json.dumps(outcome) + "\n")
+                    print(f"\n== {name}", *(f"{key}: {value}" for key, value in outcome.items() if key != "case"), sep="\n", flush=True)
+                    time.sleep(2)
     finally:
         server.terminate()
         server.wait(timeout=10)

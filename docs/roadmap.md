@@ -28,11 +28,21 @@ This track does not block the others.
 | --- | --- | --- |
 | Q1 | Causes of gaps and of lost sound, two separate faults. [Findings](evidence/sound/gaps.md): known on this machine | The same tools give an explained cause for each gap with a correct system clock, and on Linux running directly on hardware |
 | Q2a | Recovery after a gap: give up the silent time instead of cutting sound later. **Experiment**: [`GIVETIME`](evidence/sound/recovery.md) | No sound is cut after a gap, picture and sound stay within 25 ms, the delay does not grow, and ten minutes with added delays, another card rate and a stopped card stay stable |
-| Q2b | **[First need](evidence/sound/host.md): with a real display and output the emulation runs out of time here.** Fewer gaps: cheaper frames first, then steadier ones, a larger reserve last | The tolerated delay is stated and shown with added delays; no rule exists only for WSL |
+| Q2b | Fewer gaps: cheaper frames first, then steadier ones, a larger reserve last. **Cheaper frames: [done](evidence/performance/README.md)** by synchronizing by events; further steps below | The tolerated delay is stated and shown with added delays; no rule exists only for WSL |
 | Q3 | A real sound device | Recorded from a real output, with its delay measured, on WSL and on plain Linux |
 | Q4 | Compare with a reference Amiga | Levels, filter, modulation and stereo compared on recordings of the same programs. Needs a real Amiga or trusted recordings |
 | Q5 | Less delay between creation and presentation, now about 120 ms | A lower figure without more gaps than before. After Q2b |
 | Q6 | Checks left from the clean clone of 2026-12-24 | **Done on 2026-12-24.** The full demo ran for a minute from a fresh clone of the published revision. `mmakefile.src` built in a new AROS tree after one correction, and its files passed 15 checks in a guest |
+
+### Rules for making it faster
+
+- No loss of precision in time. Each step is shown to give the same output before its speed counts, and is
+  measured and committed by itself.
+- Nothing only for WSL, JST or one demo. A larger buffer is no answer to a lasting lack of time.
+- Times are provisional until measured with a correct clock. A frame in 14 ms, all included, was the first goal.
+- The earlier way of synchronizing stays selectable until the new one has proved itself in use.
+- Not now: a JIT. **Several processors** come after the single-processor work: the chipset in a thread of its
+  own would meet the CPU at the points in [synchronization](synchronization.md), and its gain is limited by how often they meet.
 
 ## Track J: compatibility with JST
 
@@ -158,6 +168,28 @@ does not compete with a physical chipset.
 
 All graphics and sound are made for it, so it can be distributed.
 
+**A demoscene production**, after the Playground's first scenes and separate from it. The
+owner's direction of 2026-12-24, for when this track is taken up:
+
+- A real artistic work, not a set of tests: visual identity, music, movement and
+  transitions. Concept, script, effects, music and name are left to its author.
+- The idea to explore: a modern processor commanding a classic Amiga chipset, without a 68k.
+  Effects that a 68000 could hardly compute are welcome, within what the emulated chipset
+  can do.
+- It programs the chipset through the public interface of `chipset.library` only: no JST, no
+  m68kemu, and no modern graphics that go around the emulated hardware.
+- The virtual chipset is the coprocessor for picture and sound. The native processor may do
+  geometry, 3D transformations, procedural generation, textures and any other heavy
+  calculation; a 68000's limits need not be imitated. The question is what the classic
+  chipset can do once it is freed from them.
+- Optional technical references, each under its own licence, checked before any use:
+  [cahirwpz/demoscene](https://github.com/cahirwpz/demoscene),
+  [Demo Effects Lab](https://geekychris.github.io/tools/demo-effects/) (said to be MIT),
+  [ordo](https://github.com/steffest/ordo),
+  [amiga-bootcamp, demoscene chapter](https://github.com/alfishe/amiga-bootcamp/tree/main/17_demoscene).
+- Inspiration, not to be reproduced: [One Megahertz](https://youtu.be/2BfkwCH64P8), for the
+  Commodore 64.
+
 **Autodocs.** AROS's convention is a comment block with `NAME`, `SYNOPSIS`, `FUNCTION`,
 `INPUTS`, `RESULT`, `NOTES`, `EXAMPLE`, `BUGS` and `SEE ALSO` at each function, from which
 `workbench/locale/help/gendoc.py` makes the documents. Besides the functions, one block
@@ -270,7 +302,7 @@ S1 -> S2 -> S3 -> S4 -> S5      S2 follows L1's rules; S6 and S7 after S3
 
 | Risk | Effect | Response |
 | --- | --- | --- |
-| Emulating and presenting takes about 17 of the 20 ms of a frame on the development machine, and nearly all of it once its slow clock is put right | Every addition can cause gaps | Measure the demo before and after each milestone |
+| Emulating and presenting takes about [11 of the 20 ms](evidence/performance/README.md) of a frame on the development machine, and more on its real display and output | Every addition can cause gaps | Measure the demo before and after each milestone |
 | The interface is frozen too early | Native programs break, or the JST integration is held back | Keep it private until L5 |
 | Rigel has no licence file | Others may not be allowed to distribute it or programs containing it | MIT after the audit's open points; before L5 |
 | Music for the MT-32 on a General MIDI SoundFont | It works, but sounds wrong | Say so; our own General MIDI player is the public demonstration; S7 improves it later |

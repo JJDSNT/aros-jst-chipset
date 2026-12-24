@@ -172,16 +172,17 @@ the new files this patch refers to and reports a different revision.
  #include "m68kemu_engine.h"            /* the interface of the optional engine (m68kemu_engine.c) */
  
  struct TextFont;
-@@ -428,6 +429,8 @@
+@@ -428,6 +429,9 @@
      BOOL    windowptr_set;
  
      struct M68KChipset chipset;
 +    struct M68KChipsetProvider *chipset_provider;
 +    BOOL chipset_refused;
++    BOOL chipset_behind;        /* the CPU is ahead: catch up before Chip RAM is written */
      ULONG   irq_stack_top;      /* containment stack for the interrupt frame in user mode */
  
      /* Native BPTRs (file handles, locks, seglists) the m68k side holds, by
-@@ -536,6 +539,8 @@
+@@ -536,6 +540,8 @@
      /* OpenFont() reference held for the 68k GfxBase->DefaultFont shadow */
      struct TextFont *default_font;
  
@@ -202,7 +203,7 @@ the new files this patch refers to and reports a different revision.
      m68k_sysrequest_cleanup(ctx);
 --- a/rom/m68kemu/m68kemu_moira.cpp
 +++ b/rom/m68kemu/m68kemu_moira.cpp
-@@ -208,6 +208,30 @@
+@@ -208,6 +208,37 @@
      u32  linea_saved_at = 0;
      u32  linea_saved_val = 0;
  
@@ -216,6 +217,13 @@ the new files this patch refers to and reports a different revision.
 +        if (now >= provider_clock)
 +            m68k_provider_cycles(ctx, static_cast<UQUAD>(now - provider_clock));
 +        provider_clock = now;
++    }
++
++    /* DMA must read the old value of what is written now, until now. */
++    void chipsetBeforeWrite(u32 addr) const
++    {
++        if (ctx->chipset_behind && ts && addr < M68KEMU_PROVIDER_CHIP_RAM)
++            m68k_provider_catch_up(ctx);
 +    }
 +
 +    void execute()
@@ -233,7 +241,7 @@ the new files this patch refers to and reports a different revision.
      explicit AROSMoira(struct M68KEmuContext *c, bool input_callback = false)
          : ctx(c), ts(input_callback ? nullptr : m68k_ts(c)) {}
  
-@@ -1126,6 +1150,7 @@
+@@ -1126,6 +1157,7 @@
              failInput("custom register read");
              return 0;
          }
@@ -241,7 +249,7 @@ the new files this patch refers to and reports a different revision.
          return m68k_chipset_read16(ctx, reg);
      }
  
-@@ -1136,6 +1161,7 @@
+@@ -1136,6 +1168,7 @@
              failInput("custom register write");
              return;
          }
@@ -249,7 +257,7 @@ the new files this patch refers to and reports a different revision.
          m68k_chipset_write16(ctx, reg, val);
      }
  
-@@ -1261,6 +1287,8 @@
+@@ -1261,6 +1294,8 @@
          u8 value;
          if (inputBlocksChipset(addr, false))
              return 0;
@@ -258,7 +266,7 @@ the new files this patch refers to and reports a different revision.
          if (m68k_chipset_mapped(addr) && m68k_chipset_read8(ctx, addr, getPC0(), &value))
              return value;
          if (addr >= ctx->mem_size) return 0;
-@@ -1306,6 +1334,8 @@
+@@ -1306,6 +1341,8 @@
      {
          if (inputBlocksChipset(addr, true))
              return;
@@ -267,6 +275,32 @@ the new files this patch refers to and reports a different revision.
          if (m68k_chipset_mapped(addr) && m68k_chipset_write8(ctx, addr, val, getPC0()))
              return;
          if (addr >= ctx->mem_size) return;
+@@ -1317,6 +1354,7 @@
+             return;
+         }
+         if (inputBlocksPlaneWrite(addr)) return;
++        chipsetBeforeWrite(addr);
+         ctx->mem[addr] = val;
+         if (ctx->plane_base) m68k_planar_touch(ctx, addr, 1);
+     }
+@@ -1339,6 +1377,7 @@
+             return;
+         }
+         if (inputBlocksPlaneWrite(addr)) return;
++        chipsetBeforeWrite(addr);
+         ctx->mem[addr]     = (u8)(val >> 8);
+         ctx->mem[addr + 1] = (u8)(val);
+         if (ctx->plane_base) m68k_planar_touch(ctx, addr, 2);
+@@ -1671,6 +1710,9 @@
+     void prepareException(M68kException exc, u16 vector, u32 format, bool engine)
+     {
+         trap_frame_blocked = false;
++        /* Library calls and trap handling may write the program's memory natively. */
++        if (ctx->chipset_behind && ts)
++            m68k_provider_catch_up(ctx);
+         if (!ts && exc != M68kException::LINEA)
+         {
+             failInput("CPU exception");
 --- a/rom/m68kemu/m68kemu_run.c
 +++ b/rom/m68kemu/m68kemu_run.c
 @@ -230,7 +230,7 @@

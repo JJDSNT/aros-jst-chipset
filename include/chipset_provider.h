@@ -5,7 +5,7 @@
 
 /* Private native experiment. Callers must hold chipset.library open until all
  * contexts, function pointers and callbacks have ceased to be in use. */
-#define CHIPSET_PROVIDER_ABI 5u
+#define CHIPSET_PROVIDER_ABI 6u
 
 struct ChipsetProvider {
     uint32_t abi;

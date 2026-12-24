@@ -14,6 +14,7 @@ Counts from successive stages overlap and must not be added as coverage totals.
 | [MIDI through a SoundFont](synth/README.md) | The same program recorded through MIDIHub Synth and Paula, 2026-12-24 | Right pitches, both at once; the synthesizer about 80 ms late |
 | [Sound through AHI](sound/README.md) | Demo for 4 minutes, timing for 10, 2026-12-24 | Sound and picture stay together; a few short gaps; not compared with an Amiga |
 | [Real display and output](sound/host.md) | Four combinations and a control, 2026-12-24 | No blocking calls; the emulation has no time to spare when anything else is active |
+| [Cost of a frame](performance/README.md) | Three environments, both ways of synchronizing, 2026-12-24 | Same output; emulating a frame of the demo takes 7.8 ms instead of 13.4 |
 | [Full demo in an AROS window](state-of-the-art-window/README.md) | `make watch`, 2026-12-22 | The picture is visible at about 50 frames a second; no sound or input |
 | [Full demo attempt after the low memory correction](state-of-the-art-running/README.md) | `make playback`, 2026-12-22 | The demo's code runs until the time limit; no picture or sound presented |
 | [Full demo attempt after the cache instruction correction](state-of-the-art-low-memory/README.md) | `make playback`, 2026-12-22 | The slave runs; stops at low memory use; no playback |

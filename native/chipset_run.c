@@ -134,11 +134,44 @@ static BOOL show_later(struct Playback *playback, const struct ChipsetFrame *fra
     return open;
 }
 
+#ifdef CHIPSET_DIGEST
+/* For scripts/check-sync.py: what each video frame contained, to compare two runs. */
+struct Digest { uint64_t time_cck, picture, sound, serial; };
+static struct Digest digests[4096];
+static uint32_t digest_count;
+
+static uint64_t digest(uint64_t value, const void *data, size_t size)
+{
+    for (const uint8_t *byte = data; size-- > 0; byte++)
+        value = (value ^ *byte) * 1099511628211u;
+    return value;
+}
+
+static void take_digest(const struct ChipsetOutput *output)
+{
+    const uint64_t start = 14695981039346656037u;
+    struct Digest entry = {output->time_cck, start, digest(start, output->sound, output->sound_frames * 4), start};
+    if (output->frame != NULL)
+        for (uint32_t y = 0; y < output->frame->height; y++)
+            entry.picture = digest(entry.picture, (const uint8_t *)output->frame->pixels + (size_t)y * output->frame->pitch,
+                output->frame->width * 4);
+    for (uint32_t i = 0; i < output->serial_words; i++) {
+        entry.serial = digest(entry.serial, &output->serial[i].time_cck, sizeof(uint64_t));
+        entry.serial = digest(entry.serial, &output->serial[i].word, sizeof(uint16_t));
+    }
+    if (digest_count < sizeof(digests) / sizeof(digests[0]))
+        digests[digest_count++] = entry;
+}
+#endif
+
 static BOOL play_output(void *opaque, const struct ChipsetOutput *output)
 {
     struct Playback *playback = opaque;
 
     playback->time_cck = output->time_cck;
+#ifdef CHIPSET_DIGEST
+    take_digest(output);
+#endif
 #ifdef CHIPSET_TRACE_DELAYS
     chipset_trace_delay(playback->frames);
 #endif
@@ -162,6 +195,9 @@ static BOOL play_output(void *opaque, const struct ChipsetOutput *output)
     if (playback->window != NULL)
         chipset_window_keys(playback->window, &playback->sink);
     TRACE('W', 0, playback->sink.sound_rate);
+#ifdef CHIPSET_DIGEST
+    playback->sink.sound_rate = CHIPSET_SOUND_RATE;  /* does not follow the card, so that runs are alike */
+#endif
     keep_time(playback, output->time_cck);
     TRACE('K', playback->behind, 0);
     return playback->limit_cck == 0 || output->time_cck < playback->limit_cck;
@@ -259,6 +295,11 @@ static LONG run_presented(BPTR segment, CONST_STRPTR title, BOOL window, BOOL so
         limited ? ", ended by LIMIT" : "");
 #ifdef CHIPSET_TRACE
     print_trace();
+#endif
+#ifdef CHIPSET_DIGEST
+    for (uint32_t i = 0; i < digest_count; i++)
+        printf("DIGEST %lu %llu %016llx %016llx %016llx\n", (unsigned long)i, (unsigned long long)digests[i].time_cck,
+            (unsigned long long)digests[i].picture, (unsigned long long)digests[i].sound, (unsigned long long)digests[i].serial);
 #endif
     for (int i = 0; i < PICTURE_DELAY; i++)
         free(playback.held[i].pixels);

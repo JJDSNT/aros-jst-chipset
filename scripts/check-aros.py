@@ -13,6 +13,9 @@ import subprocess
 import sys
 import time
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import residue
+
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / ".work"
 BUILD = ROOT / ".work/native"
@@ -132,6 +135,9 @@ def cases(variant, m68kemu=False, options="WINDOW"):
     if variant == "synth":
         return [(f'C:chipset-synth-play SYS:Fixtures/bank.sf2 C:ChipsetRun {options} MIDI "MIDIHub Synth" SYS:Fixtures/general-midi',
                  "synth-play", "SYNTH PASS")]
+    if variant == "replay":
+        return [(f"C:chipset-replay SYS:Fixtures/replay.trace {way} {options}", f"replay-{number}", "REPLAY PASS")
+                for number, way in enumerate(("events", "instructions", "lines"))]
     if variant in ("demo-full", "beacon"):
         program = "SYS:Fixtures/beacon" if variant == "beacon" else "C:JST StateOfTheArt.Slave"
         return [(f"C:ChipsetRun {options} {program}", "beacon" if variant == "beacon" else "sota-full", "CHIPSET RUN result=0")]
@@ -180,8 +186,9 @@ def stop(process):
             process.wait(timeout=3)
 
 
-def boot(guest, output, commands, watch=False):
-    startup = ["FailAt 21", "Stack 1048576", "Assign ENV: RAM:", "Assign T: RAM:"]
+def boot(guest, output, commands, watch=False, sync="events"):
+    startup = [f"Set M68KEMU_CHIPSET_SYNC {sync}"] if sync != "events" else []
+    startup += ["FailAt 21", "Stack 1048576", "Assign ENV: RAM:", "Assign T: RAM:"]
     if output.name.startswith("demo"):
         startup.append("CD SYS:Demos/StateOfTheArt")
     if output.name == "demo-full" and not watch:
@@ -191,7 +198,7 @@ def boot(guest, output, commands, watch=False):
     startup += ["C:Shutdown"]
     (guest / "S/Startup-Sequence").write_text("\n".join(startup) + "\n")
     config = guest / "boot/linux/AROSBootstrap.conf"
-    config.write_text(config.read_text() + f"\nmemory {512 if output.name == 'synth' else 192}\n")
+    config.write_text(config.read_text() + f"\nmemory {512 if output.name in ('synth', 'replay') else 192}\n")
     environment = dict(os.environ)
     if any("SOUND" in command for command, _, _ in commands) and "ALSA_CONFIG_PATH" not in environment \
             and not Path("/proc/asound/cards").exists() and not Path("/etc/asound.conf").exists() \
@@ -269,7 +276,7 @@ def guest_worker(run_dir, variant):
         layers.insert(0, stage / "stage-m68k-clients")
         if variant != "reference":
             layers.append(stage / "stage-m68kemu")
-    if variant in ("installed", "reference", "demo", "demo-full", "beacon", "synth"):
+    if variant in ("installed", "reference", "demo", "demo-full", "beacon", "synth", "replay"):
         layers.append(stage / "stage-library")
     elif variant == "incompatible":
         layers.append(stage / "stage-incompatible")
@@ -284,7 +291,7 @@ def guest_worker(run_dir, variant):
             # Hide any future library in the reference lower layer, without
             # altering that layer. Today the reference has none.
             (guest / "Libs/chipset.library").unlink(missing_ok=True)
-        if m68kemu and not variant.startswith(("demo", "beacon", "synth")):
+        if m68kemu and not variant.startswith(("demo", "beacon", "synth", "replay")):
             silence(guest, variant)
         if variant == "synth":
             # AROS opens files for writing, so overlayfs copies them first. A copy this long
@@ -292,8 +299,11 @@ def guest_worker(run_dir, variant):
             bank = guest / "Fixtures/bank.sf2"
             bank.unlink()
             shutil.copy2(WORK / "synth/stage/Fixtures/bank.sf2", bank)
-        results = boot(guest, output, cases(variant, m68kemu, manifest.get("options")), manifest.get("watch", False))
-        if not variant.startswith(("demo", "beacon", "synth")):
+        if variant == "replay":             # copied here for the same reason
+            shutil.copy2(manifest["replay"], guest / "Fixtures/replay.trace")
+        results = boot(guest, output, cases(variant, m68kemu, manifest.get("options")), manifest.get("watch", False),
+                       manifest.get("sync", "events"))
+        if not variant.startswith(("demo", "beacon", "synth", "replay")):
             before = (output / "activation-before.log").read_text()
             if "loaded_before=0 loaded_after=0" not in before:
                 raise RuntimeError("A disabled fresh context unexpectedly loaded the provider")
@@ -305,8 +315,8 @@ def guest_worker(run_dir, variant):
         if variant == "demo-full":
             print("demo-full: command returned; playback/presentation/audio remain unqualified", flush=True)
             print(results[0]["report"], flush=True)
-        elif variant == "beacon":
-            print(results[0]["report"], flush=True)
+        elif variant in ("beacon", "replay"):
+            print(*(result["report"] for result in results), sep="\n", flush=True)
         else:
             print(f"{variant}: {len(results)} checks passed", flush=True)
     finally:
@@ -339,13 +349,16 @@ def main():
     parser.add_argument("--watch", action="store_true", help="playback on your own X display, until its window is closed")
     parser.add_argument("--beacon", action="store_true", help="flash and beep on your own X display and sound output")
     parser.add_argument("--synth", action="store_true", help=argparse.SUPPRESS)  # scripts/check-synth.py
+    parser.add_argument("--replay", type=Path, help=argparse.SUPPRESS)  # scripts/compare-layers.py
     parser.add_argument("--on-screen", action="store_true", help=argparse.SUPPRESS)  # with --synth
     parser.add_argument("--no-sound", action="store_true", help="leave the sound out of --watch")
     parser.add_argument("--sound", action="store_true", help="play sound with --playback too")
     parser.add_argument("--give-time", action="store_true", help="with sound: the experimental recovery after a gap")
     parser.add_argument("--limit", type=int, metavar="SECONDS", help="end --watch, --playback or --beacon after this much emulated time")
+    parser.add_argument("--sync", choices=("events", "instructions"), default="events",
+                        help="how m68kemu keeps the chipset in step; the second is the earlier way, to compare with")
     parser.add_argument("--worker", type=Path, help=argparse.SUPPRESS)
-    parser.add_argument("--variant", choices=("absent", "incompatible", "installed", "reference", "demo", "demo-full", "beacon", "synth"), help=argparse.SUPPRESS)
+    parser.add_argument("--variant", choices=("absent", "incompatible", "installed", "reference", "demo", "demo-full", "beacon", "synth", "replay"), help=argparse.SUPPRESS)
     parser.add_argument("--bootstrap", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.bootstrap is not None:
@@ -364,7 +377,7 @@ def main():
         args.playback = True
     if args.playback:
         args.state_of_the_art = True
-    if args.state_of_the_art or args.beacon or args.synth:
+    if args.state_of_the_art or args.beacon or args.synth or args.replay:
         args.m68kemu = True
     if args.pair is None:
         args.pair = Path(subprocess.check_output(["sh", str(ROOT / "scripts/pair.sh")], text=True).strip())
@@ -403,6 +416,9 @@ def main():
                     print(path)
             return
         stage, stage_key, files = publish_stage(args.m68kemu, args.state_of_the_art)
+        others = residue.running()
+        if others and (args.playback or args.beacon or args.replay):
+            raise RuntimeError("Other guests are running, which would disturb this one: " + residue.describe(others))
         RUNS.mkdir(parents=True, exist_ok=True)
         run_dir = RUNS / f"run-{time.time_ns()}"
         run_dir.mkdir()
@@ -413,12 +429,15 @@ def main():
             "generator": str(generator), "generator_sha256": sha256(generator),
             "guest_mode": "overlayfs", "kernel_sha256": sha256(pair / "guest/boot/linux/kernel"),
             "bootstrap_sha256": sha256(pair / "guest/boot/linux/AROSBootstrap"),
+            "others_running": residue.describe(others),
             "build_inputs": build_inputs(), "runner_sha256": sha256(Path(__file__).resolve()),
             "m68kemu": args.m68kemu,
             "state_of_the_art": args.state_of_the_art,
             "playback_observation": args.playback,
             "watch": args.watch or args.beacon or args.on_screen,
-            "options": " ".join(["WINDOW"] * (args.on_screen or not args.synth)
+            "sync": args.sync,
+            "replay": str(args.replay.resolve()) if args.replay else None,
+            "options": "300" if args.replay else " ".join(["WINDOW"] * (args.on_screen or not args.synth)
                                 + ["SOUND"] * ((args.synth or (args.watch or args.beacon or args.sound) and not args.no_sound))
                                 + ["GIVETIME"] * args.give_time
                                 + ([f"LIMIT {args.limit}"] if args.limit else [])),
@@ -434,10 +453,14 @@ def main():
             variants = ["beacon"]
         if args.synth:
             variants = ["synth"]
+        if args.replay:
+            variants = ["replay"]
+        signal.signal(signal.SIGTERM, lambda *_: sys.exit("check-aros: ended from outside"))
         for variant in variants:
             disk_check()
-            run("unshare", "-Urm", sys.executable, Path(__file__).resolve(),
+            run(*residue.CONTAINED, sys.executable, Path(__file__).resolve(),
                 "--worker", run_dir, "--variant", variant)
+            residue.settled(others)
         if args.playback:
             (run_dir / "OBSERVED").write_text("Full demo command observed; playback is not qualified.\n")
             print("OBSERVED full demo command; inspect logs, not a playback qualification", flush=True)

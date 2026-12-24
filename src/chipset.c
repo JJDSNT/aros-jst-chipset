@@ -121,7 +121,13 @@ struct ChipsetState chipset_state(const Chipset *chipset)
     state.next_deadline_cck = UINT64_MAX;
     if (chipset != NULL && chipset->rigel != NULL) {
         state.time_cck = rigel_get_time(chipset->rigel);
-        state.next_deadline_cck = rigel_get_next_deadline(chipset->rigel);
+        if (chipset->config.sync == CHIPSET_SYNC_INSTRUCTIONS) {
+            state.next_deadline_cck = rigel_get_next_deadline(chipset->rigel);
+            state.follow = true;
+        } else {
+            state.next_deadline_cck = rigel_get_next_observable_deadline(chipset->rigel);
+            state.follow = rigel_cpu_must_follow(chipset->rigel);
+        }
         state.events = chipset->events;
         state.ipl = chipset->ipl;
         state.memory_fault = chipset->memory_fault;

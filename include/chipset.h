@@ -16,6 +16,14 @@ enum ChipsetProfile {
     CHIPSET_PROFILE_RIGEL = 1
 };
 
+/* What ChipsetState asks of a host that follows chipset_must_sync(). A program cannot
+ * tell the difference; docs/synchronization.md says why. */
+enum ChipsetSync {
+    CHIPSET_SYNC_EVENTS = 0,        /* only when the program could notice something */
+    CHIPSET_SYNC_INSTRUCTIONS = 1   /* after each instruction and at each DMA slot: the
+                                     * earlier way, kept to compare with */
+};
+
 enum ChipsetAccess {
     CHIPSET_ACCESS_UNMAPPED = 0,
     CHIPSET_ACCESS_HANDLED,
@@ -29,6 +37,7 @@ struct ChipsetConfig {
      * This revision's ECS DMA window supports 512 KiB or 1 MiB here. */
     uint8_t *chip_ram;
     size_t chip_ram_size;
+    enum ChipsetSync sync;
     void *opaque;
     /* Called after a DMA store, with the mapped guest address and byte count.
      * An execution engine must invalidate translations before resuming. */
@@ -44,6 +53,7 @@ struct ChipsetState {
     uint32_t events; /* RIGEL_EVENT_* from the last sync/MMIO/reset operation */
     uint8_t ipl;
     bool memory_fault;
+    bool follow;    /* what comes next cannot be told: synchronize after each instruction */
     uint16_t intena, intreq; /* as INTENAR and INTREQR read, without the cost */
 };
 
@@ -80,8 +90,26 @@ struct ChipsetState chipset_state(const Chipset *chipset);
 
 /* Absolute colour clocks from reset, supplied by the host, not instructions.
  * Reject backward time or a delta > UINT32_MAX without advancing the core.
- * Hosts must honour deadlines for IRQ/event ordering; this is not a scheduler. */
+ * This is not a scheduler: the host decides when to call it. The CPU may run ahead if the
+ * host synchronizes to the CPU's time
+ *  - before each register access, and before anything but DMA writes Chip RAM;
+ *  - after each instruction for which chipset_must_sync() is true, in steps that end at
+ *    chipset_next_stop(), with the state as of the last operation of any kind. */
 bool chipset_sync(Chipset *chipset, uint64_t time_cck);
+
+static inline bool chipset_must_sync(const struct ChipsetState *state, uint64_t cpu_cck)
+{
+    return state->follow || cpu_cck >= state->next_deadline_cck;
+}
+
+/* Where the next step on the way from now_cck to cpu_cck ends. */
+static inline uint64_t chipset_next_stop(const struct ChipsetState *state, uint64_t now_cck, uint64_t cpu_cck)
+{
+    uint64_t next = state->next_deadline_cck;
+    if (next <= now_cck || next > cpu_cck)
+        next = cpu_cck;
+    return next - now_cck > UINT32_MAX ? now_cck + UINT32_MAX : next;
+}
 
 /* Ask after an operation reports RIGEL_EVENT_FRAME_READY. False without a
  * Rigel core, or when the display window of the frame is empty. */
