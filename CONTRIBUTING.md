@@ -3,7 +3,7 @@
 Start with `make test`: it needs only Linux, CMake and a C compiler. To test in
 AROS, point the project at your own build with `make setup AROS_BUILD=dir`. The
 [build guide](docs/build.md) has the details, and [docs/status.md](docs/status.md)
-says what works and what to work on next.
+says what works, and the [roadmap](docs/roadmap.md) what to work on next.
 
 ## Where things are
 

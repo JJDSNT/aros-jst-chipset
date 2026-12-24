@@ -1,0 +1,197 @@
+AROS evidence: /home/jaime/aros-jst-chipset/.work/runs/run-1798128804473027720
+ChipsetRun: sound 540180 ms, 25 gaps, 86 ms lost, 42998 to 45202 Hz
+ChipsetRun: 27038 frames received, 27038 presented
+ChipsetRun: 27044 video frames in 542.16 seconds, 13% of them idle, 2160 ms behind, ended by LIMIT
+CHIPSET RUN result=0
+PASS selected AROS integration and loader checks
+test card: 542.4 seconds, 0 underruns of AHI's driver
+emulating a frame:  median 14.1, 95% 17.1, 99% 20.3, most 37.0 ms
+handing it over:    median 3.4, 95% 4.1, 99% 4.9, most 16.3 ms
+waiting for time:   median 0.0, 95% 16.7, 99% 17.8, most 23.0 ms
+between two frames: median 17.8, 95% 33.4, 99% 35.0, most 45.6 ms
+processor yardstick: usually 0.055 ms; beside 1034 frames emulated over 25% slower than usual, 1.26 times that, beside the others 1.05
+AROS waited for a processor: 9 ms in all; machine held up over 5 ms: 0 times, at most 0 ms
+gap at 21.56 s, 662 samples waiting. Frames before it, in ms:
+   -111: emulated in 17.7 (waited 0.0, held up 0.0), handed over in 4.9, then slept 0.0; yardstick 1.15
+    -89: emulated in 17.1 (waited 0.0, held up 0.0), handed over in 3.6, then slept 0.0; yardstick 1.20
+    -70: emulated in 15.9 (waited 0.0, held up 0.0), handed over in 3.9, then slept 0.0; yardstick 0.89
+    -44: emulated in 21.9 (waited 0.0, held up 0.0), handed over in 4.8, then slept 0.0; yardstick 1.93
+    -21: emulated in 18.1 (waited 0.0, held up 0.0), handed over in 5.1, then slept 0.0; yardstick 1.88
+     +4: emulated in 19.8 (waited 0.0, held up 0.0), handed over in 4.2, then slept 0.0; yardstick 1.03
+gap at 41.21 s, 1065 samples waiting. Frames before it, in ms:
+   -110: emulated in 19.4 (waited 0.0, held up 0.0), handed over in 4.3, then slept 0.0; yardstick 1.36
+    -89: emulated in 16.9 (waited 0.0, held up 0.0), handed over in 4.2, then slept 0.0; yardstick 0.89
+    -68: emulated in 17.0 (waited 0.0, held up 0.0), handed over in 4.0, then slept 0.0; yardstick 1.72
+    -42: emulated in 21.6 (waited 0.0, held up 0.0), handed over in 4.7, then slept 0.0; yardstick 1.04
+    -21: emulated in 16.4 (waited 0.0, held up 0.0), handed over in 3.6, then slept 0.0; yardstick 1.07
+     +1: emulated in 17.8 (waited 0.0, held up 0.0), handed over in 3.9, then slept 0.0; yardstick 1.00
+gap at 282.48 s, 994 samples waiting. Frames before it, in ms:
+   -120: emulated in 18.8 (waited 0.0, held up 0.0), handed over in 3.8, then slept 0.0; yardstick 1.07
+    -94: emulated in 22.7 (waited 0.0, held up 0.0), handed over in 3.6, then slept 0.0; yardstick 1.07
+    -71: emulated in 19.3 (waited 0.0, held up 0.0), handed over in 3.9, then slept 0.0; yardstick 1.07
+    -49: emulated in 18.3 (waited 0.0, held up 0.0), handed over in 4.2, then slept 0.0; yardstick 1.07
+    -25: emulated in 19.1 (waited 0.0, held up 0.0), handed over in 5.8, then slept 0.0; yardstick 1.50
+     +2: emulated in 21.2 (waited 0.0, held up 0.0), handed over in 4.8, then slept 0.0; yardstick 1.26
+gap at 295.58 s, 1088 samples waiting. Frames before it, in ms:
+   -112: emulated in 15.8 (waited 0.0, held up 0.0), handed over in 3.2, then slept 0.0; yardstick 1.09
+    -92: emulated in 16.8 (waited 0.0, held up 0.0), handed over in 4.4, then slept 0.0; yardstick 1.02
+    -68: emulated in 20.1 (waited 0.0, held up 0.0), handed over in 4.4, then slept 0.0; yardstick 1.56
+    -42: emulated in 21.9 (waited 0.0, held up 0.0), handed over in 4.6, then slept 0.0; yardstick 1.25
+    -19: emulated in 17.9 (waited 0.0, held up 0.0), handed over in 4.3, then slept 0.0; yardstick 1.20
+     +4: emulated in 18.7 (waited 0.0, held up 0.0), handed over in 4.1, then slept 0.0; yardstick 1.20
+gap at 406.89 s, 996 samples waiting. Frames before it, in ms:
+   -112: emulated in 17.1 (waited 0.0, held up 0.0), handed over in 3.7, then slept 0.0; yardstick 1.00
+    -89: emulated in 19.6 (waited 0.0, held up 0.0), handed over in 4.8, then slept 0.0; yardstick 0.94
+    -65: emulated in 19.1 (waited 0.0, held up 0.0), handed over in 4.1, then slept 0.0; yardstick 1.64
+    -41: emulated in 20.4 (waited 0.0, held up 0.0), handed over in 4.4, then slept 0.0; yardstick 1.25
+    -17: emulated in 19.1 (waited 0.0, held up 0.0), handed over in 4.1, then slept 0.0; yardstick 1.26
+     +6: emulated in 19.4 (waited 0.0, held up 0.0), handed over in 3.9, then slept 0.0; yardstick 1.15
+gap at 407.15 s, 1122 samples waiting. Frames before it, in ms:
+   -128: emulated in 27.1 (waited 0.0, held up 0.0), handed over in 5.0, then slept 0.0; yardstick 1.31
+    -94: emulated in 29.8 (waited 0.0, held up 0.0), handed over in 4.7, then slept 0.0; yardstick 1.16
+    -66: emulated in 23.4 (waited 0.0, held up 0.0), handed over in 4.4, then slept 0.0; yardstick 2.19
+    -37: emulated in 24.6 (waited 0.0, held up 0.0), handed over in 4.4, then slept 0.0; yardstick 1.26
+     -3: emulated in 29.3 (waited 0.0, held up 0.0), handed over in 5.5, then slept 0.0; yardstick 1.32
+gap at 407.51 s, 1274 samples waiting. Frames before it, in ms:
+    -91: emulated in 37.0 (waited 0.0, held up 0.0), handed over in 5.0, then slept 0.0; yardstick 1.33
+    -61: emulated in 24.2 (waited 0.0, held up 0.0), handed over in 4.2, then slept 0.0; yardstick 1.50
+    -36: emulated in 21.3 (waited 0.0, held up 0.0), handed over in 3.6, then slept 0.0; yardstick 1.25
+    -10: emulated in 22.0 (waited 0.0, held up 0.0), handed over in 3.6, then slept 0.0; yardstick 1.20
+    +13: emulated in 20.0 (waited 0.0, held up 0.0), handed over in 4.4, then slept 0.0; yardstick 1.26
+gap at 408.01 s, 599 samples waiting. Frames before it, in ms:
+   -125: emulated in 21.6 (waited 0.0, held up 0.0), handed over in 4.0, then slept 0.0; yardstick 1.25
+   -101: emulated in 20.7 (waited 0.0, held up 0.0), handed over in 5.1, then slept 0.0; yardstick 1.26
+    -74: emulated in 22.0 (waited 0.0, held up 0.0), handed over in 4.5, then slept 0.0; yardstick 1.25
+    -49: emulated in 19.8 (waited 0.0, held up 0.0), handed over in 4.2, then slept 0.0; yardstick 1.20
+    -25: emulated in 19.5 (waited 0.0, held up 0.0), handed over in 4.2, then slept 0.0; yardstick 1.28
+     +0: emulated in 21.7 (waited 0.0, held up 0.0), handed over in 3.7, then slept 0.0; yardstick 1.25
+gap at 408.51 s, 1246 samples waiting. Frames before it, in ms:
+   -110: emulated in 20.1 (waited 0.0, held up 0.0), handed over in 3.3, then slept 0.0; yardstick 1.16
+    -90: emulated in 17.2 (waited 0.0, held up 0.0), handed over in 3.8, then slept 0.0; yardstick 1.16
+    -69: emulated in 17.3 (waited 0.0, held up 0.0), handed over in 4.1, then slept 0.0; yardstick 1.76
+    -49: emulated in 16.2 (waited 0.0, held up 0.0), handed over in 4.5, then slept 0.0; yardstick 1.16
+    -21: emulated in 22.7 (waited 0.0, held up 0.0), handed over in 8.1, then slept 0.0; yardstick 1.25
+    +12: emulated in 25.5 (waited 0.0, held up 0.0), handed over in 3.9, then slept 0.0; yardstick 1.16
+gap at 409.76 s, 1285 samples waiting. Frames before it, in ms:
+   -126: emulated in 14.8 (waited 0.0, held up 0.0), handed over in 3.7, then slept 0.0; yardstick 1.04
+   -106: emulated in 16.2 (waited 0.0, held up 0.0), handed over in 3.8, then slept 0.0; yardstick 1.67
+    -87: emulated in 15.6 (waited 0.0, held up 0.0), handed over in 3.4, then slept 0.0; yardstick 1.07
+    -62: emulated in 21.5 (waited 0.0, held up 0.0), handed over in 3.9, then slept 0.0; yardstick 1.21
+    -41: emulated in 17.0 (waited 0.0, held up 0.0), handed over in 4.2, then slept 0.0; yardstick 1.25
+    -17: emulated in 20.2 (waited 0.0, held up 0.0), handed over in 3.3, then slept 0.0; yardstick 1.04
+     +3: emulated in 16.1 (waited 0.0, held up 0.0), handed over in 3.5, then slept 0.0; yardstick 1.03
+gap at 410.62 s, 1271 samples waiting. Frames before it, in ms:
+   -116: emulated in 20.2 (waited 0.0, held up 0.0), handed over in 5.8, then slept 0.0; yardstick 1.15
+    -92: emulated in 18.3 (waited 0.0, held up 0.0), handed over in 4.8, then slept 0.0; yardstick 1.20
+    -69: emulated in 18.8 (waited 0.0, held up 0.0), handed over in 4.3, then slept 0.0; yardstick 1.20
+    -45: emulated in 19.4 (waited 0.0, held up 0.0), handed over in 5.2, then slept 0.0; yardstick 1.70
+    -21: emulated in 18.9 (waited 0.0, held up 0.0), handed over in 4.3, then slept 0.0; yardstick 1.16
+     +3: emulated in 19.0 (waited 0.0, held up 0.0), handed over in 5.1, then slept 0.0; yardstick 1.45
+gap at 411.20 s, 1145 samples waiting. Frames before it, in ms:
+   -126: emulated in 19.3 (waited 0.0, held up 0.0), handed over in 3.9, then slept 0.0; yardstick 1.20
+   -106: emulated in 16.8 (waited 0.0, held up 0.0), handed over in 4.4, then slept 0.0; yardstick 1.16
+    -84: emulated in 16.9 (waited 0.0, held up 0.0), handed over in 3.7, then slept 0.0; yardstick 1.20
+    -63: emulated in 17.2 (waited 0.0, held up 0.0), handed over in 4.2, then slept 0.0; yardstick 1.16
+    -42: emulated in 17.3 (waited 0.0, held up 0.0), handed over in 4.5, then slept 0.0; yardstick 1.16
+    -20: emulated in 17.3 (waited 0.0, held up 0.0), handed over in 4.1, then slept 0.0; yardstick 1.25
+     +5: emulated in 20.6 (waited 0.0, held up 0.0), handed over in 3.7, then slept 0.0; yardstick 1.21
+gap at 412.33 s, 1197 samples waiting. Frames before it, in ms:
+   -124: emulated in 15.1 (waited 0.0, held up 0.0), handed over in 3.7, then slept 0.0; yardstick 1.04
+   -104: emulated in 16.3 (waited 0.0, held up 0.0), handed over in 3.6, then slept 0.0; yardstick 1.15
+    -84: emulated in 15.9 (waited 0.0, held up 0.0), handed over in 3.4, then slept 0.0; yardstick 1.07
+    -64: emulated in 16.6 (waited 0.0, held up 0.0), handed over in 4.0, then slept 0.0; yardstick 1.16
+    -36: emulated in 24.1 (waited 0.0, held up 0.0), handed over in 3.1, then slept 0.0; yardstick 1.11
+    -15: emulated in 17.8 (waited 0.0, held up 0.0), handed over in 3.4, then slept 0.0; yardstick 1.37
+     +5: emulated in 17.4 (waited 0.0, held up 0.0), handed over in 4.2, then slept 0.0; yardstick 1.28
+gap at 413.35 s, 1032 samples waiting. Frames before it, in ms:
+   -126: emulated in 18.4 (waited 0.0, held up 0.0), handed over in 4.0, then slept 0.0; yardstick 1.23
+   -103: emulated in 18.9 (waited 0.0, held up 0.0), handed over in 3.1, then slept 0.0; yardstick 1.11
+    -83: emulated in 17.2 (waited 0.0, held up 0.0), handed over in 3.7, then slept 0.0; yardstick 1.16
+    -62: emulated in 17.3 (waited 0.0, held up 0.0), handed over in 3.6, then slept 0.0; yardstick 1.16
+    -43: emulated in 15.9 (waited 0.0, held up 0.0), handed over in 3.7, then slept 0.0; yardstick 1.07
+    -21: emulated in 17.6 (waited 0.0, held up 0.0), handed over in 4.6, then slept 0.0; yardstick 1.46
+     +0: emulated in 17.2 (waited 0.0, held up 0.0), handed over in 3.6, then slept 0.0; yardstick 1.11
+gap at 414.40 s, 978 samples waiting. Frames before it, in ms:
+   -117: emulated in 26.5 (waited 0.0, held up 0.0), handed over in 7.6, then slept 0.0; yardstick 1.21
+    -87: emulated in 22.5 (waited 0.0, held up 0.0), handed over in 4.0, then slept 0.0; yardstick 1.34
+    -56: emulated in 27.1 (waited 0.0, held up 0.0), handed over in 5.6, then slept 0.0; yardstick 1.31
+    -22: emulated in 27.8 (waited 0.0, held up 0.0), handed over in 6.3, then slept 0.0; yardstick 1.31
+gap at 427.44 s, 1099 samples waiting. Frames before it, in ms:
+   -123: emulated in 19.3 (waited 0.0, held up 0.0), handed over in 3.9, then slept 0.0; yardstick 1.11
+   -102: emulated in 17.4 (waited 0.0, held up 0.0), handed over in 4.8, then slept 0.0; yardstick 1.16
+    -80: emulated in 16.4 (waited 0.0, held up 0.0), handed over in 4.0, then slept 0.0; yardstick 1.16
+    -61: emulated in 15.2 (waited 0.0, held up 0.0), handed over in 3.7, then slept 0.0; yardstick 1.04
+    -39: emulated in 18.1 (waited 0.0, held up 0.0), handed over in 3.6, then slept 0.0; yardstick 1.11
+    -19: emulated in 16.4 (waited 0.0, held up 0.0), handed over in 4.7, then slept 0.0; yardstick 1.07
+     +1: emulated in 15.8 (waited 0.0, held up 0.0), handed over in 3.6, then slept 0.0; yardstick 1.11
+gap at 437.80 s, 443 samples waiting. Frames before it, in ms:
+   -119: emulated in 20.7 (waited 0.0, held up 0.0), handed over in 3.7, then slept 0.0; yardstick 1.15
+    -97: emulated in 18.1 (waited 0.0, held up 0.0), handed over in 5.1, then slept 0.0; yardstick 1.16
+    -63: emulated in 28.3 (waited 0.0, held up 0.0), handed over in 5.8, then slept 0.0; yardstick 1.32
+    -37: emulated in 21.0 (waited 0.0, held up 0.0), handed over in 4.3, then slept 0.0; yardstick 1.38
+     +1: emulated in 32.8 (waited 0.0, held up 0.0), handed over in 3.8, then slept 0.0; yardstick 1.32
+gap at 438.14 s, 595 samples waiting. Frames before it, in ms:
+   -114: emulated in 29.9 (waited 0.0, held up 0.0), handed over in 4.2, then slept 0.0; yardstick 1.30
+    -82: emulated in 27.9 (waited 0.0, held up 0.0), handed over in 4.9, then slept 0.0; yardstick 1.20
+    -50: emulated in 26.4 (waited 0.0, held up 0.0), handed over in 4.0, then slept 0.0; yardstick 1.25
+    -25: emulated in 20.8 (waited 0.0, held up 0.0), handed over in 4.1, then slept 0.0; yardstick 1.94
+     +6: emulated in 27.6 (waited 0.0, held up 0.0), handed over in 4.7, then slept 0.0; yardstick 1.20
+gap at 439.81 s, 764 samples waiting. Frames before it, in ms:
+   -126: emulated in 17.5 (waited 0.0, held up 0.0), handed over in 3.4, then slept 0.0; yardstick 1.20
+   -106: emulated in 16.1 (waited 0.0, held up 0.0), handed over in 3.6, then slept 0.0; yardstick 1.15
+    -85: emulated in 17.7 (waited 0.0, held up 0.0), handed over in 3.9, then slept 0.0; yardstick 1.32
+    -62: emulated in 19.0 (waited 0.0, held up 0.0), handed over in 4.2, then slept 0.0; yardstick 1.31
+    -42: emulated in 16.0 (waited 0.0, held up 0.0), handed over in 3.9, then slept 0.0; yardstick 1.16
+    -22: emulated in 15.8 (waited 0.0, held up 0.0), handed over in 4.1, then slept 0.0; yardstick 1.11
+     +1: emulated in 19.1 (waited 0.0, held up 0.0), handed over in 3.6, then slept 0.0; yardstick 1.15
+gap at 441.74 s, 1042 samples waiting. Frames before it, in ms:
+   -127: emulated in 17.6 (waited 0.0, held up 0.0), handed over in 3.9, then slept 0.0; yardstick 1.20
+   -105: emulated in 18.7 (waited 0.0, held up 0.0), handed over in 4.5, then slept 0.0; yardstick 1.11
+    -85: emulated in 14.9 (waited 0.0, held up 0.0), handed over in 3.4, then slept 0.0; yardstick 1.31
+    -66: emulated in 15.6 (waited 0.0, held up 0.0), handed over in 3.7, then slept 0.0; yardstick 1.11
+    -46: emulated in 16.9 (waited 0.0, held up 0.0), handed over in 3.3, then slept 0.0; yardstick 1.38
+    -20: emulated in 22.8 (waited 0.0, held up 0.0), handed over in 3.9, then slept 0.0; yardstick 1.11
+     +1: emulated in 16.9 (waited 0.0, held up 0.0), handed over in 3.2, then slept 0.0; yardstick 1.03
+gap at 443.81 s, 852 samples waiting. Frames before it, in ms:
+   -112: emulated in 17.5 (waited 0.0, held up 0.0), handed over in 3.3, then slept 0.0; yardstick 1.16
+    -91: emulated in 16.9 (waited 0.0, held up 0.0), handed over in 3.7, then slept 0.0; yardstick 1.16
+    -69: emulated in 18.7 (waited 0.0, held up 0.0), handed over in 5.3, then slept 0.0; yardstick 1.79
+    -46: emulated in 17.9 (waited 0.0, held up 0.0), handed over in 3.7, then slept 0.0; yardstick 1.15
+    -24: emulated in 18.7 (waited 0.0, held up 0.0), handed over in 4.2, then slept 0.0; yardstick 1.31
+     +0: emulated in 19.7 (waited 0.0, held up 0.0), handed over in 4.0, then slept 0.0; yardstick 1.30
+gap at 448.77 s, 1212 samples waiting. Frames before it, in ms:
+   -120: emulated in 16.4 (waited 0.0, held up 0.0), handed over in 3.4, then slept 0.0; yardstick 1.04
+   -102: emulated in 14.9 (waited 0.0, held up 0.0), handed over in 4.1, then slept 0.0; yardstick 1.07
+    -82: emulated in 16.1 (waited 0.0, held up 0.0), handed over in 4.2, then slept 0.0; yardstick 1.11
+    -61: emulated in 16.8 (waited 0.0, held up 0.0), handed over in 4.8, then slept 0.0; yardstick 1.20
+    -38: emulated in 17.5 (waited 0.0, held up 0.0), handed over in 4.1, then slept 0.0; yardstick 1.16
+    -17: emulated in 17.2 (waited 0.0, held up 0.0), handed over in 3.4, then slept 0.0; yardstick 1.40
+     +2: emulated in 15.9 (waited 0.0, held up 0.0), handed over in 3.9, then slept 0.0; yardstick 1.64
+gap at 455.15 s, 1237 samples waiting. Frames before it, in ms:
+   -125: emulated in 15.7 (waited 0.0, held up 0.0), handed over in 3.6, then slept 0.0; yardstick 1.11
+   -106: emulated in 15.5 (waited 0.0, held up 0.0), handed over in 4.1, then slept 0.0; yardstick 1.11
+    -85: emulated in 17.2 (waited 0.0, held up 0.0), handed over in 3.2, then slept 0.0; yardstick 1.04
+    -65: emulated in 16.3 (waited 0.0, held up 0.0), handed over in 4.1, then slept 0.0; yardstick 1.22
+    -45: emulated in 15.6 (waited 0.0, held up 0.0), handed over in 3.9, then slept 0.0; yardstick 1.15
+    -21: emulated in 20.2 (waited 0.0, held up 0.0), handed over in 4.5, then slept 0.0; yardstick 1.20
+     +0: emulated in 17.0 (waited 0.0, held up 0.0), handed over in 3.9, then slept 0.0; yardstick 1.20
+gap at 457.24 s, 1308 samples waiting. Frames before it, in ms:
+   -127: emulated in 20.1 (waited 0.0, held up 0.0), handed over in 4.9, then slept 0.0; yardstick 1.16
+   -105: emulated in 17.2 (waited 0.0, held up 0.0), handed over in 3.9, then slept 0.0; yardstick 1.57
+    -84: emulated in 17.0 (waited 0.0, held up 0.0), handed over in 3.7, then slept 0.0; yardstick 1.20
+    -63: emulated in 16.6 (waited 0.0, held up 0.0), handed over in 3.8, then slept 0.0; yardstick 1.16
+    -45: emulated in 14.9 (waited 0.0, held up 0.0), handed over in 3.6, then slept 16.0; yardstick 1.71
+     -6: emulated in 19.1 (waited 0.0, held up 0.0), handed over in 4.2, then slept 0.0; yardstick 1.01
+    +14: emulated in 16.2 (waited 0.0, held up 0.0), handed over in 3.4, then slept 0.0; yardstick 1.04
+gap at 513.05 s, 1148 samples waiting. Frames before it, in ms:
+   -114: emulated in 15.5 (waited 0.0, held up 0.0), handed over in 3.6, then slept 0.0; yardstick 0.97
+    -89: emulated in 21.2 (waited 0.0, held up 0.0), handed over in 3.4, then slept 0.0; yardstick 1.16
+    -65: emulated in 20.2 (waited 0.0, held up 0.0), handed over in 3.8, then slept 0.0; yardstick 1.26
+    -43: emulated in 17.9 (waited 0.0, held up 0.0), handed over in 4.2, then slept 0.0; yardstick 1.49
+    -12: emulated in 27.2 (waited 0.0, held up 0.0), handed over in 4.3, then slept 0.0; yardstick 1.07
+lost 86 ms of sound at 283.98 s, 1495 ms after a gap
+541 flashes, 541 beeps, 540 pairs over 540 seconds
+sound after picture: median 1 ms, from -65 to 88, deviation 15.3
+first pairs: -46 14 8 -18 -1 -4 4 -7 ms
+first tenth 1 ms, last tenth 2 ms
+steady tone: 542.1 seconds, 25 gaps [79, 49, 89, 69, 79, 119, 79, 99, 89, 49, 69, 70, 59, 59, 89, 40, 99, 119, 79, 39] ms

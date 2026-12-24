@@ -67,12 +67,14 @@ needs ALSA's PulseAudio plugin.
   the emulated Paula. The second uses m68kemu's own bridge, with the original and the
   patched `m68kemu.library`, without Rigel.
 - `scripts/measure-playback.py`: records picture and sound as they leave AROS, using a
-  test sound card of its own. See the [recorded results](evidence/sound/README.md).
+  test sound card of its own. With `--trace` it explains each gap, and `--delays` tests the
+  queue. See the [recorded results](evidence/sound/README.md) and the
+  [findings about gaps](evidence/sound/gaps.md).
 
 ## Limits
 
 The integration is complete, but the sound subsystem is not finally qualified. The
-[open items](status.md#sound-integrated-not-yet-qualified) are listed in the status.
+open items are track Q of the [roadmap](roadmap.md).
 
 - The measured delay ends at AHI's driver. A real card, PulseAudio or WSL adds its own,
   which is not compensated.

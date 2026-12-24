@@ -24,8 +24,9 @@ The delay from the emulated Paula to AHI's driver is about 120 ms. It was not ti
 directly: it is the 6 frames by which the picture is held for the two to meet. A real
 sound card and the host's sound server add to it.
 
-The gaps are irregular. Their cause was not traced in these runs; in an earlier one, a
-late video frame had left the queue just short of a block.
+The gaps and the lost sound were traced afterwards: see [the findings](gaps.md). They also
+show that this machine's clock was about 10% slow, very probably during these runs too, so
+the times here are in its units and the idle time is too favourable.
 
 ## Cost
 

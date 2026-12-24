@@ -87,7 +87,8 @@ there.
 | --- | --- |
 | [Contributing](CONTRIBUTING.md) | Map of the code and how to make a change |
 | [Build guide](docs/build.md) | Requirements, commands and AROS versions |
-| [Status](docs/status.md) | What works and what to do next |
+| [Status](docs/status.md) | What works today |
+| [Roadmap](docs/roadmap.md) | What comes next: qualification, JST, native programs and MIDI |
 | [State of the Art example](examples/state-of-the-art/README.md) | The reference demo, its files and the commands inside AROS |
 | [Integration investigation](docs/state-of-the-art-integration.md) | How the prototype works, the display boundary, and what is missing |
 | [Adapter](docs/adapter-experiment.md), [native provider](docs/native-experiment.md), [research brief](docs/research-brief.md) | Earlier stages and design background |
