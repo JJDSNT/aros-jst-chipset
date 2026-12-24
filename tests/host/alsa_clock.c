@@ -4,7 +4,8 @@
  * ALSA_CLOCK_FILE receives the samples, silence included where the program did
  * not write in time. ALSA_CLOCK_FILE.txt receives a line for each start, with
  * the CLOCK_MONOTONIC at which that sample is heard, and each underrun. "heard" and
- * "closed" have the processor's counter and CLOCK_MONOTONIC_RAW.
+ * "closed" have the processor's counter, CLOCK_MONOTONIC_RAW and the process's CPU time.
+ * With ALSA_CLOCK_EXCLUSIVE it refuses a second user, as sound hardware does.
  * With ALSA_CLOCK_HEARD, a file of that name appears with the first sample that is
  * not silence: the program has loaded and begun to play.
  * ALSA_CLOCK_PPM makes the card run fast or slow. With ALSA_CLOCK_STEP it takes that many
@@ -30,6 +31,8 @@ struct clock_card {
     int running, heard;
 };
 
+static int users;
+
 static double seconds(clockid_t id)
 {
     struct timespec now;
@@ -40,7 +43,8 @@ static double seconds(clockid_t id)
 /* The processor's counter beside the hardware's time, for ChipsetRun's traces. */
 static void note_clock(struct clock_card *card, const char *when)
 {
-    fprintf(card->events, "%s %llu %.6f\n", when, (unsigned long long)__rdtsc(), seconds(CLOCK_MONOTONIC_RAW));
+    fprintf(card->events, "%s %llu %.6f %.6f\n", when, (unsigned long long)__rdtsc(), seconds(CLOCK_MONOTONIC_RAW),
+        seconds(CLOCK_PROCESS_CPUTIME_ID));
     fflush(card->events);
 }
 
@@ -116,6 +120,7 @@ static int card_close(snd_pcm_ioplug_t *io)
     fclose(card->events);
     close(io->poll_fd);
     free(card);
+    users--;
     return 0;
 }
 
@@ -132,6 +137,10 @@ SND_PCM_PLUGIN_DEFINE_FUNC(clockcard)
     (void)root; (void)conf;
     if (path == NULL || stream != SND_PCM_STREAM_PLAYBACK)
         return -EINVAL;
+    if (getenv("ALSA_CLOCK_EXCLUSIVE") != NULL && users > 0) {
+        fprintf(stderr, "ALSA clock card: refused a second user\n");
+        return -EBUSY;
+    }
     struct clock_card *card = calloc(1, sizeof(*card));
     snprintf(events, sizeof(events), "%s.txt", path);
     card->samples = fopen(path, "ab");
@@ -161,6 +170,7 @@ SND_PCM_PLUGIN_DEFINE_FUNC(clockcard)
         result = snd_pcm_ioplug_set_param_minmax(&card->io, SND_PCM_IOPLUG_HW_BUFFER_BYTES, 1024, 65536);
     if (result < 0)
         return result;
+    users++;
     *pcmp = card->io.pcm;
     return 0;
 }

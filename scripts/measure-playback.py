@@ -207,8 +207,12 @@ def main():
                 process.wait(timeout=10)
     samples = array.array("h", sound.read_bytes())
     marks = [line.split() for line in events.read_text().splitlines()]
-    starts = [(int(first), float(when)) for kind, first, when in marks if kind == "start"]
-    print(f"test card: {len(samples) / 2 / RATE:.1f} seconds, {len(marks) - len(starts)} underruns of AHI's driver")
+    starts = [(int(first), float(when)) for kind, first, when, *_ in marks if kind == "start"]
+    print(f"test card: {len(samples) / 2 / RATE:.1f} seconds, {sum(line[0] == "underrun" for line in marks)} underruns of AHI's driver")
+    ends = {line[0]: [float(value) for value in line[2:]] for line in marks if line[0] in ("heard", "closed")}
+    if len(ends) == 2 and len(ends["closed"]) == 2:
+        (began, used), (ended, total) = ends["heard"], ends["closed"]
+        print(f"processor time of all of AROS: {100 * (total - used) / (ended - began):.1f}% while it played")
     if args.trace:
         report_trace(report, probe)
     if args.demo:
@@ -246,7 +250,7 @@ def main():
           f"deviation {statistics.pstdev(offsets):.1f}")
     print("first pairs: " + " ".join(f"{offset:.0f}" for offset in offsets[:8]) + " ms")
     print(f"first tenth {statistics.mean(offsets[:tenth]):.0f} ms, last tenth {statistics.mean(offsets[-tenth:]):.0f} ms")
-    print(f"steady tone: {(heard[-1] - heard[0]) * WINDOW / RATE:.1f} seconds, {len(silent)} gaps {silent[:20]} ms")
+    print(f"steady tone: {(heard[-1] - heard[0]) * WINDOW / RATE:.1f} seconds, {len(silent)} gaps, {sum(silent)} ms in all {silent[:20]} ms")
 
 
 if __name__ == "__main__":

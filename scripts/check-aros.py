@@ -171,7 +171,8 @@ def cases(variant, m68kemu=False, options="WINDOW"):
             commands.append(("C:chipset-midi-tests missing", "midi-missing", "MIDI PASS"))
         else:
             commands += [emulated("selected"), ("C:chipset-window-tests", "window", "WINDOW PASS"),
-                         ("C:chipset-sound-tests", "sound", "SOUND PASS"), emulated("sound"), emulated("keyboard"), ("C:chipset-midi-tests", "midi", "MIDI PASS"),
+                         ("C:chipset-sound-tests", "sound", "SOUND PASS"),
+                         ("C:chipset-ahi-position", "ahi-position", "AHI POSITION PASS"), emulated("sound"), emulated("keyboard"), ("C:chipset-midi-tests", "midi", "MIDI PASS"),
                          emulated("paula"), emulated("view"), emulated("engine"), emulated("default", "default-after")]
     return commands
 
@@ -188,6 +189,8 @@ def stop(process):
 
 def boot(guest, output, commands, watch=False, sync="events"):
     startup = [f"Set M68KEMU_CHIPSET_SYNC {sync}"] if sync != "events" else []
+    if os.environ.get("CHIPSETRUN_SOUND"):          # the experiment in docs/sound-buffering.md
+        startup.append(f"Set CHIPSETRUN_SOUND {os.environ['CHIPSETRUN_SOUND']}")
     startup += ["FailAt 21", "Stack 1048576", "Assign ENV: RAM:", "Assign T: RAM:"]
     if output.name.startswith("demo"):
         startup.append("CD SYS:Demos/StateOfTheArt")
@@ -436,6 +439,7 @@ def main():
             "playback_observation": args.playback,
             "watch": args.watch or args.beacon or args.on_screen,
             "sync": args.sync,
+            "sound": os.environ.get("CHIPSETRUN_SOUND"),
             "replay": str(args.replay.resolve()) if args.replay else None,
             "options": "300" if args.replay else " ".join(["WINDOW"] * (args.on_screen or not args.synth)
                                 + ["SOUND"] * ((args.synth or (args.watch or args.beacon or args.sound) and not args.no_sound))

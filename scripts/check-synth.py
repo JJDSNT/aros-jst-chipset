@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / ".work/synth"
 MIDIHUB = ROOT / ".work/midihub"
 RATE = 44100
-FRAME = 71051 / 3546895         # seconds in a PAL video frame, as Rigel counts them
+FRAME = 70824 / 3546895         # seconds in a PAL picture of 312 lines, as Rigel makes them
 # The bass of GeneralUser GS is a quarter of a semitone flat: the same note rendered by
 # TinySoundFont on Linux has this pitch too.
 NOTES = (("flute, A4", 50, 440.0), ("trumpet, A5", 110, 880.0), ("bass, A2", 170, 108.4))

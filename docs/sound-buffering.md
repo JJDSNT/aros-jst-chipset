@@ -1,6 +1,7 @@
 # Handing sound to AHI: what others do, and what suits us
 
-2026-12-24. **An investigation for a decision; nothing here has been adopted.** ChipsetRun still sends two blocks of 30 ms.
+2026-12-24. **An investigation for a decision; nothing here has been adopted.** ChipsetRun still sends two blocks of 30 ms
+unless the variable `CHIPSETRUN_SOUND` asks for one of the experiments. [Their results](#the-experiment) come first in importance.
 
 ## The problem
 
@@ -54,65 +55,87 @@ the MorphOS and AROS ports of SDL 2 were not read.
 | **Triple buffering** | Same reserve in smaller pieces | `ahi.device` does not play the third | Not possible without changing AHI. With the low-level API there is no need |
 | **Adapting block sizes** (PortAudio) | Smallest delay for two fixed sizes | Assumes regular calls; bursts need more | Explains why 30 against 20 ms is awkward and 40 is not |
 | **Push** | Any API can do it | The producer must answer in time | What we do |
-| **Pull** | The consumer takes what it needs when it needs it. A burst is no special case: all of the reserve counts | Runs in the driver's context: no waiting, no locks, little time | AHI offers it: `AHIA_PlayerFunc` is called **before each pass** |
+| **Pull** | The consumer takes what it needs when it needs it. A burst is no special case: all of the reserve counts | Runs in the driver's context: no waiting, no locks, little time | `AHIA_PlayerFunc` is called **before each pass**, but only in the interface that takes the card for itself |
 | **Headroom** (PipeWire) | Reserve sized by how coarsely the device moves | Must be known or learned | `AHIDB_MaxPlaySamples` gives AHI's part, not the output's |
 | **Adaptive reserve** (Amiberry) | Small delay on good machines | Learns only from faults, and changes the delay while playing | Possible later; picture and MIDI delays would have to follow |
 | **Following the clock** | Keeps the reserve level when clocks differ | Too strong is heard as pitch | We have it, up to 2.5%. FS-UAE allows 0.1% and changes slowly; PipeWire narrows its loop as it settles. Ours could be gentler |
 | **Recovery** | FS-UAE: silence for the missing part only, then the surplus is dropped with a short crossfade | | We stop until 100 ms are there again: one lost pass costs up to 100 ms of silence. The clearest thing to learn |
 | **Pacing the driver** (Amiberry) | Repairs it for all programs | Upstream's decision; AROS only | Worth proposing, does not replace a sound program |
 
-## Low-level AHI in detail
+## The experiment
 
-`AHI_AllocAudio()` with one channel and an `AHIST_DYNAMICSAMPLE`; before each pass the `PlayerFunc` copies exactly that
-pass from the ring into the sample.
+All four keep the same reserve, 100 ms, and the same control of the rate.
 
-- **For:** no requests, no answers, no blocks. All of the reserve can be used. Silence lasts only as long as sound is missing.
-- **`AHIST_DYNAMICSAMPLE`** alone solves nothing: it only says that memory may change while it is played. AHI
-  states a least size: `AHIDB_MaxPlaySamples × Fs / Fm`.
-- **The hook may run in an interrupt**, so it may only copy memory and set a `Signal()`.
-- **Exclusive use.** `ahi.device` mixes several programs in one unit. A low-level program claims the hardware for itself.
-  Hosted AROS opens one more ALSA stream each time, but on a real sound card MIDIHub Synth beside ChipsetRun would
-  probably be refused one of them. This is the main argument against it, and has not been tried.
+| `CHIPSETRUN_SOUND` | How |
+| --- | --- |
+| `blocks` | Two linked requests of 30 ms: as until now |
+| `blocks40` | The same with 40 ms, two of AHI's passes |
+| `ring` | Two linked requests of 186 ms over **one circular memory**. The program writes each sample 100 ms ahead of the mixer's position, which it reads from `io_Actual`. Uses unit 0, shared |
+| `hook` | Low-level AHI. The `PlayerFunc` takes each pass from the same circular memory |
 
-## Comparison
+Measured in AROS by `scripts/compare-sound.py` (`raw/sound-strategies.jsonl`) with the test card and a steady tone, 8 s
+each, or 20 s with delays. Gaps and silence are counted in the recording, not by the program.
 
-Two blocks measured in AROS with the test card, 8 s each; own display and output twice, 8 s each. The total reserve is 100 ms in all cases:
+| | `blocks` | `blocks40` | `ring` | `hook` |
+| --- | --- | --- | --- | --- |
+| Smooth output: gaps | 0 | 0 | 0 | 0 |
+| 1,024 samples at once: gaps, silence | 4, 76 ms | 0 | 0 | 0 |
+| 1,400 samples at once: gaps, silence | 26, 448 ms | 0 | 0 | 0 |
+| Frames held up by 30 to 100 ms: gaps, silence | 4, 227 ms | 4, 177 ms | 3, **49 ms** | 2, **12 ms** |
+| Sound after picture, smooth output | 9 ms | 8 ms | -4 ms | 1 ms |
+| Processor time of all of AROS, smooth output | 54.0% | 54.1% | 52.3% | 54.0% |
+| 4 minutes, card 300 ppm fast, 1,024 at once | not run | 0 gaps | 0 gaps | not run |
+| Beside MIDIHub Synth, on a card that refuses a second user | not run | both heard | both heard | **no sound: refused** |
 
-| The output takes at once | 2 × 30 ms | 2 × 40 ms | 2 × 45 ms |
-| --- | --- | --- | --- |
-| 1 sample | 0 gaps | 0 | 0 |
-| 1,024 samples | 22 | 0 | 0 |
-| 1,400 samples of a buffer of 2,048 | 72 | 15 | 6 |
-| This machine's own output | 0 and 37 (12 to 15 s) | 0, 0 | - |
+One run each: small differences in time and processor use are within the scatter. Earlier runs of `blocks40` at 1,400 samples
+had 15 gaps, so the 0 here is not a guarantee.
 
-`tests/host/sound_strategies.py`, a **model**, compares them with pull, in one minute:
+### `hook` is out
 
-| Samples at once | 2 × 30 ms | 2 × 40 ms | 2 × 45 ms | Pull, 100 ms | Pull, 60 ms |
-| --- | --- | --- | --- | --- | --- |
-| 1 | 0 gaps | 0 | 0 | 0 | 0 |
-| 1,024 | 139 | 0 | 0 | 0 | 0 |
-| 1,400 | 368 | 0 | 0 | 0 | 0 |
+It fails the owner's condition that ChipsetRun must not take the sound card for itself. The low-level interface allocates the hardware:
+`HDAudio` refuses a second user in its source (`in_use`), and with a test card that does the same, ChipsetRun ends with an error while MIDIHub Synth plays.
+On hosted AROS alone it would have seemed to work, because each user gets an ALSA stream of its own.
 
-It reproduces the fault of 30 ms, but not the gaps measured with 40 and 45 ms at 1,400: it knows no delays of the operating system. Its
-zeros for pull are therefore a promise, not a result.
+### What `ring` relies on
 
-## Alternatives
+| It needs | Promised by AHI? | In AROS's AHI |
+| --- | --- | --- |
+| Two linked requests that play without a break | Yes, documented | Yes |
+| A request's memory may change after it is sent, until the mixer arrives | **No.** Documented for `AHIST_DYNAMICSAMPLE` in the low-level interface only | `CMD_WRITE` loads requests as `AHIST_DYNAMICSAMPLE` (`NewWriter()`) |
+| `io_Actual` grows while a request plays | **No.** Documented only for when it has ended | Written after each pass by `ChannelInfoFunc()`, in samples; only at the end in bytes |
 
-| | Change | Delay | Risk |
-| --- | --- | --- | --- |
-| **A** | Two blocks of 40 ms, a whole number of passes, taken from the same 100 ms | Same | One number. Still a push: longer bursts break it |
-| **B** | Pull through low-level AHI | Same, perhaps 60 ms later | Exclusive hardware. Needs the comparison with MIDIHub Synth |
-| **C** | B where the hardware can be shared or is free, else A, chosen openly and reported | As B or A | Two paths to test |
-| **D** | Pacing in AHI's ALSA driver, and a third request in `ahi.device` | Same | Upstream; needs agreement there |
-| **E** | Larger reserve | More | Treats the symptom. **Not recommended** |
+So it **depends on how AROS's `ahi.device` works today**, not on AHI's contract. It does not depend on the hosted driver: both are in the common code of the device, and every
+driver in the source tree that was checked mixes through it. `tests/native/test_ahi_position.c` shows it with AHI's silent driver, which shares nothing with ALSA. It
+runs in `make check-aros`, so a change in AHI would be noticed. It has **not** been run on real hardware or another AHI, such as AmigaOS's or MorphOS's.
 
-**Recommendation.** First a small experiment with B, measured with the same steps and beside MIDIHub Synth: it is the design all
-the others arrive at. Independently of the path: silence only for what is missing, instead of
-waiting for 100 ms. If B cannot share the hardware, A for programs that must share it. D as a separate report.
+| Question | Finding |
+| --- | --- |
+| Granularity of `io_Actual` | One pass: always 882 samples (20 ms), 18 updates in 372 ms. Never backwards |
+| End of the circle, and of the counters | Tested on Linux: `tests/test_sound_ring.c`, with counters that wrap as well |
+| Overwriting what was not played | The program never writes more than 150 ms ahead in a circle of 372 ms. What was played becomes silence, so nothing is heard twice |
+| Mixer and program at the same time | They touch parts 100 ms apart. A position that is known late errs on the safe side. In a test with random bursts and late positions, over 300 million samples: none wrong |
+| ChipsetRun's own two tasks | `Forbid()` for some microseconds. Drivers for real cards mix in an interrupt, which `Forbid()` does not stop and which the ring tolerates. **On an SMP AROS this needs a real lock** |
+| Program too late | Silence for the missing time only. If it does not catch up, its place moves after 100 ms |
+| Card stands still | Above 150 ms the surplus is dropped, back to 100 ms |
+| More programs than channels | AHI mutes the request with the least priority and counts on in `io_Actual`: read in the source, not tested |
 
-**For other AROS programs.** The ring, the clock control and either way out know nothing of chipsets. They could become a
-small link library, "write samples at my own pace, tell me how full it is", for native programs, the Playground and
-the demo. Its interface would hide the choice between A and B, so the native demo need not wait for this decision.
+## Comparison and recommendation
+
+| | For | Against |
+| --- | --- | --- |
+| `blocks40` | Only AHI's documented contract. One number changed. Shares the card | Bursts of more than 40 ms can still break it. After a gap it is silent for longer than necessary |
+| `ring` | The most even in every test, and shares the card | Relies on two undocumented properties of `ahi.device` |
+| `hook` | Best recovery | Takes the card for itself |
+
+**Recommendation, for the owner to decide:** `blocks40` as the ordinary way, since it keeps to the contract on any AHI. `ring` stays an experiment until
+AROS's AHI maintainers are willing to document the two properties, or offer an official way to ask for the position. A larger reserve remains not recommended.
+
+## For other AROS programs
+
+It can be separated: the queue, the ring and the control of the rate (`chipset_sound_queue.c`, `chipset_sound_ring.c`) contain neither AROS nor chipset
+code, and `chipset_sound.c` knows of a chipset only by name. A link library would need four functions: open, write (returns the rate to go on with), state, close. The program would say how much reserve it wants, not
+how it is reached, so the library could change from blocks to a ring without the program noticing. A link library is better than a shared one at first: no
+interface to freeze. MIDIHub Synth and the native demo would be its first users. Nothing of this has been built.
 
 ## Sources
 

@@ -1,0 +1,18 @@
+CHIPSET RUN result=0
+PASS selected AROS integration and loader checks
+test card: 240.2 seconds, 0 underruns of AHI's driver
+processor time of all of AROS: 55.9% while it played
+241 flashes, 241 beeps, 241 pairs over 239 seconds
+sound after picture: median -12 ms, from -288 to 15, deviation 19.6
+first pairs: -2 -10 -15 -18 -10 -11 -20 -21 ms
+first tenth -11 ms, last tenth -23 ms
+steady tone: 240.0 seconds, 0 gaps, 0 ms in all [] ms
+CHIPSET RUN result=0
+PASS selected AROS integration and loader checks
+test card: 240.2 seconds, 0 underruns of AHI's driver
+processor time of all of AROS: 56.5% while it played
+241 flashes, 241 beeps, 241 pairs over 239 seconds
+sound after picture: median -6 ms, from -274 to 24, deviation 19.4
+first pairs: -5 -7 -7 2 -8 2 0 -10 ms
+first tenth -5 ms, last tenth -15 ms
+steady tone: 240.0 seconds, 0 gaps, 0 ms in all [] ms

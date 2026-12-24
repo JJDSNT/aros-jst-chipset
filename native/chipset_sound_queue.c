@@ -16,6 +16,7 @@
 void sound_queue_reset(struct SoundQueue *queue)
 {
     memset(queue, 0, sizeof(*queue));
+    queue->block = SOUND_BLOCK;
     queue->rate = queue->lowest = queue->highest = SOUND_RATE;
 }
 
@@ -45,10 +46,13 @@ uint32_t sound_queue_steer(struct SoundQueue *queue, uint32_t now)
     int32_t unplayed = (int32_t)(queue->written - __atomic_load_n(&queue->played, __ATOMIC_ACQUIRE));
     uint32_t since = now - __atomic_load_n(&queue->played_at, __ATOMIC_ACQUIRE);
     /* Whole blocks alone would be too coarse to steer by. */
-    uint32_t part = since < SOUND_BLOCK * 1000u * 10u / (SOUND_RATE / 100u) ?
-        since / 100u * SOUND_RATE / 10000u : SOUND_BLOCK;
-    int64_t excess = (int64_t)unplayed - (int64_t)part - (int64_t)SOUND_TARGET;
+    uint32_t part = since < queue->block * 1000u * 10u / (SOUND_RATE / 100u) ?
+        since / 100u * SOUND_RATE / 10000u : queue->block;
+    return sound_queue_steer_by(queue, (int64_t)unplayed - (int64_t)part - (int64_t)SOUND_TARGET);
+}
 
+uint32_t sound_queue_steer_by(struct SoundQueue *queue, int64_t excess)
+{
     queue->average += (excess * PULL - queue->average) / SMOOTH;
     /* A card that stands still says nothing about its speed. What was learned
      * from it would slow the sound for long afterwards, and cause gaps. */
@@ -73,17 +77,17 @@ bool sound_queue_take(struct SoundQueue *queue, int16_t *block)
     uint32_t waiting = sound_queue_waiting(queue);
     uint32_t taken = queue->taken;
 
-    if (waiting < SOUND_BLOCK)
+    if (waiting < queue->block)
         return false;
     if (waiting > SOUND_LATE) {
         /* The card stood still. Go on with the present, not the past. */
-        uint32_t old = waiting - (SOUND_TARGET - SOUND_BLOCK);
+        uint32_t old = waiting - (SOUND_TARGET - queue->block);
 
         queue->skipped += old;
         taken += old;
         __atomic_store_n(&queue->played, queue->played + old, __ATOMIC_RELEASE);
     }
-    for (uint32_t i = 0; i < SOUND_BLOCK; i++, taken++) {
+    for (uint32_t i = 0; i < queue->block; i++, taken++) {
         block[i * 2u] = queue->frames[taken % SOUND_QUEUE][0];
         block[i * 2u + 1u] = queue->frames[taken % SOUND_QUEUE][1];
     }
@@ -99,5 +103,5 @@ void sound_queue_block_started(struct SoundQueue *queue, uint32_t now)
 void sound_queue_block_played(struct SoundQueue *queue, uint32_t now)
 {
     __atomic_store_n(&queue->played_at, now, __ATOMIC_RELEASE);
-    __atomic_store_n(&queue->played, queue->played + SOUND_BLOCK, __ATOMIC_RELEASE);
+    __atomic_store_n(&queue->played, queue->played + queue->block, __ATOMIC_RELEASE);
 }
