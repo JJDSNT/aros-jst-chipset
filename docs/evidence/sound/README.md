@@ -1,5 +1,8 @@
 # Sound through AHI
 
+> **Provisional times.** This machine's clock is [not reliable](../clock/README.md). Durations and
+> counts of gaps here are kept as measured, without correction, until they are repeated.
+
 2026-12-24, AROS `d02e9b6ff6`, hosted x86_64 under WSL2 on an i7-8550U, Rigel at the
 revision in [manifest.json](manifest.json). `scripts/measure-playback.py` ran the
 programs on a virtual display and a test sound card that records what AHI's driver

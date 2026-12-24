@@ -1,7 +1,10 @@
 # Gaps and lost sound: findings
 
+> **Provisional times.** This machine's clock is [not reliable](../clock/README.md). Durations and
+> counts of gaps here are kept as measured, without correction, until they are repeated.
+
 2026-12-24, same system as the [other results](README.md): hosted x86_64 under WSL2, i7-8550U.
-Two different faults, with different answers. Nothing has been changed in the program yet.
+Two different faults, with different answers. The [recovery](recovery.md) was then tried as an experiment.
 
 | | Gap (underrun) | Lost sound (overrun) |
 | --- | --- | --- |
@@ -12,16 +15,16 @@ Two different faults, with different answers. Nothing has been changed in the pr
 
 ## A fault of this machine that affects every measurement
 
-Linux's clock in this WSL2 machine runs at **0.90 of the hardware's**: the kernel's `tick` is
-9000 microseconds instead of 10000. The time of day is then put right by jumps of
-about 3.5 seconds, some 100 times an hour, at the same rate since the machine started a
-day earlier. What set it is not known. `hyperv_clocksource_tsc_page` itself is right.
+Linux's clock in this WSL2 machine ran at **0.90 of the hardware's** during these measurements,
+and the time of day is put right by jumps of 2 to 3.5 seconds, about 100 times an hour. Later it
+ran at 0.93, and a program was seen changing its speed all the time, so there is no single factor.
+[What is known, and how to check it](../clock/README.md).
 
 AROS and the test sound card both follow the slow clock, so they agree and the gaps are
 real. But:
 
-- One "millisecond" here lasts 1.11 real ones. All times in these documents, including the
-  published ones, are in the slow clock's units.
+- One "millisecond" here lasted about 1.11 real ones. All times in these documents, including
+  the published ones, are in the slow clock's units.
 - The emulation had 11% more real time for each frame than it should. With a correct
   clock the 17.5 ms used of each 20 would become about 19.4, which leaves almost nothing.
 - A real sound card keeps real time. It would play 11% faster than AROS produces, far
@@ -116,11 +119,9 @@ Judged by what must be preserved:
 - **A card that stops** gives no silence to measure, so the present limits must stay as a
   safeguard, and the program must still not wait for the card.
 
-**Recommended:** give up the silent time, keep the cut as a safeguard only, and shorten the
-click at both ends of a gap with a fade of a few milliseconds. The model covers one delay at
-a time; repeated delays, a stopped card and other rates must be tested before it is adopted.
-Showing this in the program needs the sound process to report the length of each silence to
-`keep_time()`.
+**Recommended:** give up the silent time, keep the cut as a safeguard only, and later shorten
+the click at both ends of a gap with a fade of a few milliseconds. The table is from the first
+version of the model, whose two faults and wider results are in [recovery.md](recovery.md).
 
 ### For the gaps themselves
 

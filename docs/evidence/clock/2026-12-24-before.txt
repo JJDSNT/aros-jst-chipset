@@ -1,0 +1,18 @@
+date              2026-12-24 13:48:27 -0300
+kernel            6.18.58.1-microsoft-standard-WSL2
+started           23.8 hours ago, boot d6e8d443
+clock source      hyperv_clocksource_tsc_page (of hyperv_clocksource_tsc_page hyperv_clocksource_msr acpi_pm)
+kernel's tick     9167 microseconds, usually 10000; fine correction +9.0 ppm
+time services     systemd-timesyncd (service)
+measuring for 80 seconds
+clock's speed     0.92690 of the hardware's
+time of day       jumped by +2.895 s after 8 s
+time of day       jumped by +2.354 s after 43 s
+time of day       jumped by +2.634 s after 78 s
+kernel's tick     changed to 10000 after 8 s
+kernel's tick     changed to 9772 after 8 s
+kernel's tick     changed to 10000 after 15 s
+kernel's tick     changed to 9167 after 16 s
+kernel's tick     changed to 10000 after 48 s
+kernel's tick     changed to 9167 after 51 s
+NOT RELIABLE: the clock runs 7.3% slow; the kernel's tick is not the usual one; the time of day jumps
