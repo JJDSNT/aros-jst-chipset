@@ -81,6 +81,9 @@ none lost, 5 ms late at most. This tests the way to a General MIDI synthesizer, 
 instrument numbers pass unchanged, so songs written for the MT-32 have wrong instruments, and the
 game's own timbres (SysEx) are not sent. The program lowers the expression controller, since the sound reached full scale without it.
 
+**Without Paula.** `MIDI` works without `SOUND`: no samples are made, AHI is not opened, and MIDI comes 80 ms
+earlier. The chipset [behaves the same](evidence/paula/README.md).
+
 **Games.** No game that can be freely distributed was found that sends MT-32 music to an *Amiga's* serial
 port. Candidates from other systems, with their terms, are in aros-midihub's
 `docs/mt32-gm-converter.md`.

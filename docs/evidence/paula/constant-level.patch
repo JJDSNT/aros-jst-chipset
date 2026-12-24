@@ -1,0 +1,52 @@
+diff --git a/src/chipset/paula/audio_stream.c b/src/chipset/paula/audio_stream.c
+index 88f1f3a..075dd14 100644
+--- a/src/chipset/paula/audio_stream.c
++++ b/src/chipset/paula/audio_stream.c
+@@ -107,9 +107,14 @@ static rigel_i16 output_sample(const rigel_audio_stream_t *stream, rigel_audio_s
+     int64_t filtered;
+     unsigned i;
+ 
+-    for (i = 0; i < RIGEL_AUDIO_STREAM_TAPS / 2u; ++i) {
+-        sum += (int64_t)decimator[i] *
+-            (side->history[(oldest + i) & mask] + side->history[(oldest + mask - i) & mask]);
++    if (side->same >= RIGEL_AUDIO_STREAM_TAPS) {
++        /* A level that stays, as when no channel plays: the coefficients add up to one. */
++        sum = (int64_t)side->history[oldest] * (1 << COEFFICIENT_SHIFT);
++    } else {
++        for (i = 0; i < RIGEL_AUDIO_STREAM_TAPS / 2u; ++i) {
++            sum += (int64_t)decimator[i] *
++                (side->history[(oldest + i) & mask] + side->history[(oldest + mask - i) & mask]);
++        }
+     }
+     sum /= 1 << (COEFFICIENT_SHIFT + LEVEL_SHIFT - SUM_SHIFT);
+     filtered = led_filter(stream, side, sum);
+@@ -127,8 +132,15 @@ static void end_interval(rigel_audio_stream_t *stream)
+     for (i = 0; i < 2u; ++i) {
+         rigel_audio_stream_side_t *side = &stream->side[i];
+ 
+-        side->history[stream->intervals & (RIGEL_AUDIO_STREAM_TAPS - 1u)] =
+-            (int32_t)(side->area * (1 << LEVEL_SHIFT) / (int64_t)stream->clock_hz);
++        const unsigned mask = RIGEL_AUDIO_STREAM_TAPS - 1u;
++        int32_t average = (int32_t)(side->area * (1 << LEVEL_SHIFT) / (int64_t)stream->clock_hz);
++
++        if (average != side->history[(stream->intervals - 1u) & mask]) {
++            side->same = 1u;
++        } else if (side->same < RIGEL_AUDIO_STREAM_TAPS) {
++            side->same++;
++        }
++        side->history[stream->intervals & mask] = average;
+         side->area = 0;
+     }
+     stream->intervals++;
+diff --git a/src/chipset/paula/audio_stream.h b/src/chipset/paula/audio_stream.h
+index 6086c5c..36f5ccd 100644
+--- a/src/chipset/paula/audio_stream.h
++++ b/src/chipset/paula/audio_stream.h
+@@ -18,6 +18,7 @@ typedef struct rigel_audio_stream_side {
+     int64_t area;                             /* level x time in this interval */
+     int32_t history[RIGEL_AUDIO_STREAM_TAPS];   /* the last intervals' averages */
+     int64_t led1, led2;                       /* the filter's two integrators */
++    rigel_u32 same;                             /* how many of the last averages were equal */
+ } rigel_audio_stream_side_t;
+ 
+ typedef struct rigel_audio_stream {

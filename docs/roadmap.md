@@ -33,6 +33,7 @@ This track does not block the others.
 | Q4 | Compare with a reference Amiga | Levels, filter, modulation and stereo compared on recordings of the same programs. Needs a real Amiga or trusted recordings |
 | Q5 | Less delay between creation and presentation, now about 120 ms | A lower figure without more gaps than before. After Q2b |
 | Q7 | Streaming from a ring that **AHI's public contract** supports. Later; needs AHI's maintainers | AHI documents the position and late changes of the data, or offers another way that shares the card |
+| Q8 | **Three gaps in ChipsetRun's sound** while a game's MIDI songs played through MIDIHub Synth on the owner's screen, and 240 ms given up. **Cause unknown.** [What is known](evidence/sound/README.md#three-gaps-beside-midihub-synth) | The cause is shown by a measurement: with and without the synthesizer, with and without a window, on an otherwise idle machine |
 | Q6 | Checks left from the clean clone of 2026-12-24 | **Done on 2026-12-24.** The full demo ran for a minute from a fresh clone of the published revision. `mmakefile.src` built in a new AROS tree after one correction, and its files passed 15 checks in a guest |
 
 ### Rules for making it faster

@@ -367,7 +367,7 @@ def main():
     parser.add_argument("--synth", action="store_true", help=argparse.SUPPRESS)  # scripts/check-synth.py
     parser.add_argument("--replay", type=Path, help=argparse.SUPPRESS)  # scripts/compare-layers.py
     parser.add_argument("--on-screen", action="store_true", help=argparse.SUPPRESS)  # with --synth
-    parser.add_argument("--no-sound", action="store_true", help="leave the sound out of --watch")
+    parser.add_argument("--no-sound", action="store_true", help="leave Paula's sound out; the chipset behaves the same")
     parser.add_argument("--sound", action="store_true", help="play sound with --playback too")
     parser.add_argument("--give-time", action="store_true", help="with sound: the experimental recovery after a gap")
     parser.add_argument("--limit", type=int, metavar="SECONDS", help="end --watch, --playback or --beacon after this much emulated time")
@@ -455,7 +455,7 @@ def main():
             "sound": os.environ.get("CHIPSETRUN_SOUND"),
             "replay": str(args.replay.resolve()) if args.replay else None,
             "options": "300" if args.replay else " ".join(["WINDOW"] * (args.on_screen or not args.synth)
-                                + ["SOUND"] * ((args.synth or (args.watch or args.beacon or args.sound) and not args.no_sound))
+                                + ["SOUND"] * ((args.synth or args.watch or args.beacon or args.sound) and not args.no_sound)
                                 + ["GIVETIME"] * args.give_time
                                 + ([f"LIMIT {args.limit}"] if args.limit else [])),
         }

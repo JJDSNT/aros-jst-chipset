@@ -1,0 +1,12 @@
+quiet before on: chipset 03565f1526407cc0 sound 4276a9732a470d1d interrupts 0 samples 264175 pictures 300
+quiet before off: chipset 03565f1526407cc0 sound cbf29ce484222325 interrupts 0 samples 0 pictures 300
+quiet after on: chipset 03565f1526407cc0 sound 4276a9732a470d1d interrupts 0 samples 264175 pictures 300
+quiet after off: chipset 03565f1526407cc0 sound cbf29ce484222325 interrupts 0 samples 0 pictures 300
+ending before on: chipset 362181427725b3b5 sound 5b295d77adb399a8 interrupts 43 samples 264175 pictures 300
+ending before off: chipset 362181427725b3b5 sound cbf29ce484222325 interrupts 43 samples 0 pictures 300
+ending after on: chipset 362181427725b3b5 sound 5b295d77adb399a8 interrupts 43 samples 264175 pictures 300
+ending after off: chipset 362181427725b3b5 sound cbf29ce484222325 interrupts 43 samples 0 pictures 300
+playing before on: chipset 029a5b064853035f sound dd7bd8fa60ee1fcd interrupts 1205 samples 264175 pictures 300
+playing before off: chipset 029a5b064853035f sound cbf29ce484222325 interrupts 1205 samples 0 pictures 300
+playing after on: chipset 029a5b064853035f sound dd7bd8fa60ee1fcd interrupts 1205 samples 264175 pictures 300
+playing after off: chipset 029a5b064853035f sound cbf29ce484222325 interrupts 1205 samples 0 pictures 300

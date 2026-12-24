@@ -112,6 +112,7 @@ def main():
     parser.add_argument("songs", type=int, nargs="*", help="numbers of songs; none lists them")
     parser.add_argument("--seconds", type=int, help="only the beginning of each song")
     parser.add_argument("--record", action="store_true", help="on the test card, without your screen or sound output")
+    parser.add_argument("--no-paula", action="store_true", help="ChipsetRun without SOUND: MIDI only, 80 ms earlier")
     args = parser.parse_args()
     game = songs(args.game)
     if not args.songs:
@@ -131,7 +132,8 @@ def main():
     if args.record:
         raw.unlink(missing_ok=True)
         environment.update(ALSA_CONFIG_PATH=str(synth.test_card()), ALSA_CLOCK_FILE=str(raw))
-    subprocess.run([sys.executable, ROOT / "scripts/check-aros.py", "--synth", *["--on-screen"] * (not args.record)],
+    subprocess.run([sys.executable, ROOT / "scripts/check-aros.py", "--synth", *["--on-screen"] * (not args.record),
+                    *["--no-sound"] * args.no_paula],
                    env=environment, check=True)
     log = max((ROOT / ".work/runs").glob("run-*/synth/synth-play.log"), key=lambda path: path.stat().st_mtime)
     print(log.read_text(errors="replace"))

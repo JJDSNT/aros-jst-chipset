@@ -1,0 +1,9 @@
+ChipsetRun: MIDI 4530 messages, 1 SysEx, 0 bytes lost, 0 outside messages, 0 SysEx cut, at most 5 ms late
+ChipsetRun: sound 97120 ms, 3 gaps, 0 ms lost, 43624 to 44327 Hz
+ChipsetRun: 4863 frames received, 4863 presented
+ChipsetRun: 4869 video frames in 97.46 seconds, 33% of them idle, 240 ms behind
+CHIPSET RUN result=55
+synth: MIDIHub Synth: CAMD port 'MIDIHub Synth', backend tiny, bank SYS:Fixtures/bank.sf2
+synth: MIDIHub Synth: 4562 MIDI messages received
+command result 55; synthesizer was ready, stopped
+SYNTH PASS

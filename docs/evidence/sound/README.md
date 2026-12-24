@@ -60,3 +60,13 @@ in 30 seconds with it.
 
 [demo-240s.log](demo-240s.log), [beacon-600s.log](beacon-600s.log) and
 [measurements.txt](measurements.txt) are the original output.
+
+## Three gaps beside MIDIHub Synth
+
+2026-12-24, [log](three-gaps.log): two songs, 97 seconds, in a window and on the owner's sound output. ChipsetRun
+counted 3 gaps in its own sound, which was silent, and gave up 240 ms; 0 ms of sound were cut and no MIDI byte was lost.
+
+**The cause is not known.** The synthesizer, the window, the sound output and other work on the machine
+are all possible, and nothing tells them apart yet. For comparison only: 30 seconds of the same songs without a
+screen, on the test card, had no gap, and neither had Farol (192 seconds, same screen and output, no
+synthesizer). One run of each proves nothing. Milestone Q8.
