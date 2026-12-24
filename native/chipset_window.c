@@ -180,11 +180,12 @@ static void presenter(void)
     Signal(shared->owner, shared->owner_signal);
 }
 
-BOOL chipset_window_frame(void *opaque, const struct ChipsetFrame *frame)
+BOOL chipset_window_frame(struct ChipsetWindow *shared, const struct ChipsetFrame *frame)
 {
-    struct ChipsetWindow *shared = opaque;
     struct Picture *picture = shared->incoming;
 
+    if (frame == NULL)
+        return !shared->closed;
     if (shared->closed || frame->format != CHIPSET_PIXEL_XRGB32)
         return FALSE;
     picture->hires = frame->hires;

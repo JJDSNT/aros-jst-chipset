@@ -15,8 +15,8 @@ struct ChipsetWindowTotals {
 
 /* NULL when there is no window; *reason says why. */
 struct ChipsetWindow *chipset_window_open(CONST_STRPTR title, const char **reason);
-/* A ChipsetFrameSink frame() function; opaque is the ChipsetWindow. */
-BOOL chipset_window_frame(void *opaque, const struct ChipsetFrame *frame);
+/* Takes a copy. NULL shows nothing new. FALSE when the user closed the window. */
+BOOL chipset_window_frame(struct ChipsetWindow *window, const struct ChipsetFrame *frame);
 /* Returns after the window and its process are gone. */
 void chipset_window_close(struct ChipsetWindow *window, struct ChipsetWindowTotals *totals);
 

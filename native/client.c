@@ -26,7 +26,8 @@ enum ChipsetConnectResult chipset_native_connect(struct ChipsetConnection *conne
     if (provider == NULL || provider->abi != CHIPSET_PROVIDER_ABI ||
         provider->size != sizeof(*provider) || provider->open == NULL ||
         provider->close == NULL || provider->reset == NULL || provider->state == NULL ||
-        provider->sync == NULL || provider->read == NULL || provider->write == NULL) {
+        provider->sync == NULL || provider->read == NULL || provider->write == NULL ||
+        provider->frame == NULL || provider->sound_rate == NULL || provider->sound_read == NULL) {
         CloseLibrary(ChipsetBase);
         return CHIPSET_CONNECT_INCOMPATIBLE;
     }

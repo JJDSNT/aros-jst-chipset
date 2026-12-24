@@ -73,6 +73,7 @@ RIGEL_FILES := \
     src/chipset/paula/paula_state \
     src/chipset/paula/paula_interrupts \
     src/chipset/paula/audio \
+    src/chipset/paula/audio_stream \
     src/chipset/paula/disk \
     src/chipset/paula/input \
     src/chipset/paula/serial \

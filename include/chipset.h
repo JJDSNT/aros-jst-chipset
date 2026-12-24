@@ -86,6 +86,16 @@ bool chipset_sync(Chipset *chipset, uint64_t time_cck);
  * Rigel core, or when the display window of the frame is empty. */
 bool chipset_frame(const Chipset *chipset, struct ChipsetFrame *frame);
 
+/* Sound as pairs of samples, left then right, on the chipset's own clock: with
+ * the rate unchanged, frame n is the emulated time n / rate from the start.
+ * 0 turns it off, as it is at first. Another rate takes effect at once and
+ * without a break, so a host can follow its sound card. False without a Rigel
+ * core or for a rate outside 8000 to 192000. */
+bool chipset_sound_rate(Chipset *chipset, uint32_t rate_hz);
+/* Moves up to max_frames pairs to out and returns how many. The core keeps 8192,
+ * dropping the oldest: read at least once for each video frame. */
+uint32_t chipset_sound_read(Chipset *chipset, int16_t *out, uint32_t max_frames);
+
 /* Synchronize before MMIO, using CPU-visible addresses and logical big-endian
  * values. An unhandled read preserves *value. Only UNMAPPED permits forwarding
  * to another backend; UNSUPPORTED/ERROR must be handled by the host. Ordinary

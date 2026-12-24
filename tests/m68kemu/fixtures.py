@@ -409,12 +409,74 @@ def takeover():
     return code.finish()
 
 
+def paula(words, period, blocks, result, yields=False):
+    """A square wave on channel 0, for a number of AUD0 interrupts. Waits by
+    polling, or with WaitTOF() so that native tasks below it can run."""
+    code = Code()
+    if yields:
+        open_library(code, "graphics", 0x2640)  # A3 = GfxBase
+        code.relative(0x6700, "allocation_failed")
+    size = words * 2
+    code.words(0x2c78, 4, 0x203c)  # SysBase; MOVE.L #size,D0
+    code.long(size)
+    code.words(0x223c)
+    code.long(0x10002)
+    code.words(0x4eae, -198, 0x4a80)  # AllocMem(size, MEMF_CHIP|MEMF_CLEAR)
+    code.relative(0x6700, "allocation_failed")
+    code.words(0x2440, 0x204a, 0x303c, words // 2 - 1)  # A2, A0; D0 = pairs of words - 1
+    code.label("fill")
+    code.words(0x20fc, 0x4040, 0xc0c0)  # MOVE.L #$4040C0C0,(A0)+
+    code.relative(0x51c8, "fill")
+    code.custom(0x096, 0x0001)
+    code.custom(0x09a, 0x0080)
+    code.custom(0x09c, 0x0080)
+    code.words(0x23ca)
+    code.long(0x00dff0a0)  # MOVE.L A2,AUD0LC
+    code.custom(0x0a4, words)
+    code.custom(0x0a6, period)
+    code.custom(0x0a8, 64)
+    code.custom(0x096, 0x8201)
+    code.words(0x7e00 | 0x7f, 0x3a3c, blocks - 1)  # D7 = 127; D5 = blocks - 1
+    code.label("block")
+    code.words(0x3c3c, 500 if yields else 20)  # D6, D4: a bounded wait
+    code.label("outer")
+    if yields:
+        code.words(0x2c4b, 0x4eae, -270)  # WaitTOF
+    code.words(0x383c, 0 if yields else 0xffff)
+    code.label("poll")
+    code.words(0x3039)
+    code.long(0x00dff01e)
+    code.words(0x0240, 0x0080)  # INTREQR & AUD0
+    code.relative(0x6600, "played")
+    code.relative(0x51cc, "poll")
+    code.relative(0x51ce, "outer")
+    code.relative(0x6000, "silence")
+    code.label("played")
+    code.custom(0x09c, 0x0080)
+    code.relative(0x51cd, "block")
+    code.words(0x7e00 | result)
+    code.label("silence")
+    code.custom(0x096, 0x0001)
+    code.custom(0x0a8, 0)
+    code.words(0x2c78, 4, 0x224a, 0x203c)
+    code.long(size)
+    code.words(0x4eae, -210, 0x2007, 0x4e75)  # FreeMem; return D7
+    code.label("allocation_failed")
+    code.words(0x707e, 0x4e75)
+    code.label("graphics")
+    code.data.extend(b"graphics.library\0\0")
+    return code.finish()
+
+
 def main(output):
     output.mkdir(parents=True, exist_ok=True)
     for name, fixture in (("plain", plain), ("identity", identity),
                           ("blitter", blitter), ("copper", copper), ("irq", irq),
                           ("readargs", readargs), ("view", view), ("takeover", takeover),
-                          ("cacheflush", cacheflush), ("lowmemory", lowmemory)):
+                          ("cacheflush", cacheflush), ("lowmemory", lowmemory),
+                          # 1000 Hz for a second; and three blocks of 0.35 seconds
+                          ("sound", lambda: paula(2, 887, 1000, 51)),
+                          ("paula", lambda: paula(2048, 300, 3, 52, True))):
         (output / name).write_bytes(fixture())
 
 

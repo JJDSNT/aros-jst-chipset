@@ -15,6 +15,8 @@ static const struct ChipsetProvider *provider;
 #define chipset_read provider->read
 #define chipset_write provider->write
 #define chipset_frame provider->frame
+#define chipset_sound_rate provider->sound_rate
+#define chipset_sound_read provider->sound_read
 #endif
 
 #define CHECK(expr) do { \
@@ -312,6 +314,54 @@ static void test_frame(void)
     fixture_close(f);
 }
 
+/* A square wave on channel 0: its interrupt, side, number of samples and pitch,
+ * with nothing displayed. */
+static void test_sound(void)
+{
+    static int16_t out[2 * 2048];
+    struct Fixture *f = fixture_open(0x80000u);
+    uint32_t total = 0u, crossings = 0u, frames_ready = 0u;
+    int peak = 0, other = 0, last = 0;
+
+    CHECK(chipset_sound_read(f->chipset, out, 10u) == 0u);
+    CHECK(!chipset_sound_rate(f->chipset, 100u) && !chipset_sound_rate(NULL, 44100u));
+    CHECK(chipset_sound_rate(f->chipset, 44100u));
+    put_word(f, 0x1000u, 0x4040u);
+    put_word(f, 0x1002u, 0xc0c0u);
+    write_reg(f, 0u, 0x0a0u, 0u);
+    write_reg(f, 0u, 0x0a2u, 0x1000u);
+    write_reg(f, 0u, 0x0a4u, 2u);
+    write_reg(f, 0u, 0x0a6u, 887u);         /* 1000 Hz */
+    write_reg(f, 0u, 0x0a8u, 64u);
+    write_reg(f, 0u, 0x09au, 0xc080u);
+    write_reg(f, 0u, 0x096u, 0x8201u);
+    for (uint64_t now = 0u; now < 3546895u;) {
+        now += 227u;
+        CHECK(chipset_sync(f->chipset, now));
+        if (!(chipset_state(f->chipset).events & RIGEL_EVENT_FRAME_READY)) {
+            continue;
+        }
+        ++frames_ready;
+        uint32_t count = chipset_sound_read(f->chipset, out, 2048u);
+        CHECK(count >= 880u && count <= 890u);
+        for (uint32_t i = 0; i < count; ++i) {
+            int level = out[i * 2u];
+            peak = level > peak ? level : peak;
+            other |= out[i * 2u + 1u];
+            crossings += last < 0 && level >= 0;
+            last = level;
+        }
+        total += count;
+    }
+    CHECK(frames_ready >= 49u && total > 43000u && total <= 44100u);
+    CHECK(crossings >= 975u && crossings <= 1000u);
+    CHECK(peak > 5000 && peak < 7000 && other == 0);
+    CHECK(chipset_state(f->chipset).ipl == 4u);
+    write_reg(f, chipset_state(f->chipset).time_cck, 0x09cu, 0x0080u);
+    CHECK(chipset_state(f->chipset).ipl == 0u);
+    fixture_close(f);
+}
+
 static void test_lifecycle(void)
 {
     for (size_t i = 0; i < 16u; ++i) {
@@ -343,7 +393,7 @@ int main(int argc, char **argv)
         {"default", test_default}, {"selection", test_selection},
         {"mmio", test_mmio}, {"irq", test_irq},
         {"blitter", test_blitter}, {"copper", test_copper},
-        {"timing", test_timing}, {"frame", test_frame},
+        {"timing", test_timing}, {"frame", test_frame}, {"sound", test_sound},
         {"lifecycle", test_lifecycle}
     };
     if (argc == 2) {

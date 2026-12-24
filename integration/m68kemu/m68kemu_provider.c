@@ -15,6 +15,8 @@ struct M68KChipsetProvider {
     Chipset *chipset;
     struct M68KEmuContext *host;
     const struct ChipsetFrameSink *sink;
+    ULONG sound_rate;
+    WORD sound[2 * 2048];       /* more than two video frames at 48 kHz */
     UQUAD time_cck;
     ULONG accesses, dma_writes, irq_changes;
     UBYTE cycle_phase, ipl;
@@ -32,7 +34,7 @@ AROS_LH1(ULONG, ChipsetExperimentABI,
     AROS_LIBFUNC_EXIT
 }
 
-/* Receivers of frames, each for the programs its own task runs. The caller
+/* Receivers of pictures and sound, each for the programs its own task runs. The caller
  * keeps the sink until it has removed it, after its program returned. */
 static struct ChipsetFrameSink *sinks;
 
@@ -182,6 +184,13 @@ LONG m68k_provider_select(struct M68KEmuContext *ctx)
         provider_failed(ctx, "explicit provider context could not be created");
         return -1;
     }
+    if (provider->sink != NULL && provider->sink->sound_rate != 0) {
+        provider->sound_rate = provider->sink->sound_rate;
+        if (!provider->connection.provider->sound_rate(provider->chipset, provider->sound_rate)) {
+            provider_failed(ctx, "the requested sound rate is not supported");
+            return -1;
+        }
+    }
     /* This is still a fresh context, before hunks or shadows use the heap.
      * Keep CPU AllocMem(MEMF_CHIP) and the selected DMA window coherent. */
     struct M68KHeapRegion *chip = &ctx->rgn[RGN_CHIP];
@@ -239,6 +248,28 @@ BOOL m68k_provider_write(struct M68KEmuContext *ctx, ULONG addr, UBYTE size, ULO
     return TRUE;
 }
 
+/* One video frame's picture and sound. FALSE when the program must end. */
+static BOOL hand_over(struct M68KChipsetProvider *provider)
+{
+    const struct ChipsetProvider *ops = provider->connection.provider;
+    const struct ChipsetFrameSink *sink = provider->sink;
+    struct ChipsetFrame frame;
+    struct ChipsetOutput output = {
+        .time_cck = provider->time_cck,
+        .frame = ops->frame(provider->chipset, &frame) ? &frame : NULL,
+        .sound = provider->sound
+    };
+    if (provider->sound_rate != 0)
+        output.sound_frames = ops->sound_read(provider->chipset, provider->sound,
+            sizeof(provider->sound) / (2 * sizeof(provider->sound[0])));
+    if (!sink->output(sink->opaque, &output))
+        return FALSE;
+    if (provider->sound_rate != 0 && sink->sound_rate != provider->sound_rate &&
+        sink->sound_rate != 0 && ops->sound_rate(provider->chipset, sink->sound_rate))
+        provider->sound_rate = sink->sound_rate;
+    return TRUE;
+}
+
 void m68k_provider_cycles(struct M68KEmuContext *ctx, UQUAD cpu_cycles)
 {
     struct M68KChipsetProvider *provider = ctx->chipset_provider;
@@ -269,9 +300,7 @@ void m68k_provider_cycles(struct M68KEmuContext *ctx, UQUAD cpu_cycles)
         provider->time_cck = next;
         if (provider->sink != NULL &&
             (provider->connection.provider->state(provider->chipset).events & RIGEL_EVENT_FRAME_READY)) {
-            struct ChipsetFrame frame;
-            if (provider->connection.provider->frame(provider->chipset, &frame) &&
-                !provider->sink->frame(provider->sink->opaque, &frame)) {
+            if (!hand_over(provider)) {
                 m68k_log(ctx, "chipset: the receiver of the frames ended the program");
                 m68k_program_stop(ctx, FALSE);
                 return;
@@ -291,6 +320,9 @@ void m68k_provider_start(struct M68KEmuContext *ctx)
 {
     m68k_provider_write(ctx, 0x00dff096u, 2u, 0x8240u);
     m68k_provider_write(ctx, 0x00dff09au, 2u, 0xe008u);
+    /* The power LED is bright, which also turns the audio filter on. */
+    m68k_provider_write(ctx, 0x00bfe201u, 1u, 0x03u);
+    m68k_provider_write(ctx, 0x00bfe001u, 1u, 0x00u);
 }
 
 void m68k_provider_close(struct M68KEmuContext *ctx)

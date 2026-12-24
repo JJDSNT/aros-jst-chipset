@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / ".work"
 BUILD = ROOT / ".work/native"
 RUNS = ROOT / ".work/runs"
-SCENARIOS = ("default", "selection", "mmio", "irq", "blitter", "copper", "timing", "frame", "lifecycle")
+SCENARIOS = ("default", "selection", "mmio", "irq", "blitter", "copper", "timing", "frame", "sound", "lifecycle")
 # What the build and guests use from a pair; any AROS revision providing it may be tried.
 PAIR_FILES = ("bin/x86_64-aros-gcc", "bin/x86_64-aros-g++", "bin/x86_64-aros-ar", "bin/x86_64-aros-ranlib",
               "guest/Developer/lib/libautoinit.a", "guest/boot/linux/AROSBootstrap",
@@ -135,7 +135,7 @@ def cases(variant, m68kemu=False):
         return [("C:ChipsetRun C:JST StateOfTheArt.Slave TEST", "sota-test", "Test mode, exiting"),
                 ("C:ChipsetRun WINDOW C:JST StateOfTheArt.Slave TEST", "sota-test-window", "Test mode, exiting")]
     if variant == "reference":
-        return [activation("disabled", "before"), emulated("default"), emulated("view-default"), activation("disabled", "after")]
+        return [activation("disabled", "before"), emulated("default"), emulated("view-default"), emulated("paula"), activation("disabled", "after")]
     commands = [activation("disabled", "before"), activation("invalid")]
     if variant == "absent":
         commands += [activation("missing"), activation("disabled", "after")]
@@ -154,8 +154,10 @@ def cases(variant, m68kemu=False):
         commands += [emulated("default"), emulated("view-default"), emulated("invalid"), emulated("arguments")]
         if variant in ("absent", "incompatible"):
             commands.append(emulated("missing" if variant == "absent" else "incompatible"))
+            commands.append(("C:chipset-sound-tests missing", "sound-missing", "SOUND PASS"))
         else:
-            commands += [emulated("selected"), ("C:chipset-window-tests", "window", "WINDOW PASS"), emulated("view"), emulated("engine"), emulated("default", "default-after")]
+            commands += [emulated("selected"), ("C:chipset-window-tests", "window", "WINDOW PASS"),
+                         ("C:chipset-sound-tests", "sound", "SOUND PASS"), emulated("sound"), emulated("paula"), emulated("view"), emulated("engine"), emulated("default", "default-after")]
     return commands
 
 
@@ -221,6 +223,18 @@ def boot(guest, output, commands, watch=False):
     return results
 
 
+def silence(guest, variant):
+    """Leave AHI only its silent mode, which keeps time without a sound card. With
+    no mode at all it falls back to that one itself, if it is in Storage."""
+    modes = guest / "Devs/AudioModes"
+    for mode in modes.iterdir():
+        mode.unlink()
+    if variant == "incompatible":
+        (guest / "Storage/AudioModes/VOID").unlink()
+    elif variant != "absent":
+        shutil.copy2(guest / "Storage/AudioModes/VOID", modes / "VOID")
+
+
 def guest_worker(run_dir, variant):
     manifest = json.loads((run_dir / "manifest.json").read_text())
     pair, stage = Path(manifest["pair"]), Path(manifest["stage"])
@@ -252,6 +266,8 @@ def guest_worker(run_dir, variant):
             # Hide any future library in the reference lower layer, without
             # altering that layer. Today the reference has none.
             (guest / "Libs/chipset.library").unlink(missing_ok=True)
+        if m68kemu and not variant.startswith("demo"):
+            silence(guest, variant)
         results = boot(guest, output, cases(variant, m68kemu), manifest.get("watch", False))
         if not variant.startswith("demo"):
             before = (output / "activation-before.log").read_text()

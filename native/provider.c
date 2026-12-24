@@ -11,7 +11,9 @@ static const struct ChipsetProvider provider = {
     .sync = chipset_sync,
     .read = chipset_read,
     .write = chipset_write,
-    .frame = chipset_frame
+    .frame = chipset_frame,
+    .sound_rate = chipset_sound_rate,
+    .sound_read = chipset_sound_read
 };
 
 APTR ChipsetGetInterface(ULONG abi, ULONG size)

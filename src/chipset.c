@@ -174,6 +174,20 @@ bool chipset_frame(const Chipset *chipset, struct ChipsetFrame *frame)
     return true;
 }
 
+bool chipset_sound_rate(Chipset *chipset, uint32_t rate_hz)
+{
+    return chipset != NULL && chipset->rigel != NULL &&
+        rigel_audio_set_rate(chipset->rigel, rate_hz);
+}
+
+uint32_t chipset_sound_read(Chipset *chipset, int16_t *out, uint32_t max_frames)
+{
+    if (chipset == NULL || chipset->rigel == NULL) {
+        return 0u;
+    }
+    return rigel_audio_read(chipset->rigel, out, max_frames);
+}
+
 static enum ChipsetAccess access_result(rigel_mmio_result_t result)
 {
     switch (result) {

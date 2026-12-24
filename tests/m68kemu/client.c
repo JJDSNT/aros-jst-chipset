@@ -7,6 +7,8 @@
 #include <graphics/gfxbase.h>
 #include <stdio.h>
 #include <string.h>
+#include <aros/libcall.h>
+#include "chipset_frames.h"
 
 struct Library *M68KEmuBase;
 
@@ -82,6 +84,58 @@ static BOOL takeover(BOOL selected)
     return ok;
 }
 
+/* What a receiver is given while a program plays 1000 Hz on the left. */
+static struct {
+    struct ChipsetFrameSink sink;
+    uint64_t time_cck, expected;    /* expected: hundredths of a sample */
+    ULONG outputs, samples, crossings, backwards, right;
+    int peak, last;
+} heard;
+
+static BOOL listen(void *opaque, const struct ChipsetOutput *output)
+{
+    (void)opaque;
+    heard.outputs++;
+    heard.backwards += output->time_cck <= heard.time_cck;
+    heard.expected += (output->time_cck - heard.time_cck) * heard.sink.sound_rate / 35469;
+    heard.time_cck = output->time_cck;
+    heard.samples += output->sound_frames;
+    for (ULONG i = 0; i < output->sound_frames; i++) {
+        int level = output->sound[i * 2];
+        heard.crossings += heard.last < 0 && level >= 0;
+        heard.last = level;
+        if (level > heard.peak)
+            heard.peak = level;
+        heard.right |= output->sound[i * 2 + 1] != 0;
+    }
+    heard.sink.sound_rate = heard.outputs % 2 ? 44200 : 44000;
+    return TRUE;
+}
+
+static BOOL sound(ULONG rate)
+{
+    memset(&heard, 0, sizeof(heard));
+    heard.sink.task = FindTask(NULL);
+    heard.sink.output = listen;
+    heard.sink.sound_rate = rate;
+    AROS_LC2(ULONG, ChipsetExperimentFrames,
+        AROS_LCA(APTR, &heard.sink, A0), AROS_LCA(ULONG, TRUE, D0),
+        struct Library *, M68KEmuBase, 8, M68kemu);
+    BOOL ran = execute("sound", rate == 1 ? -1 : 51, 0, FALSE);
+    AROS_LC2(ULONG, ChipsetExperimentFrames,
+        AROS_LCA(APTR, &heard.sink, A0), AROS_LCA(ULONG, FALSE, D0),
+        struct Library *, M68KEmuBase, 8, M68kemu);
+    printf("M68K SOUND outputs=%lu samples=%lu expected=%lu crossings=%lu peak=%d right=%lu\n",
+        (unsigned long)heard.outputs, (unsigned long)heard.samples, (unsigned long)(heard.expected / 100),
+        (unsigned long)heard.crossings, heard.peak, (unsigned long)heard.right);
+    if (rate <= 1)
+        return ran && heard.samples == 0 && (rate == 0) == (heard.outputs > 0);
+    LONG missing = (LONG)(heard.expected / 100) - (LONG)heard.samples;
+    return ran && heard.backwards == 0 && heard.outputs >= 49 && missing >= -4 && missing <= 4 &&
+        heard.crossings >= 970 && heard.crossings <= 1002 && heard.right == 0 &&
+        heard.peak > 5000 && heard.peak < 7000;
+}
+
 int main(int argc, char **argv)
 {
     if (argc != 2)
@@ -117,6 +171,11 @@ int main(int argc, char **argv)
         /* Step 103: ActiView does not follow LoadView(NULL). This records what
          * m68kemu does by itself; the reference guest must agree. */
         ok = execute("view", 103, 0, FALSE) && takeover(FALSE);
+    } else if (strcmp(mode, "sound") == 0) {
+        ok = choose("rigel") && sound(44100) && sound(0) && sound(1);
+    } else if (strcmp(mode, "paula") == 0) {
+        /* m68kemu's own bridge to audio.device. The reference must agree. */
+        ok = execute("paula", 52, 0, FALSE);
     } else if (strcmp(mode, "arguments") == 0) {
         ok = arguments65();
     } else if (strcmp(mode, "missing") == 0 || strcmp(mode, "incompatible") == 0) {

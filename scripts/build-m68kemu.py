@@ -96,16 +96,22 @@ def main():
     clients = ROOT / ".work/native/stage-m68k-clients"
     (clients / "C").mkdir(parents=True, exist_ok=True)
     run(c_compiler, "-O2", "-std=gnu11", "-fno-pic", "-fno-pie", "-Wa,-mrelax-relocations=no",
-        "-Wall", "-Wextra", "-Werror", ROOT / "tests/m68kemu/client.c",
+        "-Wall", "-Wextra", "-Werror", "-I", ROOT / "include", "-I", ROOT / "native",
+        "-I", ROOT / ".work/rigel/include", ROOT / "tests/m68kemu/client.c",
         "-o", clients / "C/chipset-m68kemu-tests")
     run(c_compiler, "-O2", "-std=gnu11", "-fno-pic", "-fno-pie", "-Wa,-mrelax-relocations=no",
         "-Wall", "-Wextra", "-Werror", "-I", ROOT / "include", "-I", ROOT / ".work/rigel/include",
         ROOT / "native/chipset_run.c", ROOT / "native/chipset_window.c",
+        ROOT / "native/chipset_sound.c", ROOT / "native/chipset_sound_queue.c",
         "-o", clients / "C/ChipsetRun")
     run(c_compiler, "-O2", "-std=gnu11", "-fno-pic", "-fno-pie", "-Wa,-mrelax-relocations=no",
         "-Wall", "-Wextra", "-Werror", "-I", ROOT / "include", "-I", ROOT / "native",
         "-I", ROOT / ".work/rigel/include", ROOT / "tests/native/test_window.c",
         ROOT / "native/chipset_window.c", "-o", clients / "C/chipset-window-tests")
+    run(c_compiler, "-O2", "-std=gnu11", "-fno-pic", "-fno-pie", "-Wa,-mrelax-relocations=no",
+        "-Wall", "-Wextra", "-Werror", "-I", ROOT / "native", ROOT / "tests/native/test_sound.c",
+        ROOT / "native/chipset_sound.c", ROOT / "native/chipset_sound_queue.c",
+        "-o", clients / "C/chipset-sound-tests")
     run(sys.executable, ROOT / "tests/m68kemu/fixtures.py", clients / "Fixtures")
     print(f"Private module: {output}", flush=True)
 
