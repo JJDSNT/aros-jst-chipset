@@ -152,7 +152,10 @@ every example.
 
 ## Questions for the owner
 
-1. Is `chipset.library` the public name? It is short, and could be taken for the real hardware.
-2. Should registers be written by offset, as here, or through a `struct Custom` in memory? Offsets
-   are proposed: a write must have its effect at once, which plain memory cannot give.
-3. Is 512 KiB the right size when none is given? It works with both models.
+Nothing is made public before these are answered. The recommendation is ours, the decision is not.
+
+| | Question | Recommended | The alternative, and its price |
+| --- | --- | --- | --- |
+| 1 | Is `chipset.library` the public name? | **Yes**, with "emulated Amiga chipset" in its version string and in the first line of its Autodocs. It is in use, short, and names what a program gets | A name such as `vchipset.library` cannot be taken for the real hardware, but changes the m68kemu patch, paths and tests. It is cheap now and impossible after version 1 |
+| 2 | Registers by offset, or a `struct Custom` in memory? | **By offset.** A write takes effect at once, in order and at a known time, on every processor. The names of `hardware/custom.h` still serve, through `offsetof()` | A structure would look like Amiga code, but plain memory notices no writes. It would need a call after each change, or memory protection, which AROS does not offer everywhere |
+| 3 | 512 KiB of Chip RAM when none is requested? | **Yes, for native programs**: valid for OCS and ECS, and small | 1 MiB is what `ChipsetRun` uses for JST, and it would go on asking for it explicitly. As a default it would make OCS without a size an error |
