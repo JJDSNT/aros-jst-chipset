@@ -17,6 +17,7 @@ struct M68KChipsetProvider {
     struct ChipsetFrameSink *sink;
     ULONG sound_rate;
     WORD sound[2 * 2048];       /* more than two video frames at 48 kHz */
+    struct ChipsetSerialWord serial[1024];  /* all that the chipset keeps */
     struct ChipsetState state;  /* after the last operation */
     UQUAD time_cck;
     ULONG accesses, dma_writes, irq_changes;
@@ -277,6 +278,10 @@ static BOOL hand_over(struct M68KEmuContext *ctx, struct M68KChipsetProvider *pr
     if (provider->sound_rate != 0)
         output.sound_frames = ops->sound_read(provider->chipset, provider->sound,
             sizeof(provider->sound) / (2 * sizeof(provider->sound[0])));
+    output.serial = provider->serial;
+    output.serial_words = ops->serial_read(provider->chipset, provider->serial,
+        sizeof(provider->serial) / sizeof(provider->serial[0]));
+    output.serial_lost = ops->serial_lost(provider->chipset);
     if (!sink->output(sink->opaque, &output))
         return FALSE;
     if (provider->sound_rate != 0 && sink->sound_rate != provider->sound_rate &&

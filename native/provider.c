@@ -14,6 +14,9 @@ static const struct ChipsetProvider provider = {
     .frame = chipset_frame,
     .sound_rate = chipset_sound_rate,
     .sound_read = chipset_sound_read,
+    .serial_read = chipset_serial_read,
+    .serial_lost = chipset_serial_lost,
+    .serial_write = chipset_serial_write,
     .key = chipset_key
 };
 

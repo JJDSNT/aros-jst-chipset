@@ -97,6 +97,22 @@ bool chipset_sound_rate(Chipset *chipset, uint32_t rate_hz);
  * dropping the oldest: read at least once for each video frame. */
 uint32_t chipset_sound_read(Chipset *chipset, int16_t *out, uint32_t max_frames);
 
+/* The serial port as words with the time at which their last bit was sent. A word is as
+ * the program wrote it to SERDAT: the data, then the stop bits. */
+struct ChipsetSerialWord {
+    uint64_t time_cck;
+    uint16_t word;
+    uint8_t bits;           /* bit times it took, with the start bit */
+};
+/* Moves up to max_words sent words to out and returns how many. The core keeps 1024;
+ * chipset_serial_lost() counts those lost since the reset. Reading once for each video
+ * frame is enough up to about 500000 baud. */
+uint32_t chipset_serial_read(Chipset *chipset, struct ChipsetSerialWord *out, uint32_t max_words);
+uint32_t chipset_serial_lost(const Chipset *chipset);
+/* Sends words of 8 or 9 data bits to the program, at the rate it has set in SERPER;
+ * this changes the next deadline. Returns how many were taken; 256 may wait. */
+uint32_t chipset_serial_write(Chipset *chipset, const uint16_t *words, uint32_t count);
+
 /* A key of the emulated keyboard, by its raw code (0 to 0x77), went down or up.
  * Report a held key once. The program receives the codes in this order over the
  * keyboard's serial line, each after it has acknowledged the one before; this

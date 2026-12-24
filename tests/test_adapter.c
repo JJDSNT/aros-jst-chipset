@@ -18,6 +18,9 @@ static const struct ChipsetProvider *provider;
 #define chipset_sound_rate provider->sound_rate
 #define chipset_sound_read provider->sound_read
 #define chipset_key provider->key
+#define chipset_serial_read provider->serial_read
+#define chipset_serial_lost provider->serial_lost
+#define chipset_serial_write provider->serial_write
 #endif
 
 #define CHECK(expr) do { \
@@ -396,6 +399,39 @@ static void test_keyboard(void)
     fixture_close(f);
 }
 
+/* Out at 31250 baud with exact times, and in with an interrupt for each word. */
+static void test_serial(void)
+{
+    static const uint16_t in[] = {0x90u, 0x40u};
+    struct ChipsetSerialWord words[80];
+    struct Fixture *f = fixture_open(0x80000u);
+    uint64_t now = 0u;
+
+    CHECK(chipset_serial_read(NULL, words, 1u) == 0u && chipset_serial_write(NULL, in, 1u) == 0u);
+    write_reg(f, 0u, 0x032u, 112u);
+    for (uint32_t i = 0; i < 70u; ++i, now += 1130u) {
+        write_reg(f, now, 0x030u, (uint16_t)(0x100u | i));
+    }
+    CHECK(chipset_sync(f->chipset, now));
+    CHECK(chipset_serial_read(f->chipset, words, 80u) == 70u);
+    for (uint32_t i = 0; i < 70u; ++i) {
+        CHECK(words[i].word == (0x100u | i) && words[i].bits == 10u);
+        CHECK(words[i].time_cck == (i + 1u) * 1130u);
+    }
+    CHECK(chipset_serial_lost(f->chipset) == 0u);
+    write_reg(f, now, 0x09cu, 0x7fffu);
+    write_reg(f, now, 0x09au, 0xc800u);
+    CHECK(chipset_serial_write(f->chipset, in, 2u) == 2u);
+    for (uint32_t i = 0; i < 2u; ++i) {
+        CHECK(chipset_state(f->chipset).ipl == 0u);
+        CHECK(chipset_sync(f->chipset, now += 1129u) && chipset_state(f->chipset).ipl == 0u);
+        CHECK(chipset_sync(f->chipset, now += 1u) && chipset_state(f->chipset).ipl == 5u);
+        CHECK((read_reg(f, now, 0x018u) & 0xc3ffu) == (0x4100u | in[i]));
+        write_reg(f, now, 0x09cu, 0x0800u);
+    }
+    fixture_close(f);
+}
+
 static void test_lifecycle(void)
 {
     for (size_t i = 0; i < 16u; ++i) {
@@ -428,7 +464,7 @@ int main(int argc, char **argv)
         {"mmio", test_mmio}, {"irq", test_irq},
         {"blitter", test_blitter}, {"copper", test_copper},
         {"timing", test_timing}, {"frame", test_frame}, {"sound", test_sound},
-        {"keyboard", test_keyboard},
+        {"keyboard", test_keyboard}, {"serial", test_serial},
         {"lifecycle", test_lifecycle}
     };
     if (argc == 2) {

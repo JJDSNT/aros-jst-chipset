@@ -13,6 +13,8 @@ struct ChipsetOutput {
     const struct ChipsetFrame *frame;   /* NULL when nothing is displayed */
     const int16_t *sound;               /* pairs, left then right */
     uint32_t sound_frames;              /* the sound that ends at time_cck */
+    const struct ChipsetSerialWord *serial; /* sent since the last output */
+    uint32_t serial_words, serial_lost;     /* lost: since the program started */
 };
 
 struct ChipsetFrameSink {
@@ -32,7 +34,7 @@ struct ChipsetFrameSink {
 };
 
 /* m68kemu.library's private vectors: 7 names the version, 8 takes a sink. */
-#define CHIPSET_EXPERIMENT_VERSION 4u
-#define CHIPSET_EXPERIMENT_MAGIC   0x43535004u
+#define CHIPSET_EXPERIMENT_VERSION 5u
+#define CHIPSET_EXPERIMENT_MAGIC   0x43535005u
 
 #endif

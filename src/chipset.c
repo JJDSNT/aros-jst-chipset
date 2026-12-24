@@ -190,6 +190,37 @@ uint32_t chipset_sound_read(Chipset *chipset, int16_t *out, uint32_t max_frames)
     return rigel_audio_read(chipset->rigel, out, max_frames);
 }
 
+uint32_t chipset_serial_read(Chipset *chipset, struct ChipsetSerialWord *out, uint32_t max_words)
+{
+    rigel_serial_word_t words[64];
+    uint32_t total = 0u, count;
+
+    if (chipset == NULL || chipset->rigel == NULL || out == NULL) {
+        return 0u;
+    }
+    do {
+        count = max_words - total < 64u ? max_words - total : 64u;
+        count = rigel_serial_read_tx(chipset->rigel, words, count);
+        for (uint32_t i = 0; i < count; ++i, ++total) {
+            out[total].time_cck = words[i].time;
+            out[total].word = words[i].word;
+            out[total].bits = words[i].bits;
+        }
+    } while (count != 0u);
+    return total;
+}
+
+uint32_t chipset_serial_lost(const Chipset *chipset)
+{
+    return chipset == NULL || chipset->rigel == NULL ? 0u : rigel_serial_tx_lost(chipset->rigel);
+}
+
+uint32_t chipset_serial_write(Chipset *chipset, const uint16_t *words, uint32_t count)
+{
+    return chipset == NULL || chipset->rigel == NULL ? 0u :
+        rigel_serial_write_rx(chipset->rigel, words, count);
+}
+
 bool chipset_key(Chipset *chipset, uint8_t code, bool pressed)
 {
     return chipset != NULL && chipset->rigel != NULL && code <= 0x77u &&

@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / ".work"
 BUILD = ROOT / ".work/native"
 RUNS = ROOT / ".work/runs"
-SCENARIOS = ("default", "selection", "mmio", "irq", "blitter", "copper", "timing", "frame", "sound", "keyboard", "lifecycle")
+SCENARIOS = ("default", "selection", "mmio", "irq", "blitter", "copper", "timing", "frame", "sound", "keyboard", "serial", "lifecycle")
 # What the build and guests use from a pair; any AROS revision providing it may be tried.
 PAIR_FILES = ("bin/x86_64-aros-gcc", "bin/x86_64-aros-g++", "bin/x86_64-aros-ar", "bin/x86_64-aros-ranlib",
               "guest/Developer/lib/libautoinit.a", "guest/boot/linux/AROSBootstrap",
