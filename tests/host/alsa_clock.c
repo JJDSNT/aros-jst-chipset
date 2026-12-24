@@ -7,7 +7,8 @@
  * "closed" have the processor's counter and CLOCK_MONOTONIC_RAW.
  * With ALSA_CLOCK_HEARD, a file of that name appears with the first sample that is
  * not silence: the program has loaded and begun to play.
- * ALSA_CLOCK_PPM makes the card run fast or slow. */
+ * ALSA_CLOCK_PPM makes the card run fast or slow. With ALSA_CLOCK_STEP it takes that many
+ * samples at once instead of one by one, as sound servers do. */
 #include <alsa/asoundlib.h>
 #include <alsa/pcm_external.h>
 #include <stdio.h>
@@ -25,7 +26,7 @@ struct clock_card {
     snd_pcm_ioplug_t io;
     FILE *samples, *events;
     double rate_error, started;     /* CLOCK_MONOTONIC seconds */
-    snd_pcm_uframes_t recorded, written;
+    snd_pcm_uframes_t recorded, written, step;
     int running, heard;
 };
 
@@ -82,7 +83,7 @@ static snd_pcm_sframes_t card_pointer(snd_pcm_ioplug_t *io)
         card->running = 0;
         return -EPIPE;
     }
-    return played % io->buffer_size;
+    return played / card->step * card->step % io->buffer_size;
 }
 
 static snd_pcm_sframes_t card_transfer(snd_pcm_ioplug_t *io, const snd_pcm_channel_area_t *areas,
@@ -139,6 +140,8 @@ SND_PCM_PLUGIN_DEFINE_FUNC(clockcard)
         return -EIO;
     card->recorded = (snd_pcm_uframes_t)(ftell(card->samples) / 4);
     card->rate_error = 1 + (error != NULL ? atof(error) : 0) / 1e6;
+    const char *step = getenv("ALSA_CLOCK_STEP");
+    card->step = step != NULL && atoi(step) > 0 ? (snd_pcm_uframes_t)atoi(step) : 1;
     card->io.version = SND_PCM_IOPLUG_VERSION;
     card->io.name = "clock";
     card->io.callback = &callbacks;

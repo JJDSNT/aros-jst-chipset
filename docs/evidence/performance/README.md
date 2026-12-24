@@ -130,6 +130,9 @@ then used up before ChipsetRun can send the next. The test card makes room evenl
 apart, and there was no gap. So this is about how the reserve is divided between ChipsetRun and AHI, not
 about speed or the size of the reserve.
 
+Reproduced without the real output: the test card with `ALSA_CLOCK_STEP=1024`, which takes 1,024 samples at once, gives 22
+gaps in 8 s, and none without it. [Sound buffering](../../sound-buffering.md) has the exact cause and the alternatives.
+
 **Compromised run.** The owner's 60 s of the demo on the same day (188 gaps, 14,060 ms behind) ran beside a
 forgotten AROS of an interrupted profile, which used a whole processor. It counts for nothing. The 40 s
 above are its repetition on a quiet machine.
