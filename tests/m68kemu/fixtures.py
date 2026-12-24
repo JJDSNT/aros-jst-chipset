@@ -560,6 +560,100 @@ def midi():
     return code.finish()
 
 
+def general_midi():
+    """A General MIDI player: what each video frame sends, and Paula's volume. First
+    A4 on a flute, A5 on a trumpet and A2 on a bass; then 24 wood blocks, each together
+    with a beep of Paula's on the left and a yellow screen; then a short tune. Returns 55.
+    scripts/check-synth.py listens."""
+    frames = {}
+
+    def at(frame, *message, volume=None):
+        entry = frames.setdefault(frame, [None, b""])
+        entry[0] = volume if volume is not None else entry[0]
+        entry[1] += bytes(message)
+
+    def note(frame, length, channel, key, velocity=70):
+        at(frame, 0x90 | channel, key, velocity)
+        at(frame + length, 0x80 | channel, key, 0)
+
+    at(0, 0xf0, 0x7e, 0x7f, 0x09, 0x01, 0xf7)  # General MIDI on
+    for channel, program in enumerate((73, 56, 32, 0)):
+        at(5, 0xc0 | channel, program)
+    for i, key in enumerate((69, 81, 45)):
+        note(50 + 60 * i, 50, i, key)
+    for i in range(24):  # 23 frames apart: not a multiple of the synthesizer's blocks
+        start = 250 + 23 * i
+        note(start, 5, 9, 76, 50)
+        at(start, volume=32)
+        at(start + 3, volume=0)
+    start = 850
+    for bar, chord in enumerate(((60, 64, 67), (57, 60, 64), (53, 57, 60), (55, 59, 62))):
+        note(start + 48 * bar, 44, 2, chord[0] - 24)
+        for i in range(8):
+            note(start + 48 * bar + 6 * i, 5, 3, chord[i % 3] + 12 * (i // 3 % 2), 55)
+            note(start + 48 * bar + 6 * i, 2, 9, 36 if i % 4 == 0 else 42, 55)
+    note(start + 192, 60, 3, 72)
+    last = max(frames) + 50
+    data = bytearray()
+    for frame in range(last + 1):
+        volume, message = frames.get(frame, (None, b""))
+        data += bytes([0xff if volume is None else volume, len(message)]) + message
+    data += b"\xfe\0"
+
+    code = Code()
+    allocate(code)
+    code.words(0x24bc, 0x4040, 0xc0c0)
+    code.custom(0x09a, 0x7fff)
+    code.custom(0x096, 0x000f)
+    code.words(0x23ca)
+    code.long(0x00dff0a0)
+    code.custom(0x0a4, 2)
+    code.custom(0x0a6, 887)  # 1000 Hz
+    code.custom(0x0a8, 0)
+    code.custom(0x032, 112)
+    code.custom(0x08e, 0x2c81)
+    code.custom(0x090, 0x2cc1)
+    code.custom(0x100, 0x0200)
+    code.custom(0x180, 0)
+    code.custom(0x096, 0x8201)
+    code.relative(0x47fa, "music")  # A3
+    code.label("frame")
+    code.custom(0x09c, 0x0020)
+    code.label("wait")
+    code.words(0x3039)
+    code.long(0x00dff01e)
+    code.words(0x0240, 0x0020)
+    code.relative(0x6700, "wait")
+    code.words(0x7000, 0x101b, 0x0c00, 0x00fe)  # MOVEQ #0,D0; MOVE.B (A3)+,D0; CMPI.B #$FE,D0
+    code.relative(0x6700, "end")
+    code.words(0x0c00, 0x00ff)
+    code.relative(0x6700, "same")
+    code.words(0x33c0)
+    code.long(0x00dff0a8)
+    code.words(0xc0fc, 127, 0x33c0)  # MULU #127,D0: volume 32 is yellow, 0 is black
+    code.long(0x00dff180)
+    code.label("same")
+    code.words(0x7e00, 0x1e1b)  # D7 = bytes to send
+    code.relative(0x6700, "frame")
+    code.words(0x5347)  # SUBQ.W #1,D7
+    code.label("send")
+    code.words(0x3039)
+    code.long(0x00dff018)
+    code.words(0x0800, 13)
+    code.relative(0x6700, "send")
+    code.words(0x303c, 0x0100, 0x101b, 0x33c0)
+    code.long(0x00dff030)
+    code.relative(0x51cf, "send")
+    code.relative(0x6000, "frame")
+    code.label("end")
+    code.custom(0x096, 0x000f)
+    code.words(0x7e37)
+    cleanup(code)
+    code.label("music")
+    code.data.extend(data + bytes(len(data) & 1))
+    return code.finish()
+
+
 def beacon():
     """A white screen and a tone together, a tenth of every second. Runs until
     stopped. The right side has a steady tone, where any gap can be heard.
@@ -608,7 +702,7 @@ def main(output):
                           ("cacheflush", cacheflush), ("lowmemory", lowmemory),
                           # 1000 Hz for a second; and three blocks of 0.35 seconds
                           ("sound", lambda: paula(2, 887, 1000, 51)),
-                          ("beacon", beacon), ("keyboard", keyboard), ("midi", midi),
+                          ("beacon", beacon), ("keyboard", keyboard), ("midi", midi), ("general-midi", general_midi),
                           ("paula", lambda: paula(2048, 300, 3, 52, True))):
         (output / name).write_bytes(fixture())
 

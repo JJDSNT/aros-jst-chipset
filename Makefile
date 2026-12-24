@@ -1,7 +1,7 @@
 # Standalone entry point: works from a plain clone. Inside an AROS source tree,
 # mmakefile.src builds the same library with AROS's own build system.
 .DEFAULT_GOAL := help
-.PHONY: help doctor test setup library check-aros demo playback watch patch-aros clean
+.PHONY: help doctor test setup library check-aros demo playback watch check-synth listen patch-aros clean
 
 CHECK_AROS = python3 scripts/check-aros.py $(ARGS)
 
@@ -16,13 +16,15 @@ help:
 	@echo "make check-aros   library, plus tests inside AROS"
 	@echo "make demo         check-aros, plus JST loading State of the Art (TEST mode)"
 	@echo "make playback     attempt the full demo without a display, for a limited time"
+	@echo "make check-synth  a 68k program's MIDI through MIDIHub Synth, beside Paula; recorded and checked"
+	@echo "make listen       the same in a window and on your own sound output"
 	@echo "make watch        run the full demo on your display until you close its window"
 	@echo
 	@echo "In an AROS source tree:"
 	@echo "make patch-aros AROS_SOURCE=dir          add the provider to its rom/m68kemu"
 	@echo
 	@echo "make clean        remove builds; keep downloads and test logs"
-	@echo "ARGS= passes extra options (test: to CMake; others: to scripts/check-aros.py)"
+	@echo "ARGS= passes extra options (test: to CMake; others: to the script)"
 
 doctor:
 	@sh scripts/doctor.sh
@@ -47,6 +49,12 @@ playback:
 
 watch:
 	$(CHECK_AROS) --watch
+
+check-synth:
+	python3 scripts/check-synth.py $(ARGS)
+
+listen:
+	python3 scripts/check-synth.py --listen $(ARGS)
 
 patch-aros:
 	@test -n "$(AROS_SOURCE)" || { echo "Usage: make patch-aros AROS_SOURCE=dir" >&2; exit 2; }

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Fetch pinned public sources into .work/. Usage: fetch-sources.sh rigel|aros
+# Fetch pinned public sources into .work/. Usage: fetch-sources.sh rigel|aros|midihub
 set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 work="$root/.work"
@@ -46,8 +46,18 @@ case "${1:-}" in
             echo "$revision" > "$work/tools/genmodule.rev"
         fi
         ;;
+    midihub)
+        # Only for scripts/check-synth.py: the synthesizer, its engine and a General MIDI bank.
+        source="$work/midihub"
+        checkout https://github.com/JJDSNT/aros-midihub.git "$(cat "$root/deps/midihub.rev")" "$source" \
+            src include ports/aros
+        checkout https://github.com/schellingb/TinySoundFont.git \
+            "$(git -C "$source" rev-parse HEAD:third_party/TinySoundFont)" "$source/third_party/TinySoundFont"
+        checkout https://github.com/mrbumpy409/GeneralUser-GS.git \
+            "$(git -C "$source" rev-parse HEAD:soundfonts/GeneralUser-GS)" "$source/soundfonts/GeneralUser-GS" documentation
+        ;;
     *)
-        echo "Usage: $0 rigel|aros" >&2
+        echo "Usage: $0 rigel|aros|midihub" >&2
         exit 2
         ;;
 esac

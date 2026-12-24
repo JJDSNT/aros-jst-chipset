@@ -123,6 +123,8 @@ def main():
         ROOT / "native/chipset_midi_stream.c", "-o", clients / "C/chipset-midi-tests")
     run(c_compiler, "-O2", "-std=gnu11", "-fno-pic", "-fno-pie", "-Wa,-mrelax-relocations=no",
         "-Wall", "-Wextra", "-Werror", ROOT / "tests/native/press_key.c", "-o", clients / "C/chipset-press-key")
+    run(c_compiler, "-O2", "-std=gnu11", "-fno-pic", "-fno-pie", "-Wa,-mrelax-relocations=no",
+        "-Wall", "-Wextra", "-Werror", ROOT / "tests/native/synth_play.c", "-o", clients / "C/chipset-synth-play")
     run(sys.executable, ROOT / "tests/m68kemu/fixtures.py", clients / "Fixtures")
     print(f"Private module: {output}", flush=True)
 
