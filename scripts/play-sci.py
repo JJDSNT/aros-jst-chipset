@@ -3,9 +3,10 @@
 
 The game itself is not run. Its songs are read from resource.map and resource.001, the
 parts meant for a Roland MT-32 are put into a 68k program, and that program sends them
-through SERDAT, ChipsetRun and CAMD to MIDIHub Synth. Nothing is translated: a song written for
+through SERDAT, ChipsetRun and CAMD to MIDIHub Synth. Nothing here is translated: a song written for
 the MT-32 has the MT-32's instrument numbers, which a General MIDI SoundFont reads as other
-instruments. The game's own MT-32 timbres (patch 1) are not sent.
+instruments. With --convert they are sent after the game's own MT-32 sounds, still unchanged, to MIDIHub's converter,
+an ordinary CAMD program that ChipsetRun and Rigel know nothing about.
 
 Tried with Betrayed Alliance, Book 1 (https://github.com/Slattstudio/BetrayedAllianceBook1).
 No game file is part of this repository.
@@ -20,8 +21,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 FRAMES = 3546895 / 70824         # PAL pictures of 312 lines in a second, as Rigel makes them
-SOUND, MT32, CONTROL = 4, 0x01, 15
-EXPRESSION = 64
+SOUND, PATCH, MT32, CONTROL = 4, 9, 0x01, 15
 BYTES = 60                      # what 31250 baud carries in one picture
 
 
@@ -32,20 +32,42 @@ def load(name, path):
     return module
 
 
-def songs(game):
-    """The uncompressed sound resources: {number: bytes}."""
+def resources(game, kind):
+    """The uncompressed resources of a kind: {number: bytes}."""
     index, volume = (game / "resource.map").read_bytes(), (game / "resource.001").read_bytes()
     found = {}
     for at in range(0, len(index) - 5, 6):
         name, place = struct.unpack_from("<HI", index, at)
         if name == 0xffff:
             break
-        if name >> 11 == SOUND and place >> 26 == 1:
+        if name >> 11 == kind and place >> 26 == 1:
             _, packed, _, method = struct.unpack_from("<4H", volume, place & 0x3ffffff)
             if method == 0:
                 start = (place & 0x3ffffff) + 8
                 found[name & 0x7ff] = volume[start:start + packed - 4]
     return found
+
+
+def timbres(game):
+    """The game's own sounds for the MT-32 (patch 1), as the SysEx that puts them there: up to 64
+    timbres, the patches that use them, and the rhythm setup. The parts must add up to the
+    resource's exact size."""
+    data = resources(game, PATCH).get(1)
+    if data is None or len(data) < 492:
+        raise SystemExit("This game has no sounds of its own for the MT-32 (patch 1)")
+    count, end = data[491], 492 + 246 * data[491]
+    if (data[end:end + 2], data[end + 386:end + 388], len(data)) != (b"\xab\xcd", b"\xdc\xba", end + 653):
+        raise SystemExit("Patch 1 has another layout than expected")
+    parts = [(0x05 << 14, data[107:491] + data[end + 2:end + 386])]
+    parts += [((0x08 << 14) + 256 * i, data[492 + 246 * i:738 + 246 * i]) for i in range(count)]
+    parts += [(0x03 << 14 | 0x01 << 7 | 0x10, data[end + 388:end + 644])]
+    stream = b""
+    for address, contents in parts:
+        for at in range(0, len(contents), 256):
+            place = address + at
+            body = bytes([place >> 14 & 127, place >> 7 & 127, place & 127]) + contents[at:at + 256]
+            stream += b"\xf0\x41\x10\x16\x12" + body + bytes([-sum(body) & 127, 0xf7])
+    return stream
 
 
 def messages(song):
@@ -71,31 +93,27 @@ def messages(song):
             yield time, message
 
 
-def fresh(channel):
+def fresh(channel, expression):
     """No notes, controllers as at first, and softer: many loud voices pass 16 bits in the mix."""
-    return b"".join(bytes([0xb0 | channel, *pair]) for pair in ((123, 0), (121, 0), (7, 100), (11, EXPRESSION)))
+    return b"".join(bytes([0xb0 | channel, *pair]) for pair in ((123, 0), (121, 0), (7, 100), (11, expression)))
 
 
-def filtered(command, before, timed):
-    """The messages after another program, which reads and writes lines of time and bytes. The
-    song starts half a second later, when what the program sends at first is through."""
-    timed = [(time + 30, message) for time, message in timed]
-    lines = "".join(f"{time} {message.hex()}\n" for time, message in [*((0, m) for m in before), *timed])
-    result = subprocess.run([command], input=lines, text=True, stdout=subprocess.PIPE, check=True).stdout
-    messages = [(int(time), bytes.fromhex(message)) for time, message in map(str.split, result.splitlines())]
-    softer = [(20, bytes([0xb0 | channel, 11, 96])) for channel in range(16)]
-    return [m for m in messages if m[0] < 30] + softer + [m for m in messages if m[0] >= 30]
+def arrange(game, numbers, seconds, setup, expression):
+    """What each picture sends, one song after another, and the glow of the screen. First the
+    setup, which takes several seconds at 31250 baud."""
+    frames, late = {}, 0
+    for at in range(0, len(setup), BYTES):
+        frames[at // BYTES] = [None, setup[at:at + BYTES]]
+    start = len(frames) + 25
 
+    def quiet(frame):
+        for i in range(0, 16, 5):
+            frames[frame + i] = [0, b"".join(fresh(channel, expression) for channel in range(i, min(i + 5, 16)))]
 
-def arrange(game, numbers, seconds, command=None, before=()):
-    """What each picture sends, one song after another, and the glow of the screen."""
-    frames, start, late = {0: [0, bytes.fromhex("f07e7f0901f7")]}, 25, 0
-    for i in range(0, 16, 5):
-        frames[5 + i] = [0, b"".join(fresh(channel) for channel in range(i, min(i + 5, 16)))]
+    quiet(start - 20)
     for number in numbers:
         end, notes, playing = 0, 0, set()
-        song = messages(game[number])
-        for time, message in filtered(command, before, song) if command else song:
+        for time, message in messages(game[number]):
             if seconds and time > seconds * 60:
                 break
             frame = start + round(time / 60 * FRAMES)
@@ -110,8 +128,7 @@ def arrange(game, numbers, seconds, command=None, before=()):
                 notes += on
                 (playing.add if on else playing.discard)((message[0] & 15, message[1]))
                 entry[0] = min(len(playing), 15)
-        for i in range(0, 16, 5):
-            frames[end + 100 + i] = [0, b"".join(fresh(channel) for channel in range(i, min(i + 5, 16)))]
+        quiet(end + 100)
         print(f"song {number}: {(end - start) / FRAMES:.0f} s, {notes} notes", flush=True)
         start = end + 150
     print(f"latest message: {late} pictures after its time")
@@ -125,10 +142,11 @@ def main():
     parser.add_argument("--seconds", type=int, help="only the beginning of each song")
     parser.add_argument("--record", action="store_true", help="on the test card, without your screen or sound output")
     parser.add_argument("--no-paula", action="store_true", help="ChipsetRun without SOUND: MIDI only, 80 ms earlier")
-    parser.add_argument("--filter", help="a program that changes the messages before they are put into the 68k program")
-    parser.add_argument("--before", type=Path, help="with --filter: a file of SysEx messages that it gets first")
+    parser.add_argument("--convert", type=Path, metavar="DIR",
+                        help="inside AROS, send to MIDIHub's MT-32 converter instead of straight to the synthesizer; "
+                             "DIR holds MIDIHubMT32 and MIDIHubRouter for the pair in use")
     args = parser.parse_args()
-    game = songs(args.game)
+    game = resources(args.game, SOUND)
     if not args.songs:
         for number, song in sorted(game.items()):
             played = list(messages(song))
@@ -139,11 +157,13 @@ def main():
     synth = load("synth", "scripts/check-synth.py")
     synth.WORK.mkdir(parents=True, exist_ok=True)
     program = synth.WORK / "song"
-    before = [part + b"\xf7" for part in args.before.read_bytes().split(b"\xf7") if part] if args.before else []
+    setup = timbres(args.game) if args.convert else bytes.fromhex("f07e7f0901f7")
     program.write_bytes(load("fixtures", "tests/m68kemu/fixtures.py").player(
-        arrange(game, args.songs, args.seconds, args.filter, before), 0x012, paula=False))
+        arrange(game, args.songs, args.seconds, setup, 96 if args.convert else 64), 0x012, paula=False))
     synth.build_synth(None)
     environment, raw = dict(os.environ, SONG=str(program)), synth.WORK / "song.raw"
+    if args.convert:
+        environment["SONG_CONVERTER"] = str(args.convert.resolve(strict=True))
     if args.record:
         raw.unlink(missing_ok=True)
         environment.update(ALSA_CONFIG_PATH=str(synth.test_card()), ALSA_CLOCK_FILE=str(raw))
@@ -151,7 +171,9 @@ def main():
                     *["--no-sound"] * args.no_paula],
                    env=environment, check=True)
     log = max((ROOT / ".work/runs").glob("run-*/synth/synth-play.log"), key=lambda path: path.stat().st_mtime)
-    print(log.read_text(errors="replace"))
+    for path in (log, log.with_name("converter.log")):
+        if path.exists():
+            print(path.read_text(errors="replace"))
     if args.record:
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", str(synth.RATE), "-ac", "2",
                         "-i", raw, raw.with_suffix(".wav")], check=True)

@@ -79,7 +79,20 @@ a 68k program of ours send their MT-32 parts through the emulated port; the game
 with [Betrayed Alliance, Book 1](https://github.com/Slattstudio/BetrayedAllianceBook1), a DOS game: 12 seconds each of songs 103 and 100, 1240 messages,
 none lost, 5 ms late at most. This tests the way to a General MIDI synthesizer, not a conversion:
 instrument numbers pass unchanged, so songs written for the MT-32 have wrong instruments, and the
-game's own timbres (SysEx) are not sent. The program lowers the expression controller, since the sound reached full scale without it.
+game's own timbres (SysEx) are not sent on this route. The program lowers the expression controller, since the sound reached full scale without it.
+
+**Through MIDIHub's MT-32 converter, inside AROS.** The converter is an ordinary CAMD program of
+[aros-midihub](https://github.com/JJDSNT/aros-midihub), optional and with no knowledge of Rigel or ChipsetRun:
+
+```text
+68k program -> serial port -> ChipsetRun -> "MIDIHub MT-32 In" -> converter -> router -> MIDIHub Synth
+```
+
+`play-sci.py GAME 103 25 --convert DIR` sends the game's 64 timbres, patches and rhythm setup first, as SysEx through
+the emulated port, then the songs. 2026-12-24, 10 seconds of each: 68 SysEx, up to 256 data bytes each, none cut, all taken by the converter;
+824 other messages, none lost. The synthesizer received 969 messages, exactly those sent after it was ready. If it
+is started after the router it misses the first state: run `MIDIHubMT32 RESEND`, as the test does.
+To choose the converter in ChipsetRun: `MIDI "MIDIHub MT-32 In"`; to leave it out: `MIDI "MIDIHub Synth"`.
 
 **Without Paula.** `MIDI` works without `SOUND`: no samples are made, AHI is not opened, and MIDI comes 80 ms
 earlier. The chipset [behaves the same](evidence/paula/README.md).

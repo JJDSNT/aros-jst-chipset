@@ -27,7 +27,9 @@ static BOOL wait_for(BOOL running, int seconds)
 int main(int argc, char **argv)
 {
     char command[512], line[256];
-    if (argc < 3)
+    const char *before = argc > 2 && strncmp(argv[2], "BEFORE=", 7) == 0 ? argv[2] + 7 : NULL;
+    int first = before != NULL ? 3 : 2;     /* BEFORE=command runs when the synthesizer is ready */
+    if (argc <= first)
         return 20;
     snprintf(command, sizeof(command), "C:MIDIHubSynth %s", argv[1]);
     BPTR input = Open((CONST_STRPTR)"NIL:", MODE_OLDFILE);
@@ -41,12 +43,14 @@ int main(int argc, char **argv)
     LONG result = -1;
     if (ready) {
         command[0] = 0;
-        for (int i = 2; i < argc; i++) {
+        for (int i = first; i < argc; i++) {
             BOOL quoted = strchr(argv[i], ' ') != NULL;
             size_t used = strlen(command);
             snprintf(command + used, sizeof(command) - used, quoted ? "\"%s\" " : "%s ", argv[i]);
         }
         Delay(50);
+        if (before != NULL)
+            SystemTags((CONST_STRPTR)before, TAG_DONE);
         result = SystemTags((CONST_STRPTR)command, NP_StackSize, 1048576, TAG_DONE);
         Delay(50);
         synth(TRUE);

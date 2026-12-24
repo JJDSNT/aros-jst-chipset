@@ -137,8 +137,16 @@ def cases(variant, m68kemu=False, options="WINDOW"):
     def emulated(mode, label=None):
         return (f"C:chipset-m68kemu-tests {mode}", f"m68k-{label or mode}", f"M68K INTEGRATION {mode} PASS")
     if variant == "synth":
-        return [(f'C:chipset-synth-play SYS:Fixtures/bank.sf2 C:ChipsetRun {options} MIDI "MIDIHub Synth" SYS:Fixtures/{"song" if os.environ.get("SONG") else "general-midi"}',
-                 "synth-play", "SYNTH PASS")]
+        def played(to, program, before=""):
+            return (f'C:chipset-synth-play SYS:Fixtures/bank.sf2 {before}C:ChipsetRun {options} MIDI "{to}" SYS:Fixtures/{program}',
+                    "synth-play", "SYNTH PASS")
+        if os.environ.get("SONG_CONVERTER"):        # scripts/play-sci.py --convert
+            # The converter sends its first state when the router comes, before there is a synthesizer
+            return [("Execute S:Converter", "converter-start", ""),
+                    played("MIDIHub MT-32 In", "song", '"BEFORE=C:MIDIHubMT32 RESEND" '),
+                    ("C:MIDIHubMT32 STATUS", "converter", "sysex"), ("C:MIDIHubMT32 STOP", "converter-stop", ""),
+                    ("C:MIDIHubRouter STOP", "router-stop", "")]
+        return [played("MIDIHub Synth", "song" if os.environ.get("SONG") else "general-midi")]
     if variant == "replay":
         return [(f"C:chipset-replay SYS:Fixtures/replay.trace {way} {options}", f"replay-{number}", "REPLAY PASS")
                 for number, way in enumerate(("events", "instructions", "lines"))]
@@ -313,6 +321,16 @@ def guest_worker(run_dir, variant):
             shutil.copy2(WORK / "synth/stage/Fixtures/bank.sf2", bank)
             if os.environ.get("SONG"):      # scripts/play-sci.py
                 shutil.copy2(os.environ["SONG"], guest / "Fixtures/song")
+            if os.environ.get("SONG_CONVERTER"):
+                for program in ("MIDIHubMT32", "MIDIHubRouter"):
+                    shutil.copy2(Path(os.environ["SONG_CONVERTER"]) / program, guest / "C" / program)
+                (guest / "Fixtures/Routes").write_text("route\t1\t1\tMIDIHub MT-32 Out\tMIDIHub Synth\n")
+                (guest / "S/Converter").write_text("""MakeDir ENV:MidiHub
+Copy SYS:Fixtures/Routes ENV:MidiHub/Routes
+Run >SYS:mt32.log <NIL: C:MIDIHubMT32
+Run >SYS:router.log <NIL: C:MIDIHubRouter
+Wait 2
+""")
         if variant == "replay":             # copied here for the same reason
             shutil.copy2(manifest["replay"], guest / "Fixtures/replay.trace")
         results = boot(guest, output, cases(variant, m68kemu, manifest.get("options")), manifest.get("watch", False),
