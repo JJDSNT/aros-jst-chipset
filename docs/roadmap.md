@@ -134,6 +134,7 @@ format, written as **a possible contribution to the WHDLoad/JST ecosystem**, not
 | L1 | Interface: configuration, errors, streams, versioning. **[Implemented in part](public-api.md)**: no ports, serial, OCS or NTSC yet | - | Reviewed by the owner. The m68kemu provider works on it without losing speed |
 | L1b | The rest of the public interface: **joystick and mouse, serial, OCS and NTSC**, each on its own | L1 | A native test for each; what is not there still answers `CHIPSETERR_Unsupported` |
 | R1 | **Rigel's PAL timing**: 312 or 313 lines, the LOF bit in `VPOSW`, `rigel_get_frame_cycles()`. The reference is the original hardware: the Hardware Reference Manual, and a measurement on an Amiga | - | Each claim has a source or a measurement, and a test in Rigel; the pictures of the sample programs are compared before and after |
+| R2 | **Sprites and playfields in Rigel.** `BPLCON2` was read the other way round, and a single playfield obeyed the bits of playfield 1. The owner saw the ship of Battle Squadron pass under the scenery; Farol's rain showed the cause. **Corrected** after the [Hardware Reference Manual](https://amigadev.grimore.org/Hardware_Manual_guide/node0159.html), table 7-2, in Rigel's `main` (`5e90ec1`), which this project uses: 120 cases in finished pictures, 49 of them wrong before | - | Battle Squadron looked at again by the owner |
 | L2 | Two or more chipsets at once | L1 | Two contexts in different tasks give the same picture and sound as each alone, next to a JST program |
 | L3 | Chipset Playground, a native demonstration | L1 draft, L2 for its last scene | It runs without m68kemu, uses only public headers, closes cleanly and reports what is missing |
 | L4 | Autodocs for every public function | L1, corrected by L3 | AROS's `gendoc.py` produces them without errors, and every example is compiled by the tests |
@@ -169,7 +170,7 @@ does not compete with a physical chipset.
 
 All graphics and sound are made for it, so it can be distributed.
 
-**A demoscene production**, separate from the Playground: **[Farol](../demo/farol)**, first scene begun. The
+**A demoscene production**, separate from the Playground: **[Farol](../demo/farol)**, five scenes, complete for the owner to see. The
 owner's direction of 2026-12-24, for when this track is taken up:
 
 - A real artistic work, not a set of tests: visual identity, music, movement and

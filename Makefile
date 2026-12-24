@@ -1,7 +1,7 @@
 # Standalone entry point: works from a plain clone. Inside an AROS source tree,
 # mmakefile.src builds the same library with AROS's own build system.
 .DEFAULT_GOAL := help
-.PHONY: help doctor test setup library check-aros demo playback watch check-synth listen patch-aros clean
+.PHONY: help doctor test setup library check-aros demo playback watch farol check-synth listen patch-aros clean
 
 CHECK_AROS = python3 scripts/check-aros.py $(ARGS)
 
@@ -18,6 +18,7 @@ help:
 	@echo "make playback     attempt the full demo without a display, for a limited time"
 	@echo "make check-synth  a 68k program's MIDI through MIDIHub Synth, beside Paula; recorded and checked"
 	@echo "make listen       the same in a window and on your own sound output"
+	@echo "make farol        the native demo Farol, in a window and with sound"
 	@echo "make watch        run the full demo on your display until you close its window"
 	@echo
 	@echo "In an AROS source tree:"
@@ -49,6 +50,9 @@ playback:
 
 watch:
 	$(CHECK_AROS) --watch
+
+farol:
+	FAROL=300 $(CHECK_AROS) --beacon --limit 300
 
 check-synth:
 	python3 scripts/check-synth.py $(ARGS)

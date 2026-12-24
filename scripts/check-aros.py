@@ -212,7 +212,7 @@ def boot(guest, output, commands, watch=False, sync="events"):
     config = guest / "boot/linux/AROSBootstrap.conf"
     config.write_text(config.read_text() + f"\nmemory {512 if output.name in ('synth', 'replay') else 192}\n")
     environment = dict(os.environ)
-    if any("SOUND" in command for command, _, _ in commands) and "ALSA_CONFIG_PATH" not in environment \
+    if any("SOUND" in command or "Farol" in command and "SHOT" not in command for command, _, _ in commands) and "ALSA_CONFIG_PATH" not in environment \
             and not Path("/proc/asound/cards").exists() and not Path("/etc/asound.conf").exists() \
             and not (Path.home() / ".asoundrc").exists():
         environment["ALSA_CONFIG_PATH"] = str(ROOT / "scripts/alsa-pulse.conf")

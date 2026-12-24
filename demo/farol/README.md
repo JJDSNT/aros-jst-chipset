@@ -34,6 +34,6 @@ drum and the thunder as well.
 
 ## Running it
 
-`Farol`, `Farol FROM 20` to begin later, Escape or the window's gadget to end. `Farol FROM 20 SHOT file` writes one picture as PPM.
+`make farol` in this repository opens it in a window. In AROS: `Farol`, `Farol FROM 20` to begin later, Escape or the window's gadget to end. `Farol FROM 20 SHOT file` writes one picture as PPM.
 A picture takes 7 of its 20 ms on the machine it was made on.
 It is built with the library by `make library`, and `make check-aros` keeps a picture of several moments beside its logs.
