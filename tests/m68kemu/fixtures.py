@@ -593,11 +593,18 @@ def general_midi():
             note(start + 48 * bar + 6 * i, 5, 3, chord[i % 3] + 12 * (i // 3 % 2), 55)
             note(start + 48 * bar + 6 * i, 2, 9, 36 if i % 4 == 0 else 42, 55)
     note(start + 192, 60, 3, 72)
+    return player(frames, 127, paula=True)  # volume 32 is yellow, 0 is black
+
+
+def player(frames, colour, paula):
+    """A program that sends, in each video frame, the bytes of frames[number] = [level,
+    message]. The level, if there is one, times `colour` is shown on the screen, and is also
+    Paula's volume if `paula`. Returns 55."""
     last = max(frames) + 50
     data = bytearray()
     for frame in range(last + 1):
-        volume, message = frames.get(frame, (None, b""))
-        data += bytes([0xff if volume is None else volume, len(message)]) + message
+        level, message = frames.get(frame, (None, b""))
+        data += bytes([0xff if level is None else level, len(message)]) + message
     data += b"\xfe\0"
 
     code = Code()
@@ -628,9 +635,10 @@ def general_midi():
     code.relative(0x6700, "end")
     code.words(0x0c00, 0x00ff)
     code.relative(0x6700, "same")
-    code.words(0x33c0)
-    code.long(0x00dff0a8)
-    code.words(0xc0fc, 127, 0x33c0)  # MULU #127,D0: volume 32 is yellow, 0 is black
+    if paula:
+        code.words(0x33c0)
+        code.long(0x00dff0a8)
+    code.words(0xc0fc, colour, 0x33c0)  # MULU #colour,D0
     code.long(0x00dff180)
     code.label("same")
     code.words(0x7e00, 0x1e1b)  # D7 = bytes to send

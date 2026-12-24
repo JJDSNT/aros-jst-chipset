@@ -74,6 +74,13 @@ every machine. It has three texts for the processor that it finds, and here show
 indexes. m68kemu announces a 68040 without FPU (`AttnFlags` `$000F`) and executes a 68LC040's instructions,
 so nothing is announced that is not there, and nothing had to be changed.
 
+**Music of a real game.** `scripts/play-sci.py` reads the songs of a game made for Sierra's SCI0 and lets
+a 68k program of ours send their MT-32 parts through the emulated port; the game itself is not run. Tried
+with [Betrayed Alliance, Book 1](https://github.com/Slattstudio/BetrayedAllianceBook1), a DOS game: 12 seconds each of songs 103 and 100, 1240 messages,
+none lost, 5 ms late at most. This tests the way to a General MIDI synthesizer, not a conversion:
+instrument numbers pass unchanged, so songs written for the MT-32 have wrong instruments, and the
+game's own timbres (SysEx) are not sent. The program lowers the expression controller, since the sound reached full scale without it.
+
 **Games.** No game that can be freely distributed was found that sends MT-32 music to an *Amiga's* serial
 port. Candidates from other systems, with their terms, are in aros-midihub's
 `docs/mt32-gm-converter.md`.

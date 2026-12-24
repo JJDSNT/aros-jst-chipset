@@ -137,7 +137,7 @@ def cases(variant, m68kemu=False, options="WINDOW"):
     def emulated(mode, label=None):
         return (f"C:chipset-m68kemu-tests {mode}", f"m68k-{label or mode}", f"M68K INTEGRATION {mode} PASS")
     if variant == "synth":
-        return [(f'C:chipset-synth-play SYS:Fixtures/bank.sf2 C:ChipsetRun {options} MIDI "MIDIHub Synth" SYS:Fixtures/general-midi',
+        return [(f'C:chipset-synth-play SYS:Fixtures/bank.sf2 C:ChipsetRun {options} MIDI "MIDIHub Synth" SYS:Fixtures/{"song" if os.environ.get("SONG") else "general-midi"}',
                  "synth-play", "SYNTH PASS")]
     if variant == "replay":
         return [(f"C:chipset-replay SYS:Fixtures/replay.trace {way} {options}", f"replay-{number}", "REPLAY PASS")
@@ -311,6 +311,8 @@ def guest_worker(run_dir, variant):
             bank = guest / "Fixtures/bank.sf2"
             bank.unlink()
             shutil.copy2(WORK / "synth/stage/Fixtures/bank.sf2", bank)
+            if os.environ.get("SONG"):      # scripts/play-sci.py
+                shutil.copy2(os.environ["SONG"], guest / "Fixtures/song")
         if variant == "replay":             # copied here for the same reason
             shutil.copy2(manifest["replay"], guest / "Fixtures/replay.trace")
         results = boot(guest, output, cases(variant, m68kemu, manifest.get("options")), manifest.get("watch", False),
