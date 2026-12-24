@@ -12,18 +12,28 @@ each line. 256 lines, 4,096 changes in a picture, from a palette of 4,096.
 No 68k code. The program uses the public interface of `chipset.library`, and everything seen and heard is computed when it starts or
 while it runs: no pictures, samples or fonts from elsewhere.
 
-| | Scene | What happens | Chipset | Native processor | State |
-| --- | --- | --- | --- | --- | --- |
-| 1 | **Dusk** (0:00) | The sun goes down behind the water. The lamp is lit, and its beam begins to turn | Copper colours in each line, 4 bitplanes, 4 voices | Light in haze in 3D, reflections on waves, dither | First version |
-| 2 | **Fog** (0:40) | The beam finds a ship, a shape of flat faces, seen only while it is lit | Second playfield, scrolling in each line | Geometry, hidden surfaces | To do |
-| 3 | **Storm** (1:15) | Waves as high as the tower; lightning turns the palette over; rain | Blitter for the rain, sprites for the spray, HAM for lightning | A sea in 3D, ray by ray | To do |
-| 4 | **Signal** (1:55) | The ship answers in light, the bell falls silent, the words appear in Morse and then in letters | Sprites, volume and period modulated by Paula | Timing from the tune | To do |
-| 5 | **Dawn** (2:30) | The night played backwards. The lamp goes out, and the picture with it: the beam has stopped | Copper alone, down to one colour | Nothing | To do |
+**One clock.** Half a turn of the lamp and a bar of the tune both take 4.8 s. When a bar begins the beam points at us, and in that light one scene becomes the next.
 
-**Sound.** A sea of noise that breathes, a bass and a high voice that change with each bar of 4.8 s, and a bell whose partials are
-not in tune, as on a buoy. Later scenes add to it.
+It lasts 3 minutes and 12 seconds. The rest of this page tells what happens; it is better seen first.
+
+<details><summary>The five scenes</summary>
+
+| | Scene | What happens | Chipset | Native processor |
+| --- | --- | --- | --- | --- |
+| 1 | **Dusk** (0:00) | The sun goes down behind the water, the lamp is lit. There is a name in the haze, but only the beam shows it | 16 colours for each line, 4 bitplanes | Light in haze in 3D, reflections on waves |
+| 2 | **Fog** (0:38) | The lamp is behind us now. Its beam finds a ship | The same | A ship of flat faces, turned, sorted and lit; two layers of fog |
+| 3 | **Storm** (1:12) | On board. The lighthouse comes and goes behind the waves | Eight sprites as tall as the picture for the rain; lightning changes the palette | A sea in 3D, from near to far |
+| 4 | **Signal** (1:50) | The ship speaks in Morse, with light and with sound. The stars, Orion among them, write down what it says | The voice is Paula's | 330 stars and their places |
+| 5 | **Dawn** (2:29) | The night played backwards. The lamp is no longer needed, and neither is the beam that draws the picture | Copper colours, down to one line, a point, nothing | Clouds, gulls |
+
+**Sound.** Paula's four channels: the sea, which becomes the wind; chords, computed as loops of two seconds in which each note
+is there twice and almost in tune; a voice, which also says the Morse and runs through the storm; and a bell, which is the
+drum and the thunder as well.
+
+</details>
 
 ## Running it
 
 `Farol`, `Farol FROM 20` to begin later, Escape or the window's gadget to end. `Farol FROM 20 SHOT file` writes one picture as PPM.
+A picture takes 7 of its 20 ms on the machine it was made on.
 It is built with the library by `make library`, and `make check-aros` keeps a picture of several moments beside its logs.

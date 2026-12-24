@@ -23,6 +23,9 @@
 /* Chip RAM: two sets of bitplanes and Copper lists, one shown while the other is made */
 #define BITMAP(n)  (0x10000 + (n) * 0x10000)
 #define COPPER(n)  (0x30000 + (n) * 0x8000)
+#define RAIN(n) (COPPER(n) + 0x5000)
+#define SPRITE     (4 * (HEIGHT + 2))      /* bytes: position, lines, end */
+#define NO_RAIN  0x2f000
 #define ROW        (WIDTH / 8)
 
 struct Library *ChipsetBase, *CyberGfxBase;
@@ -43,8 +46,16 @@ static void write_planes(UBYTE *ram, ULONG at, UBYTE pixels[HEIGHT][WIDTH])
 }
 
 /* Sixteen new colours in the dark at the end of each line: 4096 changes in a picture. */
-static void write_copper(UBYTE *ram, ULONG at, ULONG bitmap, UWORD colours[HEIGHT][16])
+static void write_copper(UBYTE *ram, ULONG at, ULONG bitmap, ULONG sprites, const struct Picture *picture)
 {
+    for (int i = 0; i < 8; i++) {
+        ULONG address = picture->raining ? sprites + i * SPRITE : NO_RAIN;
+        ChipPutLong(ram, at, CHIPCOP_MOVE(CREG_SPRPT(i), address >> 16));
+        ChipPutLong(ram, at + 4, CHIPCOP_MOVE(CREG_SPRPT(i) + 2, address & 0xffff));
+        at += 8;
+    }
+    for (int i = 17; i < 32; i += 4, at += 4)
+        ChipPutLong(ram, at, CHIPCOP_MOVE(CREG_COLOR(i), picture->rain_colour));
     for (int plane = 0; plane < PLANES; plane++) {
         ULONG address = bitmap + plane * ROW;
         ChipPutLong(ram, at, CHIPCOP_MOVE(CREG_BPLPT(plane), address >> 16));
@@ -55,24 +66,37 @@ static void write_copper(UBYTE *ram, ULONG at, ULONG bitmap, UWORD colours[HEIGH
         ChipPutLong(ram, at, CHIPCOP_WAIT(0xde, 44 + y - 1));
         at += 4;
         for (int i = 0; i < 16; i++, at += 4)
-            ChipPutLong(ram, at, CHIPCOP_MOVE(CREG_COLOR(i), colours[y][i]));
+            ChipPutLong(ram, at, CHIPCOP_MOVE(CREG_COLOR(i), picture->colours[y][i]));
     }
     ChipPutLong(ram, at, CHIPCOP_WAIT(0xde, 44 + HEIGHT - 1));
     ChipPutLong(ram, at + 4, CHIPCOP_MOVE(CREG_COLOR(0), 0));
     ChipPutLong(ram, at + 8, CHIPCOP_END);
 }
 
+/* Rain: eight sprites as tall as the picture. */
+static void write_sprites(UBYTE *ram, ULONG at, const struct Picture *picture)
+{
+    for (int i = 0; i < 8; i++, at += SPRITE) {
+        ULONG left = 0x80 + picture->rain_x[i], stop = 44 + HEIGHT;
+        ChipPutLong(ram, at, 44u << 24 | (left >> 1) << 16 | (stop & 255) << 8 | (stop >> 8) << 1 | (left & 1));
+        for (int y = 0; y < HEIGHT; y++)
+            ChipPutLong(ram, at + 4 + 4 * y, (ULONG)picture->rain[i][y] << 16);
+        ChipPutLong(ram, at + 4 + 4 * HEIGHT, 0);
+    }
+}
+
 static void set_up(struct Chipset *chipset)
 {
     WriteChipsetReg(chipset, CREG_BPLCON0, PLANES << 12 | 0x0200);
     WriteChipsetReg(chipset, CREG_BPLCON1, 0);
+    WriteChipsetReg(chipset, CREG_BPLCON2, 0x0020);     /* sprites before the only playfield */
     WriteChipsetReg(chipset, CREG_BPL1MOD, (PLANES - 1) * ROW);
     WriteChipsetReg(chipset, CREG_BPL2MOD, (PLANES - 1) * ROW);
     WriteChipsetReg(chipset, CREG_DIWSTRT, 0x2c81);
     WriteChipsetReg(chipset, CREG_DIWSTOP, 0x2cc1);
     WriteChipsetReg(chipset, CREG_DDFSTRT, 0x0038);
     WriteChipsetReg(chipset, CREG_DDFSTOP, 0x00d0);
-    WriteChipsetReg(chipset, CREG_DMACON, 0x8380);
+    WriteChipsetReg(chipset, CREG_DMACON, 0x83a0);
 }
 
 static BOOL save(const struct ChipsetFrame *frame, CONST_STRPTR name)
@@ -128,8 +152,7 @@ static LONG ticks(void)
 
 int main(void)
 {
-    static UBYTE pixels[HEIGHT][WIDTH];
-    static UWORD colours[HEIGHT][16];
+    static struct Picture picture;
     static WORD samples[2 * 2048];
     SIPTR values[4] = {0};
     struct RDArgs *args = ReadArgs((CONST_STRPTR)"FROM/K/N,LIMIT/K/N,SHOT/K,QUIET/S", values, NULL);
@@ -165,7 +188,7 @@ int main(void)
     GetChipsetAttr(chipset, CHIPSETA_ChipRAM, &address);
     GetChipsetAttr(chipset, CHIPSETA_ClockRate, &clocks);
     UBYTE *ram = (UBYTE *)(IPTR)address;
-    scene_prepare();
+    script_prepare();
     tune_prepare(chipset, ram);
     set_up(chipset);
     if (!quiet) {
@@ -177,13 +200,16 @@ int main(void)
     LONG start = ticks(), busy = 0;
     for (; open && (limit == 0 || number < limit); number++) {
         ULONG half = number & 1;
-        float time = from + (float)now / clocks;
+        float time = from + (float)((double)now / clocks);
         LONG began = ticks();
 
-        scene_light(time, pixels);
-        scene_colours(time, colours);
-        write_planes(ram, BITMAP(half), pixels);
-        write_copper(ram, COPPER(half), BITMAP(half), colours);
+        if (time >= END_AT * BAR)
+            break;
+        script_picture(time, &picture);
+        write_planes(ram, BITMAP(half), picture.pixels);
+        if (picture.raining)
+            write_sprites(ram, RAIN(half), &picture);
+        write_copper(ram, COPPER(half), BITMAP(half), RAIN(half), &picture);
         WriteChipsetReg(chipset, CREG_COP1LC, COPPER(half) >> 16);
         WriteChipsetReg(chipset, CREG_COP1LC + 2, COPPER(half) & 0xffff);
         tune_frame(chipset, time);

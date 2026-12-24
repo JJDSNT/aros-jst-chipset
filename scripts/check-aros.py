@@ -128,7 +128,7 @@ def publish_stage(m68kemu=False, state_of_the_art=False):
 
 
 # Seconds of demo/farol of which a picture is kept beside the logs.
-FAROL = (1, 8, 15, 21, 23)
+FAROL = (8, 30, 60, 86, 126, 173, 188)
 
 
 def cases(variant, m68kemu=False, options="WINDOW"):
@@ -143,7 +143,7 @@ def cases(variant, m68kemu=False, options="WINDOW"):
         return [(f"C:chipset-replay SYS:Fixtures/replay.trace {way} {options}", f"replay-{number}", "REPLAY PASS")
                 for number, way in enumerate(("events", "instructions", "lines"))]
     if variant == "beacon" and os.environ.get("FAROL"):      # scripts/measure-playback.py --farol
-        return [(f"C:Farol FROM 6 LIMIT {os.environ['FAROL']}", "farol", "FAROL PASS")]
+        return [(f"C:Farol FROM 0 LIMIT {os.environ['FAROL']}", "farol", "FAROL PASS")]
     if variant in ("demo-full", "beacon"):
         program = "SYS:Fixtures/beacon" if variant == "beacon" else "C:JST StateOfTheArt.Slave"
         return [(f"C:ChipsetRun {options} {program}", "beacon" if variant == "beacon" else "sota-full", "CHIPSET RUN result=0")]
