@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -94,6 +95,9 @@ def main():
         "-lstdcio", "-lstdc", "-lautoinit", "-larossupport", "-Wl,--end-group",
         f"-Wl,-Map,{WORK / 'm68kemu.map'}", "-o", output)
     clients = ROOT / ".work/native/stage-m68k-clients"
+    # Set by scripts/measure-playback.py: "on", or the counts in a millisecond to add delays.
+    trace = os.environ.get("CHIPSET_TRACE", "")
+    trace = [] if not trace else ["-DCHIPSET_TRACE"] + ([f"-DCHIPSET_TRACE_DELAYS={int(trace)}"] if trace != "on" else [])
     (clients / "C").mkdir(parents=True, exist_ok=True)
     run(c_compiler, "-O2", "-std=gnu11", "-fno-pic", "-fno-pie", "-Wa,-mrelax-relocations=no",
         "-Wall", "-Wextra", "-Werror", "-I", ROOT / "include", "-I", ROOT / "native",
@@ -101,7 +105,7 @@ def main():
         "-o", clients / "C/chipset-m68kemu-tests")
     run(c_compiler, "-O2", "-std=gnu11", "-fno-pic", "-fno-pie", "-Wa,-mrelax-relocations=no",
         "-Wall", "-Wextra", "-Werror", "-I", ROOT / "include", "-I", ROOT / ".work/rigel/include",
-        ROOT / "native/chipset_run.c", ROOT / "native/chipset_window.c",
+        *trace, ROOT / "native/chipset_run.c", ROOT / "native/chipset_window.c",
         ROOT / "native/chipset_sound.c", ROOT / "native/chipset_sound_queue.c",
         "-o", clients / "C/ChipsetRun")
     run(c_compiler, "-O2", "-std=gnu11", "-fno-pic", "-fno-pie", "-Wa,-mrelax-relocations=no",

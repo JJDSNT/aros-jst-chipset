@@ -13,6 +13,7 @@
 
 #include "chipset_sound.h"
 #include "chipset_window.h"
+#include "chipset_trace.h"
 
 struct Library *M68KEmuBase;
 
@@ -99,6 +100,13 @@ static BOOL play_output(void *opaque, const struct ChipsetOutput *output)
     struct Playback *playback = opaque;
 
     playback->time_cck = output->time_cck;
+#ifdef CHIPSET_TRACE_DELAYS
+    chipset_trace_delay(playback->frames);
+#endif
+    TRACE('F', output->time_cck / 100, output->sound_frames);
+#ifdef CHIPSET_TRACE
+    TRACE('Y', chipset_trace_yardstick(), 0);
+#endif
     if (playback->sound != NULL)
         playback->sink.sound_rate =
             chipset_sound_write(playback->sound, output->sound, output->sound_frames);
@@ -106,9 +114,23 @@ static BOOL play_output(void *opaque, const struct ChipsetOutput *output)
         !(playback->sound != NULL ? show_later(playback, output->frame) :
             chipset_window_frame(playback->window, output->frame)))
         return FALSE;
+    TRACE('W', 0, playback->sink.sound_rate);
     keep_time(playback, output->time_cck);
+    TRACE('K', playback->behind, 0);
     return playback->limit_cck == 0 || output->time_cck < playback->limit_cck;
 }
+
+#ifdef CHIPSET_TRACE
+struct ChipsetTraceRecord chipset_trace[CHIPSET_TRACE_SIZE];
+uint32_t chipset_trace_count;
+
+static void print_trace(void)
+{
+    for (uint32_t i = 0; i < chipset_trace_count && i < CHIPSET_TRACE_SIZE; i++)
+        printf("TRACE %llu %c %lu %lu\n", (unsigned long long)chipset_trace[i].time, chipset_trace[i].kind,
+            (unsigned long)chipset_trace[i].a, (unsigned long)chipset_trace[i].b);
+}
+#endif
 
 /* The program does not start without the window or sound that was asked for. */
 static LONG run_presented(BPTR segment, CONST_STRPTR title, BOOL window, BOOL sound,
@@ -165,6 +187,9 @@ static LONG run_presented(BPTR segment, CONST_STRPTR title, BOOL window, BOOL so
         (long)(elapsed / TICKS_PER_SECOND), (long)(elapsed % TICKS_PER_SECOND * 2),
         (long)(elapsed ? playback.waited * 100 / elapsed : 0), (long)playback.behind * 20,
         limited ? ", ended by LIMIT" : "");
+#ifdef CHIPSET_TRACE
+    print_trace();
+#endif
     for (int i = 0; i < PICTURE_DELAY; i++)
         free(playback.held[i].pixels);
     SetIoErr(saved_error);

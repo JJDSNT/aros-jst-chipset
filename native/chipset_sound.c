@@ -1,5 +1,6 @@
 #include "chipset_sound.h"
 #include "chipset_sound_queue.h"
+#include "chipset_trace.h"
 
 #include <devices/ahi.h>
 #include <dos/dostags.h>
@@ -66,6 +67,7 @@ static void play(struct ChipsetSound *shared, struct MsgPort *port, struct AHIRe
                 shared->error = done->ahir_Std.io_Error;
             sound_queue_block_played(&shared->queue, microseconds());
             shared->blocks++;
+            TRACE('D', done == requests[1], sound_queue_waiting(&shared->queue));
         }
         if (shared->quit || shared->error != 0) {
             shared->playing = FALSE;
@@ -74,6 +76,7 @@ static void play(struct ChipsetSound *shared, struct MsgPort *port, struct AHIRe
         if (shared->playing && !out[0] && !out[1]) {
             shared->playing = FALSE;
             shared->gaps++;
+            TRACE('G', shared->gaps, sound_queue_waiting(&shared->queue));
         }
         if (!shared->playing) {
             if (sound_queue_waiting(&shared->queue) < SOUND_TARGET)
@@ -84,6 +87,7 @@ static void play(struct ChipsetSound *shared, struct MsgPort *port, struct AHIRe
         while (!out[next] && sound_queue_take(&shared->queue, shared->samples[next])) {
             send(shared, requests[next], shared->samples[next], out[!next] ? requests[!next] : NULL);
             out[next] = TRUE;
+            TRACE('S', next, shared->queue.skipped);
             next = !next;
         }
     }
