@@ -521,6 +521,45 @@ def keyboard():
     return code.finish()
 
 
+def midi():
+    """MIDI at 31250 baud through SERDAT: a SysEx message of 300 bytes, then 64 notes
+    in running status with a clock after each. Returns 54."""
+    stream = bytes([0xf0, *(i & 0x7f for i in range(1, 299)), 0xf7, 0x90])
+    for i in range(64):
+        stream += bytes([0x20 + i, 0x40, 0xf8])
+    code = Code()
+    code.custom(0x032, 112)
+    code.custom(0x09a, 0x0001)
+    code.relative(0x41fa, "stream")
+    code.words(0x3e3c, len(stream) - 1)  # D7
+    code.label("next")
+    code.words(0x3039)
+    code.long(0x00dff018)
+    code.words(0x0800, 13)  # BTST #13,D0: TBE
+    code.relative(0x6700, "next")
+    code.words(0x303c, 0x0100, 0x1018, 0x33c0)  # stop bit; MOVE.B (A0)+,D0; to SERDAT
+    code.long(0x00dff030)
+    code.relative(0x51cf, "next")
+    code.label("last")
+    code.words(0x3039)
+    code.long(0x00dff018)
+    code.words(0x0800, 12)  # TSRE
+    code.relative(0x6700, "last")
+    code.words(0x3e3c, 2)  # two more video frames, which hand over the last bytes
+    code.label("frame")
+    code.custom(0x09c, 0x0020)
+    code.label("wait")
+    code.words(0x3039)
+    code.long(0x00dff01e)
+    code.words(0x0240, 0x0020)
+    code.relative(0x6700, "wait")
+    code.relative(0x51cf, "frame")
+    code.words(0x7036, 0x4e75)
+    code.label("stream")
+    code.data.extend(stream + bytes(len(stream) & 1))
+    return code.finish()
+
+
 def beacon():
     """A white screen and a tone together, a tenth of every second. Runs until
     stopped. The right side has a steady tone, where any gap can be heard.
@@ -569,7 +608,7 @@ def main(output):
                           ("cacheflush", cacheflush), ("lowmemory", lowmemory),
                           # 1000 Hz for a second; and three blocks of 0.35 seconds
                           ("sound", lambda: paula(2, 887, 1000, 51)),
-                          ("beacon", beacon), ("keyboard", keyboard),
+                          ("beacon", beacon), ("keyboard", keyboard), ("midi", midi),
                           ("paula", lambda: paula(2048, 300, 3, 52, True))):
         (output / name).write_bytes(fixture())
 

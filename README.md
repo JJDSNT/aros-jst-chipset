@@ -93,6 +93,7 @@ there.
 | [Integration investigation](docs/state-of-the-art-integration.md) | How the prototype works, the display boundary, and what is missing |
 | [Adapter](docs/adapter-experiment.md), [native provider](docs/native-experiment.md), [research brief](docs/research-brief.md) | Earlier stages and design background |
 | [Video window](docs/video-window.md) | How Rigel's picture reaches an AROS window, and the contracts |
+| [MIDI](docs/midi.md) | How the serial port reaches CAMD |
 | [Sound](docs/sound.md) | How the emulated Paula reaches AHI, and how it stays in time |
 | [Evidence](docs/evidence/README.md) | Recorded test results |
 

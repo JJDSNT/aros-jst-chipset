@@ -106,6 +106,7 @@ def main():
     run(c_compiler, "-O2", "-std=gnu11", "-fno-pic", "-fno-pie", "-Wa,-mrelax-relocations=no",
         "-Wall", "-Wextra", "-Werror", "-I", ROOT / "include", "-I", ROOT / ".work/rigel/include",
         *trace, ROOT / "native/chipset_run.c", ROOT / "native/chipset_window.c",
+        ROOT / "native/chipset_midi.c", ROOT / "native/chipset_midi_stream.c",
         ROOT / "native/chipset_sound.c", ROOT / "native/chipset_sound_queue.c",
         "-o", clients / "C/ChipsetRun")
     run(c_compiler, "-O2", "-std=gnu11", "-fno-pic", "-fno-pie", "-Wa,-mrelax-relocations=no",
@@ -116,6 +117,10 @@ def main():
         "-Wall", "-Wextra", "-Werror", "-I", ROOT / "native", ROOT / "tests/native/test_sound.c",
         ROOT / "native/chipset_sound.c", ROOT / "native/chipset_sound_queue.c",
         "-o", clients / "C/chipset-sound-tests")
+    run(c_compiler, "-O2", "-std=gnu11", "-fno-pic", "-fno-pie", "-Wa,-mrelax-relocations=no",
+        "-Wall", "-Wextra", "-Werror", "-I", ROOT / "include", "-I", ROOT / "native",
+        "-I", ROOT / ".work/rigel/include", ROOT / "tests/native/test_midi.c", ROOT / "native/chipset_midi.c",
+        ROOT / "native/chipset_midi_stream.c", "-o", clients / "C/chipset-midi-tests")
     run(c_compiler, "-O2", "-std=gnu11", "-fno-pic", "-fno-pie", "-Wa,-mrelax-relocations=no",
         "-Wall", "-Wextra", "-Werror", ROOT / "tests/native/press_key.c", "-o", clients / "C/chipset-press-key")
     run(sys.executable, ROOT / "tests/m68kemu/fixtures.py", clients / "Fixtures")

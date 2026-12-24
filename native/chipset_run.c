@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "chipset_midi.h"
 #include "chipset_sound.h"
 #include "chipset_window.h"
 #include "chipset_trace.h"
@@ -22,6 +23,9 @@ struct Library *M68KEmuBase;
  * Without sound, nothing waits. */
 #define PICTURE_DELAY 6
 
+/* Without sound to meet, MIDI waits only for a frame and its variations. */
+#define MIDI_DELAY 40       /* milliseconds */
+
 struct HeldPicture {
     struct ChipsetFrame frame;
     uint32_t *pixels;
@@ -32,6 +36,8 @@ struct HeldPicture {
 struct Playback {
     struct ChipsetWindow *window;
     struct ChipsetSound *sound;
+    struct ChipsetMidi *midi;
+    ULONG serial_lost;
     struct ChipsetFrameSink sink;
     struct HeldPicture held[PICTURE_DELAY];
     ULONG frames;
@@ -146,6 +152,9 @@ static BOOL play_output(void *opaque, const struct ChipsetOutput *output)
         if (playback->give_time)
             give_silence(playback, output->time_cck);
     }
+    if (playback->midi != NULL)
+        chipset_midi_write(playback->midi, output->serial, output->serial_words, output->time_cck);
+    playback->serial_lost = output->serial_lost;
     if (playback->window != NULL &&
         !(playback->sound != NULL ? show_later(playback, output->frame) :
             chipset_window_frame(playback->window, output->frame)))
@@ -172,7 +181,7 @@ static void print_trace(void)
 
 /* The program does not start without the window or sound that was asked for. */
 static LONG run_presented(BPTR segment, CONST_STRPTR title, BOOL window, BOOL sound,
-    BOOL give_time, ULONG limit, STRPTR arguments, ULONG length)
+    BOOL give_time, CONST_STRPTR midi, ULONG limit, STRPTR arguments, ULONG length)
 {
     static struct Playback playback;
     const char *reason = NULL;
@@ -181,6 +190,19 @@ static LONG run_presented(BPTR segment, CONST_STRPTR title, BOOL window, BOOL so
     if (sound && (playback.sound = chipset_sound_open(FALSE, &reason)) == NULL) {
         printf("ChipsetRun: %s\n", reason);
         return 20;
+    }
+    if (midi != NULL) {
+        BOOL heard;
+        playback.midi = chipset_midi_open(midi, sound ? PICTURE_DELAY * 20 : MIDI_DELAY, &heard, &reason);
+        if (playback.midi == NULL) {
+            struct ChipsetSoundTotals unused;
+            printf("ChipsetRun: %s\n", reason);
+            if (playback.sound != NULL)
+                chipset_sound_close(playback.sound, &unused);
+            return 20;
+        }
+        if (!heard)
+            printf("ChipsetRun: nothing receives from \"%s\" yet\n", (const char *)midi);
     }
     if (window && (playback.window = chipset_window_open(title, &reason)) == NULL) {
         printf("ChipsetRun: %s\n", reason);
@@ -204,6 +226,15 @@ static LONG run_presented(BPTR segment, CONST_STRPTR title, BOOL window, BOOL so
     if (limited)
         result = 0;
     LONG elapsed = playback.frames != 0 ? ticks_now() - playback.first : 0;
+    if (playback.midi != NULL) {
+        struct ChipsetMidiTotals totals;
+        chipset_midi_close(playback.midi, &totals);
+        printf("ChipsetRun: MIDI %lu messages, %lu SysEx, %lu bytes lost, %lu outside messages, "
+            "%lu SysEx cut, at most %lu ms late\n",
+            (unsigned long)totals.messages, (unsigned long)totals.sysex,
+            (unsigned long)(totals.lost + playback.serial_lost), (unsigned long)totals.stray,
+            (unsigned long)totals.cut, (unsigned long)totals.latest / 1000);
+    }
     if (playback.sound != NULL) {
         struct ChipsetSoundTotals totals;
         chipset_sound_close(playback.sound, &totals);
@@ -237,15 +268,15 @@ static LONG run_presented(BPTR segment, CONST_STRPTR title, BOOL window, BOOL so
 
 int main(void)
 {
-    SIPTR values[6] = {0};
-    struct RDArgs *args = ReadArgs((CONST_STRPTR)"WINDOW/S,SOUND/S,GIVETIME/S,LIMIT/K/N,FILE/A,ARGS/F", values, NULL);
+    SIPTR values[7] = {0};
+    struct RDArgs *args = ReadArgs((CONST_STRPTR)"WINDOW/S,SOUND/S,GIVETIME/S,MIDI/K,LIMIT/K/N,FILE/A,ARGS/F", values, NULL);
     if (args == NULL) {
         PrintFault(IoErr(), (CONST_STRPTR)"ChipsetRun");
         return 20;
     }
-    const char *tail = values[5] ? (const char *)values[5] : "";
+    const char *tail = values[6] ? (const char *)values[6] : "";
     /* Emulated seconds after which to end the program, for measurements. */
-    ULONG limit = values[3] ? *(const LONG *)values[3] : 0;
+    ULONG limit = values[4] ? *(const LONG *)values[4] : 0;
     size_t length = strlen(tail);
     char *arguments = malloc(length + 2u);
     if (arguments == NULL) {
@@ -264,7 +295,7 @@ int main(void)
             AROS_LC1(ULONG, ChipsetExperimentABI, AROS_LCA(ULONG, CHIPSET_EXPERIMENT_VERSION, D0),
                 struct Library *, M68KEmuBase, 7, M68kemu) == CHIPSET_EXPERIMENT_MAGIC;
         if (capable) {
-            BPTR segment = LoadSeg((CONST_STRPTR)values[4]);
+            BPTR segment = LoadSeg((CONST_STRPTR)values[5]);
             if (segment) {
                 IPTR hunk = 0;
                 struct TagItem tags[] = {
@@ -273,9 +304,9 @@ int main(void)
                 if (GetSegListInfo(segment, tags) && hunk) {
                     /* DOS injects arguments into Input for native ReadArgs,
                      * then routes a 68k HUNK through m68kemu's RunHunk. */
-                    result = values[0] || values[1] || limit ?
-                        run_presented(segment, (CONST_STRPTR)FilePart((CONST_STRPTR)values[4]),
-                            values[0] != 0, values[1] != 0, values[2] != 0, limit, (STRPTR)arguments, length + 1u) :
+                    result = values[0] || values[1] || values[3] || limit ?
+                        run_presented(segment, (CONST_STRPTR)FilePart((CONST_STRPTR)values[5]),
+                            values[0] != 0, values[1] != 0, values[2] != 0, (CONST_STRPTR)values[3], limit, (STRPTR)arguments, length + 1u) :
                         RunCommand(segment, 65536, (STRPTR)arguments, length + 1u);
                 } else {
                     printf("ChipsetRun: FILE must be a 68k HUNK executable\n");

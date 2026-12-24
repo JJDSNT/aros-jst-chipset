@@ -168,8 +168,8 @@ program -> Paula serial port (Rigel) -> chipset.library -> MIDI process -> CAMD 
 | | Milestone | Depends on | Done when |
 | --- | --- | --- | --- |
 | S1 | Rigel: a correct serial port, with a stream of timed words. **Local** in Rigel | - | Tests from the Hardware Reference Manual pass; 60 seconds at 31250 baud lose nothing when read once a frame |
-| S2 | `chipset.library`: read and write the serial stream | S1, L1's rules | The adapter, native and 68k fixtures pass; MIDI is not mentioned in the interface |
-| S3 | `ChipsetRun MIDI`: a process that sends to CAMD | S2 | Notes, running status, interleaved clock and SysEx arrive complete, in order, byte for byte, and with the measured spacing; all notes off at the end; refused without CAMD |
+| S2 | `chipset.library`: read and write the serial stream. **Local**: waits for Rigel's part | S1, L1's rules | The adapter, native and 68k fixtures pass; MIDI is not mentioned in the interface |
+| S3 | [`ChipsetRun MIDI`](midi.md): a process that sends to CAMD. **Local** | S2 | Notes, running status, interleaved clock and SysEx arrive complete, in order, byte for byte, and with the measured spacing; all notes off at the end; refused without CAMD |
 | S4 | Heard through MIDIHub Synth | S3, the synth verified inside AROS | A 68k fixture plays General MIDI through a SoundFont, with its delay against Paula's sound measured |
 | S5 | A real program | S4 | One title below plays its music. With an MT-32 title, wrong instruments are accepted and stated |
 | S6 | MIDI input | S3 | Bytes arrive at the baud rate, never faster, with overruns as on hardware |
@@ -242,7 +242,7 @@ S1 -> S2 -> S3 -> S4 -> S5      S2 follows L1's rules; S6 and S7 after S3
 - **Track L does not wait for track Q.** The interface, Autodocs and Chipset Playground need
   the sound stream that already works, not its final qualification.
 - **One after the other:** L1, J5 and S2 all change `include/chipset.h` and the provider.
-- **Next:** S2 on S1, then S3; J5 once L1 is agreed.
+- **Next:** S4, with MIDIHub Synth inside AROS; J5 once L1 is agreed.
 
 ## Risks
 

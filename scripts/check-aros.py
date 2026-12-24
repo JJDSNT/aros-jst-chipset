@@ -159,9 +159,11 @@ def cases(variant, m68kemu=False, options="WINDOW"):
         if variant in ("absent", "incompatible"):
             commands.append(emulated("missing" if variant == "absent" else "incompatible"))
             commands.append(("C:chipset-sound-tests missing", "sound-missing", "SOUND PASS"))
+            commands.append(("C:chipset-midi-tests missing", "midi-missing", "MIDI PASS"))
         else:
             commands += [emulated("selected"), ("C:chipset-window-tests", "window", "WINDOW PASS"),
-                         ("C:chipset-sound-tests", "sound", "SOUND PASS"), emulated("sound"), emulated("keyboard"), emulated("paula"), emulated("view"), emulated("engine"), emulated("default", "default-after")]
+                         ("C:chipset-sound-tests", "sound", "SOUND PASS"), emulated("sound"), emulated("keyboard"), ("C:chipset-midi-tests", "midi", "MIDI PASS"),
+                         emulated("paula"), emulated("view"), emulated("engine"), emulated("default", "default-after")]
     return commands
 
 
@@ -240,7 +242,9 @@ def silence(guest, variant):
         mode.unlink()
     if variant == "incompatible":
         (guest / "Storage/AudioModes/VOID").unlink()
-    elif variant != "absent":
+    if variant in ("incompatible", "absent"):
+        (guest / "Libs/camd.library").unlink()
+    if variant not in ("incompatible", "absent"):
         shutil.copy2(guest / "Storage/AudioModes/VOID", modes / "VOID")
 
 

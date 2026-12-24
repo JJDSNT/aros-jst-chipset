@@ -1,0 +1,6 @@
+300 notes: 0 wrong, delay from 33122 to 43355 microseconds
+ChipsetRun: MIDI 128 messages, 1 SysEx, 0 bytes lost, 0 outside messages, 0 SysEx cut, at most 4 ms late
+ChipsetRun: 10 video frames in 0.18 seconds, 55% of them idle, 0 ms behind
+CHIPSET RUN result=54
+program: 130 messages, SysEx of 300 bytes
+MIDI PASS
