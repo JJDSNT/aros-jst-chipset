@@ -95,6 +95,27 @@ follow the documentation's order and need `whdload.i`.
 **Accepted when** the six headers of a test set (none, 68020, AGA, large Chip RAM, optional memory,
 Kickstart), made by us, are read as declared, a damaged one is refused, and the user's choice wins.
 
+### J6: a proposal for more metadata in slaves
+
+Requested by the owner on 2026-12-24. **Not started. Investigation and a written specification only:** the
+format is not changed and nothing is implemented before the design has been discussed.
+
+Instead of accepting the gaps listed in J4, study a backward-compatible extension of the WHDLoad/JST slave
+format, written as **a possible contribution to the WHDLoad/JST ecosystem**, not as a peculiarity of this project.
+
+- **It could declare:** least and preferred processor; FPU; OCS, ECS or AGA; PAL or NTSC; a preferred
+  processor speed where it matters; optional peripherals, MIDI devices such as Roland MT-32 and General MIDI
+  included.
+- **Three different statements:** required, preferred, and not declared. The last must never read as "not needed".
+- **To investigate first:** the present binary format, how it is versioned, its reserved fields, and what existing
+  loaders (WHDLoad and JST) do when they meet additional data.
+- **Compatible both ways:** old slaves work in new loaders, and extended slaves go on working in old loaders
+  when the hardware they need is there.
+- **Alternatives to compare:** a versioned extension structure, an optional block of metadata, or
+  another way that does not touch the slave's executable code.
+
+**Done when** the owner has a specification to discuss, with the evidence for each compatibility claim.
+
 ## Track L: the chipset for native programs
 
 | | Milestone | Depends on | Done when |
