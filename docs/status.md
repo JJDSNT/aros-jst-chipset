@@ -19,7 +19,8 @@ Checked on 2026-12-24 with AROS `d02e9b6ff6`, hosted x86_64:
 | MIDI from the emulated serial port | Reaches CAMD complete, in order and in time, from a 68k test program |
 | That MIDI through a SoundFont | [Heard](evidence/synth/README.md) together with Paula, about 80 ms after it. No real program plays yet |
 | m68kemu's own Paula bridge | Unchanged for programs that did not select the chipset |
-| Full demo | **Picture and sound** at full speed on one machine; not compared with an Amiga |
+| Full demo | **Picture and sound** at full speed on one machine with virtual devices; not compared with an Amiga |
+| Sound on a real display and output | [Breaks up](evidence/sound/host.md) on the development machine: a frame takes longer than it lasts |
 | Other processors, timing accuracy | Not tested |
 
 `make demo` runs 81 checks for these parts; see the [recorded results](evidence/sound/README.md).

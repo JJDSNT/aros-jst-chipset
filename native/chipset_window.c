@@ -1,4 +1,5 @@
 #include "chipset_window.h"
+#include "chipset_trace.h"
 
 #include <cybergraphx/cybergraphics.h>
 #include <devices/inputevent.h>
@@ -195,8 +196,11 @@ static void presenter(void)
                 raised = TRUE;
                 ScreenToFront(window->WScreen);
             }
+            TRACE('P', 0, 0);
             compose(shared->shown, canvas, divisor);
+            TRACE('Q', 0, 0);
             present(shared, window, canvas, divisor);
+            TRACE('R', 0, 0);
         }
         CloseWindow(window);
     }

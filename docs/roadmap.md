@@ -28,7 +28,7 @@ This track does not block the others.
 | --- | --- | --- |
 | Q1 | Causes of gaps and of lost sound, two separate faults. [Findings](evidence/sound/gaps.md): known on this machine | The same tools give an explained cause for each gap with a correct system clock, and on Linux running directly on hardware |
 | Q2a | Recovery after a gap: give up the silent time instead of cutting sound later. **Experiment**: [`GIVETIME`](evidence/sound/recovery.md) | No sound is cut after a gap, picture and sound stay within 25 ms, the delay does not grow, and ten minutes with added delays, another card rate and a stopped card stay stable |
-| Q2b | Fewer gaps: cheaper frames first, then steadier ones, a larger reserve last | The tolerated delay is stated and shown with added delays; no rule exists only for WSL |
+| Q2b | **[First need](evidence/sound/host.md): with a real display and output the emulation runs out of time here.** Fewer gaps: cheaper frames first, then steadier ones, a larger reserve last | The tolerated delay is stated and shown with added delays; no rule exists only for WSL |
 | Q3 | A real sound device | Recorded from a real output, with its delay measured, on WSL and on plain Linux |
 | Q4 | Compare with a reference Amiga | Levels, filter, modulation and stereo compared on recordings of the same programs. Needs a real Amiga or trusted recordings |
 | Q5 | Less delay between creation and presentation, now about 120 ms | A lower figure without more gaps than before. After Q2b |
