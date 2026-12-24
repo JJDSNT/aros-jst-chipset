@@ -71,7 +71,7 @@ enum ChipsetField {
  * the program's display window. A receiver must refuse a format it does not know.
  * CHIPSET_PIXEL_XRGB32 pixels are 0x00RRGGBB values in the host's byte
  * order (Rigel's documentation says 0xRRGGBBAA) and belong to the core. */
-struct ChipsetFrame {
+struct ChipsetImage {
     const uint32_t *pixels; /* valid until the next sync, access or reset */
     enum ChipsetPixelFormat format;
     enum ChipsetField field; /* the rows are always one field, not both */
@@ -111,9 +111,23 @@ static inline uint64_t chipset_next_stop(const struct ChipsetState *state, uint6
     return next - now_cck > UINT32_MAX ? now_cck + UINT32_MAX : next;
 }
 
+/* For a host without a processor of its own kind: lets time pass until then, or until a
+ * wanted CHIPSET_RUN_ event, and returns those that happened at the time reached. It stops
+ * at the exact clock. An interrupt counts when an enabled source is raised, not while it
+ * stays so. A memory fault ends it at once and is always reported. */
+enum {
+    CHIPSET_RUN_FRAME = 1u << 0,
+    CHIPSET_RUN_INTERRUPT = 1u << 1,
+    CHIPSET_RUN_FAULT = 1u << 2
+};
+uint32_t chipset_run(Chipset *chipset, uint64_t until_cck, uint32_t wanted);
+
+/* Colour clocks in a second; 0 without a Rigel core. */
+uint32_t chipset_clock_rate(const Chipset *chipset);
+
 /* Ask after an operation reports RIGEL_EVENT_FRAME_READY. False without a
  * Rigel core, or when the display window of the frame is empty. */
-bool chipset_frame(const Chipset *chipset, struct ChipsetFrame *frame);
+bool chipset_frame(const Chipset *chipset, struct ChipsetImage *frame);
 
 /* Sound as pairs of samples, left then right, on the chipset's own clock: with
  * the rate unchanged, frame n is the emulated time n / rate from the start.

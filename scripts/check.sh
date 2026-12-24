@@ -12,6 +12,7 @@ if [ "$expected" != "$listed" ]; then
     echo "deps/rigel-sources.mk does not match the pinned Rigel" >&2
     exit 1
 fi
+python3 "$root/scripts/check-autodocs.py"
 cmake -S "$root" -B "$build" -DCMAKE_BUILD_TYPE=Debug "$@"
 cmake --build "$build" --parallel 2
 ctest --test-dir "$build" --output-on-failure

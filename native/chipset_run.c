@@ -27,7 +27,7 @@ struct Library *M68KEmuBase;
 #define MIDI_DELAY 40       /* milliseconds */
 
 struct HeldPicture {
-    struct ChipsetFrame frame;
+    struct ChipsetImage frame;
     uint32_t *pixels;
     size_t size;
     BOOL shown;             /* something was displayed */
@@ -111,7 +111,7 @@ static void give_silence(struct Playback *playback, uint64_t time_cck)
 }
 
 /* Shows the picture of PICTURE_DELAY frames ago and keeps this one. */
-static BOOL show_later(struct Playback *playback, const struct ChipsetFrame *frame)
+static BOOL show_later(struct Playback *playback, const struct ChipsetImage *frame)
 {
     struct HeldPicture *held = &playback->held[playback->frames % PICTURE_DELAY];
     BOOL open = chipset_window_frame(playback->window, held->shown ? &held->frame : NULL);

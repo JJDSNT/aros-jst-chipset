@@ -86,7 +86,7 @@
 @@ -298,6 +307,12 @@
      const struct ChipsetProvider *ops = provider->connection.provider;
      struct ChipsetFrameSink *sink = provider->sink;
-     struct ChipsetFrame frame;
+     struct ChipsetImage frame;
 +    static ULONG frames;
 +    if (++frames % 100 == 0)
 +        kprintf("COUNT %u %u %u %u %u %u %u %u %u %u %u\n", (unsigned)frames, (unsigned)chipset_count[0],

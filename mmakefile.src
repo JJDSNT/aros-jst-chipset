@@ -41,7 +41,7 @@ USER_LDFLAGS  := -L$(GENDIR)/$(CURDIR)/lib
 
 %build_module mmake=contrib-emu-chipset-library modname=chipset modtype=library \
     conffile=$(CHIPSET_SRC)/native/chipset.conf \
-    files="$(addprefix $(CHIPSET_SRC)/,src/chipset native/provider native/runtime)" \
+    files="$(addprefix $(CHIPSET_SRC)/,src/chipset native/provider native/runtime) $(wildcard $(CHIPSET_SRC)/native/api/*.c)" \
     objdir=$(GENDIR)/$(CURDIR)/library uselibs="rigel stdc.static"
 
 %build_prog mmake=contrib-emu-chipset-run progname=ChipsetRun \

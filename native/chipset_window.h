@@ -16,7 +16,7 @@ struct ChipsetWindowTotals {
 /* NULL when there is no window; *reason says why. */
 struct ChipsetWindow *chipset_window_open(CONST_STRPTR title, const char **reason);
 /* Takes a copy. NULL shows nothing new. FALSE when the user closed the window. */
-BOOL chipset_window_frame(struct ChipsetWindow *window, const struct ChipsetFrame *frame);
+BOOL chipset_window_frame(struct ChipsetWindow *window, const struct ChipsetImage *frame);
 /* Appends keys pressed while the window was active, as ChipsetFrameSink has them.
  * Keys still held when it stops being active are released. */
 void chipset_window_keys(struct ChipsetWindow *window, struct ChipsetFrameSink *sink);

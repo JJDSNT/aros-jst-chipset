@@ -95,6 +95,8 @@ there.
 | [Video window](docs/video-window.md) | How Rigel's picture reaches an AROS window, and the contracts |
 | [MIDI](docs/midi.md) | How the serial port reaches CAMD |
 | [Sound](docs/sound.md) | How the emulated Paula reaches AHI, and how it stays in time |
+| [Sound buffering](docs/sound-buffering.md) | An experiment with four ways to feed AHI, for a decision |
+| [chipset.library for native programs](docs/public-api.md) | The public interface, a draft, with [an example](examples/copper.c) and [the demo Farol](demo/farol) |
 | [Evidence](docs/evidence/README.md) | Recorded test results |
 
 Related projects: [AROS/m68kemu](https://github.com/aros-development-team/AROS/tree/master/rom/m68kemu),

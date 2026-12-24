@@ -3,6 +3,8 @@
 #include <stdlib.h>
 #include <rigel/rigel.h>
 
+#define CHIPSET_PAL_CCK_PER_SECOND 3546895u
+
 struct Chipset {
     struct ChipsetConfig config;
     RigelContext *rigel;
@@ -77,6 +79,8 @@ Chipset *chipset_open(const struct ChipsetConfig *config)
         rigel_config_t rigel_config = {0};
         rigel_config.chipset_model = RIGEL_CHIPSET_ECS;
         rigel_config.video_std = RIGEL_VIDEO_PAL;
+        /* Rigel wants the 68000's clock and counts time in colour clocks, half as many. */
+        rigel_config.clock_hz = 2u * CHIPSET_PAL_CCK_PER_SECOND;
         rigel_config.chip_ram_size = (rigel_u32)config->chip_ram_size;
         rigel_config.chip_ram.opaque = chipset;
         rigel_config.chip_ram.read16 = dma_read;
@@ -155,7 +159,52 @@ bool chipset_sync(Chipset *chipset, uint64_t time_cck)
     return !chipset->memory_fault;
 }
 
-bool chipset_frame(const Chipset *chipset, struct ChipsetFrame *frame)
+static uint16_t raised(const Chipset *chipset)
+{
+    uint16_t enabled = rigel_get_intena(chipset->rigel);
+    return (enabled & 0x4000u) != 0u ? enabled & rigel_get_intreq(chipset->rigel) & 0x3fffu : 0u;
+}
+
+uint32_t chipset_run(Chipset *chipset, uint64_t until_cck, uint32_t wanted)
+{
+    if (chipset == NULL || chipset->rigel == NULL) {
+        return 0u;
+    }
+    uint16_t before = raised(chipset);
+    while (!chipset->memory_fault) {
+        uint64_t now = rigel_get_time(chipset->rigel);
+        if (now >= until_cck) {
+            return 0u;
+        }
+        uint64_t next = rigel_get_next_observable_deadline(chipset->rigel);
+        if (next <= now || ((wanted & CHIPSET_RUN_INTERRUPT) != 0u && rigel_cpu_must_follow(chipset->rigel))) {
+            next = now + 1u;
+        }
+        if (next > until_cck) {
+            next = until_cck;
+        }
+        if (!chipset_sync(chipset, next - now > UINT32_MAX ? now + UINT32_MAX : next)) {
+            break;
+        }
+        uint16_t after = raised(chipset);
+        uint32_t happened = (chipset->events & RIGEL_EVENT_FRAME_READY) != 0u ? CHIPSET_RUN_FRAME : 0u;
+        if ((after & ~before) != 0) {
+            happened |= CHIPSET_RUN_INTERRUPT;
+        }
+        before = after;
+        if ((happened & wanted) != 0u) {
+            return happened & wanted;
+        }
+    }
+    return CHIPSET_RUN_FAULT;
+}
+
+uint32_t chipset_clock_rate(const Chipset *chipset)
+{
+    return chipset == NULL || chipset->rigel == NULL ? 0u : rigel_get_clock_hz(chipset->rigel) / 2u;
+}
+
+bool chipset_frame(const Chipset *chipset, struct ChipsetImage *frame)
 {
     rigel_frame_t source;
 

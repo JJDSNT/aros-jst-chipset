@@ -27,7 +27,7 @@ static int failures;
     } \
 } while (0)
 
-static struct ChipsetFrame frame = {
+static struct ChipsetImage frame = {
     .pixels = pixels[0], .format = CHIPSET_PIXEL_XRGB32,
     .width = WIDTH, .height = HEIGHT, .pitch = sizeof(pixels[0])
 };

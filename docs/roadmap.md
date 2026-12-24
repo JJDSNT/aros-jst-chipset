@@ -130,7 +130,7 @@ format, written as **a possible contribution to the WHDLoad/JST ecosystem**, not
 
 | | Milestone | Depends on | Done when |
 | --- | --- | --- | --- |
-| L1 | Interface draft: configuration, errors, streams, versioning. **[Written](public-api.md)**, for review | - | Reviewed by the owner. The m68kemu provider works on it without losing speed |
+| L1 | Interface: configuration, errors, streams, versioning. **[Implemented in part](public-api.md)**: no ports, serial, OCS or NTSC yet | - | Reviewed by the owner. The m68kemu provider works on it without losing speed |
 | L2 | Two or more chipsets at once | L1 | Two contexts in different tasks give the same picture and sound as each alone, next to a JST program |
 | L3 | Chipset Playground, a native demonstration | L1 draft, L2 for its last scene | It runs without m68kemu, uses only public headers, closes cleanly and reports what is missing |
 | L4 | Autodocs for every public function | L1, corrected by L3 | AROS's `gendoc.py` produces them without errors, and every example is compiled by the tests |
@@ -142,13 +142,11 @@ does not compete with a physical chipset.
 
 **What is missing for native programs.**
 
-- `chipset.library` has one private function that returns a table of functions, and
-  accepts only the exact same version. It has no public functions.
+- Pictures without interlace always have 312 lines (50.08 Hz): Rigel ignores the LOF bit that a program
+  writes to `VPOSW`. An Amiga started by Kickstart is believed to make 313 (49.92 Hz). To be confirmed
+  before any change in Rigel.
 - ECS and PAL are fixed. Chip RAM must be exactly 512 KiB or 1 MiB.
-- Opening fails without saying why. `CHIPSET_PROFILE_EXISTING` has no meaning here.
-- There is no keyboard, joystick, mouse or serial access.
-- The program must step the clock and honour deadlines itself. A helper that runs until
-  the next frame or interrupt is needed.
+- There is no joystick, mouse or serial access.
 - Chip RAM is big-endian. A native program on x86 must store Copper lists, bitplanes and
   samples in that order, so the interface needs helpers and the examples must use them.
 - Windows, AHI output and timing belong to `ChipsetRun`. They should become example code
@@ -157,7 +155,7 @@ does not compete with a physical chipset.
 
 **Chipset Playground**, in order of cost. Each scene shows one thing, and keys change it:
 
-1. Copper bars and a colour gradient: a Copper list only, and the first complete example.
+1. Copper bars and a colour gradient: a Copper list only, and the first complete example. **Done:** `examples/copper.c`.
 2. A scrolling field of stars and a logo: bitplanes and hardware scrolling.
 3. Sprites on a sine path, over the playfield.
 4. Objects moved by the Blitter with a mask, and a filled vector shape.
@@ -168,7 +166,7 @@ does not compete with a physical chipset.
 
 All graphics and sound are made for it, so it can be distributed.
 
-**A demoscene production**, after the Playground's first scenes and separate from it. The
+**A demoscene production**, separate from the Playground: **[Farol](../demo/farol)**, first scene begun. The
 owner's direction of 2026-12-24, for when this track is taken up:
 
 - A real artistic work, not a set of tests: visual identity, music, movement and

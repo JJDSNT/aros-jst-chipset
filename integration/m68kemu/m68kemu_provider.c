@@ -297,7 +297,7 @@ static BOOL hand_over(struct M68KEmuContext *ctx, struct M68KChipsetProvider *pr
 {
     const struct ChipsetProvider *ops = provider->connection.provider;
     struct ChipsetFrameSink *sink = provider->sink;
-    struct ChipsetFrame frame;
+    struct ChipsetImage frame;
     struct ChipsetOutput output = {
         .time_cck = provider->time_cck,
         .frame = ops->frame(provider->chipset, &frame) ? &frame : NULL,

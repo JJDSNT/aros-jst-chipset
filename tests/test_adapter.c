@@ -291,7 +291,7 @@ static void test_timing(void)
 static void test_frame(void)
 {
     const uint64_t frame_cck = 227u * 313u;
-    struct ChipsetFrame frame;
+    struct ChipsetImage frame;
     struct Fixture *f = fixture_open(0x80000u);
     unsigned ready = 0u;
 

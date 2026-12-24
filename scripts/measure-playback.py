@@ -152,11 +152,13 @@ def main():
     parser.add_argument("--display", default=":97")
     parser.add_argument("--ppm", type=int, default=0, help="how much too fast the sound card runs")
     parser.add_argument("--demo", action="store_true", help="State of the Art instead of the beacon: gaps only")
+    parser.add_argument("--farol", action="store_true", help="demo/farol instead of the beacon: speed, gaps and its sound")
     parser.add_argument("--trace", action="store_true", help="x86 only: explain each gap; the first run must build")
     parser.add_argument("--delays", action="store_true", help="with --trace: hold frames up by 10 to 100 ms, to see what the queue tolerates")
     parser.add_argument("--give-time", action="store_true", help="with the experimental recovery after a gap")
     parser.add_argument("--run-only", action="store_true", help="reuse the existing build")
     args = parser.parse_args()
+    args.demo = args.demo or args.farol
     sound = WORK / f"sound-{args.display.strip(':')}.raw"
     events = Path(f"{sound}.txt")
     log = sound.with_suffix(".log")
@@ -182,9 +184,11 @@ def main():
                     "-vf", "format=yuv420p,showinfo", "-f", "null", "-"], stdin=subprocess.DEVNULL, stderr=stream))
             environment = dict(os.environ, DISPLAY=args.display, ALSA_CONFIG_PATH=str(configuration),
                                ALSA_CLOCK_FILE=str(sound), ALSA_CLOCK_PPM=str(args.ppm))
-            command = [sys.executable, str(ROOT / "scripts/check-aros.py"), "--watch" if args.demo else "--beacon",
+            command = [sys.executable, str(ROOT / "scripts/check-aros.py"), "--watch" if args.demo and not args.farol else "--beacon",
                        "--limit", str(args.seconds)] + (["--run-only"] if args.run_only else [])
             command += ["--give-time"] if args.give_time else []
+            if args.farol:
+                environment["FAROL"] = str(args.seconds)
             if args.trace:
                 environment["CHIPSET_TRACE"] = str(counts_per_ms()) if args.delays else "on"
                 with probe.open("w") as output:

@@ -1,8 +1,17 @@
 # chipset.library for native programs: specification draft
 
-2026-12-24. Milestone L1 of the [roadmap](roadmap.md). **A proposal for review: nothing here is
-implemented, and no name is final.** Today's interface is private (`include/chipset.h`,
-`include/chipset_provider.h`) and stays so until version 1 is agreed (L5).
+Milestone L1 of the [roadmap](roadmap.md). **A draft, implemented in part and not frozen:** names and numbers may
+change until version 1 is agreed (L5). `include/libraries/chipset.h` and the Autodocs in `native/api/` are the
+exact description; this page explains the choices. m68kemu still uses the private interface (`include/chipset.h`).
+
+| Implemented and tested in AROS | Not yet |
+| --- | --- |
+| Creation, reset, attributes, `RunChipset()`, registers, CIAs, pictures, sound, keyboard, both hooks, errors | Joystick and mouse, serial, OCS, NTSC (`CHIPSETERR_Unsupported`) |
+
+Changed while implementing it: `error` comes before the tags and `events` before `until`, because AROS wants tags and 64-bit
+numbers last; writing a register says whether it could be written; `CHIPSETEV_FAULT` reports DMA beyond Chip RAM, which
+would otherwise stop time silently; Copper macros are called `CHIPCOP_...`, since `<graphics/copper.h>` has `COPPER_WAIT`;
+register offsets are `CREG_...`, since the pointers in `<hardware/custom.h>` are 8 bytes wide on a 64-bit processor.
 
 ## What it offers
 
@@ -31,13 +40,13 @@ or m68k programs. Showing and playing are the program's business, with example c
 
 | Function | Purpose |
 | --- | --- |
-| `struct Chipset *CreateChipsetA(struct TagItem *tags, ULONG *error)` | A chipset at time 0. `NULL` and a code when it cannot be had |
+| `struct Chipset *CreateChipsetA(ULONG *error, struct TagItem *tags)` | A chipset at time 0. `NULL` and a code when it cannot be had |
 | `void DeleteChipset(struct Chipset *)` | Accepts `NULL` |
 | `void ResetChipset(struct Chipset *)` | As after power-on. Chip RAM and streams' settings are kept |
-| `ULONG GetChipsetAttr(struct Chipset *, ULONG attribute, UQUAD *value)` | Time, next event, interrupt level, model, clock rate, losses |
-| `ULONG RunChipset(struct Chipset *, UQUAD until, ULONG events)` | Lets time pass until then, or until one of the wanted events. Returns those that happened |
-| `UWORD ReadChipsetReg(struct Chipset *, ULONG offset)` | A custom register, now. `offset` as in `hardware/custom.h` |
-| `void WriteChipsetReg(struct Chipset *, ULONG offset, UWORD value)` | |
+| `BOOL GetChipsetAttr(struct Chipset *, ULONG attribute, UQUAD *value)` | Time, interrupt level, model, clock rate, Chip RAM |
+| `ULONG RunChipset(struct Chipset *, ULONG events, UQUAD until)` | Lets time pass until then, or until one of the wanted events. Returns those that happened |
+| `UWORD ReadChipsetReg(struct Chipset *, ULONG offset)` | A custom register, now, by `CREG_...` |
+| `BOOL WriteChipsetReg(struct Chipset *, ULONG offset, UWORD value)` | |
 | `UBYTE ReadChipsetCIA(struct Chipset *, ULONG cia, ULONG reg)`, `WriteChipsetCIA()` | The two CIAs |
 | `BOOL GetChipsetFrame(struct Chipset *, struct ChipsetFrame *)` | The last complete picture |
 | `BOOL SetChipsetSoundRate(struct Chipset *, ULONG rate)`, `ULONG ReadChipsetSound(struct Chipset *, WORD *, ULONG frames)` | Sound, in pairs of samples |
@@ -60,7 +69,7 @@ or m68k programs. Showing and playing are the program's business, with example c
 Hooks run inside the call that causes them and must not call the library for that chipset.
 
 **Events:** `CHIPSETEV_FRAME`, `CHIPSETEV_INTERRUPT` (a source enabled in `INTENA` was raised) and
-`CHIPSETEV_SERIAL`. `RunChipset()` stops exactly at the event, so a program can change registers in
+`CHIPSETEV_FAULT`. `RunChipset()` stops exactly at the event, so a program can change registers in
 the middle of a frame without knowing about deadlines.
 
 **Errors:** `CHIPSETERR_NoMemory`, `CHIPSETERR_BadValue`, `CHIPSETERR_Unsupported` (a tag or
@@ -68,34 +77,18 @@ combination that this version does not know), `CHIPSETERR_InUse` (Chip RAM overl
 another chipset's).
 
 **Chip RAM macros:** `ChipPutWord(ram, offset, value)`, `ChipPutLong()`, `ChipGetWord()`, and
-`COPPER_MOVE(reg, value)`, `COPPER_WAIT(x, y)` for lists. Correct on both byte orders.
+`CHIPCOP_MOVE(reg, value)`, `CHIPCOP_WAIT(x, y)` for lists. Correct on both byte orders.
 
-## The smallest program
+## Examples
 
-```c
-struct Chipset *chipset = CreateChipset(&error, CHIPSETA_Video, CHIPSET_PAL, TAG_DONE);
-UQUAD ram, end;
-
-GetChipsetAttr(chipset, CHIPSETA_ChipRAM, &ram);
-write_copper_list((UBYTE *)(IPTR)ram + 0x1000);       /* colour bars */
-WriteChipsetReg(chipset, COP1LCH, 0);
-WriteChipsetReg(chipset, COP1LCL, 0x1000);
-WriteChipsetReg(chipset, COPJMP1, 0);
-WriteChipsetReg(chipset, DMACON, DMAF_SETCLR | DMAF_MASTER | DMAF_COPPER);
-while (window_is_open()) {
-    RunChipset(chipset, CHIPSET_FOREVER, CHIPSETEV_FRAME);
-    if (GetChipsetFrame(chipset, &frame))
-        show(&frame);                                 /* WritePixelArray() */
-    wait_for_the_next_fiftieth();
-}
-DeleteChipset(chipset);
-```
+[`examples/copper.c`](../examples/copper.c) is a complete small program: bars of colour, in a window. [`demo/farol`](../demo/farol) is the
+beginning of a larger one, with sound.
 
 ## Versions
 
 - The library's version number decides which functions exist. `OpenLibrary("chipset.library", n)`.
 - Functions are only added at the end. A function's meaning does not change.
-- Until version 1 the public functions are not in the released library, and nothing may rely on them.
+- Until version 1 nothing may rely on the public functions.
 - **m68kemu** moves to the same functions if the measured cost allows it. It asks for the
   time after every 68k instruction, so a private fast path may have to remain beside them.
 
@@ -104,51 +97,13 @@ DeleteChipset(chipset);
 | Need | Now | Milestone |
 | --- | --- | --- |
 | Model, video standard | Fixed to ECS, PAL. Rigel has both choices; sizes and clock are assumed in `ChipsetRun` | J5 |
-| Reasons for failure | `NULL` only | L1 |
-| `RunChipset()` that stops at events | The caller steps from deadline to deadline | L1 |
 | Two chipsets at once | Rigel shares its log functions and some counters between contexts | L2 |
-| Library built with public functions, headers, stubs | One private function | L1 |
 
 ## Autodocs
 
-Each function carries a block for AROS's `gendoc.py`, written with the code and checked by the tests.
-A model for all of them:
-
-```text
-/*****************************************************************************
-
-    NAME */
-        AROS_LH3(ULONG, RunChipset,
-/*  SYNOPSIS */
-        AROS_LHA(struct Chipset *, chipset, A0),
-        AROS_LHA(UQUAD, until, D0),
-        AROS_LHA(ULONG, events, D2),
-/*  LOCATION */
-        struct ChipsetBase *, ChipsetBase, 9, Chipset)
-/*  FUNCTION
-        Lets the chipset's time pass. Copper, Blitter, display, sound, timers and
-        interrupts happen in their proper order. Real time plays no part.
-    INPUTS
-        chipset - from CreateChipsetA().
-        until   - time in colour clocks since the last reset, or CHIPSET_FOREVER,
-                  which needs at least one event.
-        events  - CHIPSETEV_... flags to stop at, or 0.
-    RESULT
-        The wanted events that happened at the time now reached; 0 when "until" was
-        reached without any. A time in the past does nothing.
-    NOTES
-        One task at a time for each chipset. Pictures from GetChipsetFrame() become
-        invalid. Read sound once for each frame, or the oldest is lost.
-    EXAMPLE
-        A program that waits for each picture: examples/copper.c
-    SEE ALSO
-        CreateChipsetA(), GetChipsetAttr(), GetChipsetFrame()
-*****************************************************************************/
-```
-
-A separate block, `chipset.library/--background--`, holds the rules above. **Accepted when**
-`gendoc.py` reads all blocks without errors, every function has one, and the tests compile
-every example.
+Each function has a file of its own in `native/api/` with one Autodoc, because AROS's `gendoc.py` reads only the first in each
+file. It also knows only certain titles, such as `INPUTS` and `RESULT`, alone on their line after four spaces; anything else is
+taken for text of the section before. `scripts/check-autodocs.py`, part of `make test`, checks that, and that synopsis, function and `chipset.conf` agree.
 
 ## Decided by the owner
 

@@ -19,7 +19,7 @@ struct ChipsetProvider {
         uint32_t address, uint8_t size, uint32_t *value);
     enum ChipsetAccess (*write)(Chipset *chipset, uint64_t time_cck,
         uint32_t address, uint8_t size, uint32_t value);
-    bool (*frame)(const Chipset *chipset, struct ChipsetFrame *frame);
+    bool (*frame)(const Chipset *chipset, struct ChipsetImage *frame);
     bool (*sound_rate)(Chipset *chipset, uint32_t rate_hz);
     uint32_t (*sound_read)(Chipset *chipset, int16_t *out, uint32_t max_frames);
     uint32_t (*serial_read)(Chipset *chipset, struct ChipsetSerialWord *out, uint32_t max_words);

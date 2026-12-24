@@ -57,7 +57,7 @@ def build_inputs():
              ROOT / "scripts/fetch-sources.sh", ROOT / "scripts/build-resident.sh"]
     paths.extend(ROOT / "scripts" / name for name in ("prepare-m68kemu.py", "build-m68kemu.py"))
     paths.append(ROOT / "deps/aros.rev")
-    for directory in ("include", "src", "native", "cmake", "tests", "integration", "examples"):
+    for directory in ("include", "src", "native", "cmake", "tests", "integration", "examples", "demo"):
         paths.extend(path for path in (ROOT / directory).rglob("*")
                      if path.is_file() and path.suffix != ".md" and "__pycache__" not in path.parts)
     return {str(path.relative_to(ROOT)): sha256(path) for path in sorted(paths)}
@@ -127,6 +127,10 @@ def publish_stage(m68kemu=False, state_of_the_art=False):
     return stage, key, files
 
 
+# Seconds of demo/farol of which a picture is kept beside the logs.
+FAROL = (1, 8, 15, 21, 23)
+
+
 def cases(variant, m68kemu=False, options="WINDOW"):
     def activation(mode, label=None):
         return (f"C:chipset-activation-tests {mode}", f"activation-{label or mode}", f"ACTIVATION {mode} PASS")
@@ -138,6 +142,8 @@ def cases(variant, m68kemu=False, options="WINDOW"):
     if variant == "replay":
         return [(f"C:chipset-replay SYS:Fixtures/replay.trace {way} {options}", f"replay-{number}", "REPLAY PASS")
                 for number, way in enumerate(("events", "instructions", "lines"))]
+    if variant == "beacon" and os.environ.get("FAROL"):      # scripts/measure-playback.py --farol
+        return [(f"C:Farol FROM 6 LIMIT {os.environ['FAROL']}", "farol", "FAROL PASS")]
     if variant in ("demo-full", "beacon"):
         program = "SYS:Fixtures/beacon" if variant == "beacon" else "C:JST StateOfTheArt.Slave"
         return [(f"C:ChipsetRun {options} {program}", "beacon" if variant == "beacon" else "sota-full", "CHIPSET RUN result=0")]
@@ -159,6 +165,9 @@ def cases(variant, m68kemu=False, options="WINDOW"):
         commands += [activation("active"), activation("disabled", "loaded"),
                      activation("negotiation"), activation("mixed")]
         commands += [(f"C:chipset-adapter-tests {name}", f"provider-{name}", f"PASS {name}") for name in SCENARIOS]
+        commands += [("C:chipset-test_library", "library", "LIBRARY PASS"),
+                     ("C:chipset-copper TEST", "copper", "COPPER PASS"),
+                     *((f"C:Farol FROM {second} SHOT SYS:farol-{second}.ppm", f"farol-{second}", "FAROL PASS") for second in FAROL)]
         commands += [activation("expunge"), activation("disabled", "expunged")]
         commands += [("C:chipset-adapter-tests blitter", "reload-blitter", "PASS blitter"),
                      ("C:chipset-adapter-tests copper", "reload-copper", "PASS copper"),
@@ -306,6 +315,8 @@ def guest_worker(run_dir, variant):
             shutil.copy2(manifest["replay"], guest / "Fixtures/replay.trace")
         results = boot(guest, output, cases(variant, m68kemu, manifest.get("options")), manifest.get("watch", False),
                        manifest.get("sync", "events"))
+        for picture in guest.glob("farol-*.ppm"):
+            shutil.copy2(picture, output / picture.name)
         if not variant.startswith(("demo", "beacon", "synth", "replay")):
             before = (output / "activation-before.log").read_text()
             if "loaded_before=0 loaded_after=0" not in before:

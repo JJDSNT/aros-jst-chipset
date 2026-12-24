@@ -213,7 +213,7 @@ static void presenter(void)
     Signal(shared->owner, shared->owner_signal);
 }
 
-BOOL chipset_window_frame(struct ChipsetWindow *shared, const struct ChipsetFrame *frame)
+BOOL chipset_window_frame(struct ChipsetWindow *shared, const struct ChipsetImage *frame)
 {
     struct Picture *picture = shared->incoming;
 

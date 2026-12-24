@@ -10,7 +10,7 @@
 /* What one video frame produced. Valid during the call only. */
 struct ChipsetOutput {
     uint64_t time_cck;                  /* emulated time, in colour clocks */
-    const struct ChipsetFrame *frame;   /* NULL when nothing is displayed */
+    const struct ChipsetImage *frame;   /* NULL when nothing is displayed */
     const int16_t *sound;               /* pairs, left then right */
     uint32_t sound_frames;              /* the sound that ends at time_cck */
     const struct ChipsetSerialWord *serial; /* sent since the last output */

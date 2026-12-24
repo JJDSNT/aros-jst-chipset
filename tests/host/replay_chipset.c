@@ -57,7 +57,7 @@ static uint64_t hash(const void *data, size_t size, uint64_t value)
 static void frame_done(void)
 {
     static int16_t sound[2 * 4096];
-    struct ChipsetFrame frame;
+    struct ChipsetImage frame;
     bool visible = CALL(frame)(chipset, &frame);
     uint32_t samples = CALL(sound_read)(chipset, sound, 4096);
     if (check != NULL) {

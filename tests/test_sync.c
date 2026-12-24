@@ -33,7 +33,7 @@ static void frame_done(struct host *host)
 {
     static int16_t sound[2 * 8192];
     struct ChipsetSerialWord words[64];
-    struct ChipsetFrame frame;
+    struct ChipsetImage frame;
     uint32_t count;
 
     if (chipset_frame(host->chipset, &frame))
