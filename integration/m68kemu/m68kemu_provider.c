@@ -17,6 +17,7 @@ struct M68KChipsetProvider {
     const struct ChipsetFrameSink *sink;
     ULONG sound_rate;
     WORD sound[2 * 2048];       /* more than two video frames at 48 kHz */
+    struct ChipsetState state;  /* after the last operation */
     UQUAD time_cck;
     ULONG accesses, dma_writes, irq_changes;
     UBYTE cycle_phase, ipl;
@@ -92,22 +93,21 @@ static void set_ipl(void *opaque, uint8_t level)
     provider->irq_changes++;
 }
 
+/* Keep the existing Exec-vector dispatcher looking at the provider's
+ * pending/enabled sources. Never run the legacy wall-clock chipset. */
+static void take_state(struct M68KEmuContext *ctx, struct M68KChipsetProvider *provider)
+{
+    provider->state = provider->connection.provider->state(provider->chipset);
+    ctx->chipset.intena = provider->state.intena;
+    ctx->chipset.intreq = provider->state.intreq;
+}
+
 void m68k_provider_refresh(struct M68KEmuContext *ctx)
 {
     struct M68KChipsetProvider *provider = ctx->chipset_provider;
-    uint32_t intena = 0, intreq = 0;
     if (provider == NULL || provider->chipset == NULL || ctx->chipset_refused)
         return;
-    const struct ChipsetProvider *ops = provider->connection.provider;
-    if (ops->read(provider->chipset, provider->time_cck, 0x00dff01cu, 2u, &intena) != CHIPSET_ACCESS_HANDLED ||
-        ops->read(provider->chipset, provider->time_cck, 0x00dff01eu, 2u, &intreq) != CHIPSET_ACCESS_HANDLED) {
-        provider_failed(ctx, "could not sample interrupt state");
-        return;
-    }
-    /* Keep the existing Exec-vector dispatcher looking at the provider's
-     * pending/enabled sources. Never run the legacy wall-clock chipset. */
-    ctx->chipset.intena = (UWORD)intena;
-    ctx->chipset.intreq = (UWORD)intreq;
+    take_state(ctx, provider);
 }
 
 /* M68KEMU_CPU as m68k_engine_select() reads it: unset, empty or "interpreter". */
@@ -287,8 +287,7 @@ void m68k_provider_cycles(struct M68KEmuContext *ctx, UQUAD cpu_cycles)
     }
     UQUAD target = provider->time_cck + delta;
     while (provider->time_cck < target && !ctx->chipset_refused) {
-        struct ChipsetState state = provider->connection.provider->state(provider->chipset);
-        UQUAD next = state.next_deadline_cck;
+        UQUAD next = provider->state.next_deadline_cck;
         if (next <= provider->time_cck || next > target)
             next = target;
         if (next - provider->time_cck > UINT32_MAX)
@@ -298,8 +297,8 @@ void m68k_provider_cycles(struct M68KEmuContext *ctx, UQUAD cpu_cycles)
             return;
         }
         provider->time_cck = next;
-        if (provider->sink != NULL &&
-            (provider->connection.provider->state(provider->chipset).events & RIGEL_EVENT_FRAME_READY)) {
+        take_state(ctx, provider);
+        if (provider->sink != NULL && (provider->state.events & RIGEL_EVENT_FRAME_READY)) {
             if (!hand_over(provider)) {
                 m68k_log(ctx, "chipset: the receiver of the frames ended the program");
                 m68k_program_stop(ctx, FALSE);
@@ -307,7 +306,6 @@ void m68k_provider_cycles(struct M68KEmuContext *ctx, UQUAD cpu_cycles)
             }
         }
     }
-    m68k_provider_refresh(ctx);
 }
 
 void m68k_provider_ack(struct M68KEmuContext *ctx, UWORD mask)

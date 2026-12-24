@@ -1,0 +1,137 @@
+/* An ALSA output that keeps the time of a sound card and records what it plays,
+ * for scripts/measure-playback.py. It needs no sound card or sound server.
+ *
+ * ALSA_CLOCK_FILE receives the samples, silence included where the program did
+ * not write in time. ALSA_CLOCK_FILE.txt receives a line for each start, with
+ * the CLOCK_MONOTONIC at which that sample is heard, and each underrun.
+ * ALSA_CLOCK_PPM makes the card run fast or slow. */
+#include <alsa/asoundlib.h>
+#include <alsa/pcm_external.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/eventfd.h>
+#include <time.h>
+#include <unistd.h>
+
+struct clock_card {
+    snd_pcm_ioplug_t io;
+    FILE *samples, *events;
+    double rate_error, started;     /* CLOCK_MONOTONIC seconds */
+    snd_pcm_uframes_t recorded, written;
+    int running;
+};
+
+static double seconds(clockid_t id)
+{
+    struct timespec now;
+    clock_gettime(id, &now);
+    return now.tv_sec + now.tv_nsec / 1e9;
+}
+
+static int card_start(snd_pcm_ioplug_t *io)
+{
+    struct clock_card *card = io->private_data;
+    card->started = seconds(CLOCK_MONOTONIC);
+    card->running = 1;
+    fprintf(card->events, "start %lu %.6f\n", (unsigned long)(card->recorded - card->written), seconds(CLOCK_MONOTONIC));
+    fflush(card->events);
+    return 0;
+}
+
+static int card_stop(snd_pcm_ioplug_t *io)
+{
+    struct clock_card *card = io->private_data;
+    card->running = 0;
+    fflush(card->samples);
+    return 0;
+}
+
+static int card_prepare(snd_pcm_ioplug_t *io)
+{
+    struct clock_card *card = io->private_data;
+    card->written = 0;
+    card->running = 0;
+    return 0;
+}
+
+static snd_pcm_sframes_t card_pointer(snd_pcm_ioplug_t *io)
+{
+    struct clock_card *card = io->private_data;
+    if (!card->running)
+        return 0;
+    snd_pcm_uframes_t played = (snd_pcm_uframes_t)
+        ((seconds(CLOCK_MONOTONIC) - card->started) * io->rate * card->rate_error);
+    if (played >= card->written && card->written > 0) {
+        fprintf(card->events, "underrun %lu %.6f\n", (unsigned long)card->recorded, seconds(CLOCK_MONOTONIC));
+        fflush(card->events);
+        card->running = 0;
+        return -EPIPE;
+    }
+    return played % io->buffer_size;
+}
+
+static snd_pcm_sframes_t card_transfer(snd_pcm_ioplug_t *io, const snd_pcm_channel_area_t *areas,
+    snd_pcm_uframes_t offset, snd_pcm_uframes_t size)
+{
+    struct clock_card *card = io->private_data;
+    const char *from = (const char *)areas[0].addr + (areas[0].first + areas[0].step * offset) / 8;
+    fwrite(from, areas[0].step / 8, size, card->samples);
+    card->recorded += size;
+    card->written += size;
+    return size;
+}
+
+static int card_close(snd_pcm_ioplug_t *io)
+{
+    struct clock_card *card = io->private_data;
+    fclose(card->samples);
+    fclose(card->events);
+    close(io->poll_fd);
+    free(card);
+    return 0;
+}
+
+static const snd_pcm_ioplug_callback_t callbacks = {
+    .start = card_start, .stop = card_stop, .prepare = card_prepare,
+    .pointer = card_pointer, .transfer = card_transfer, .close = card_close
+};
+
+SND_PCM_PLUGIN_DEFINE_FUNC(clockcard)
+{
+    static const unsigned access[] = {SND_PCM_ACCESS_RW_INTERLEAVED}, format[] = {SND_PCM_FORMAT_S16_LE};
+    const char *path = getenv("ALSA_CLOCK_FILE"), *error = getenv("ALSA_CLOCK_PPM");
+    char events[4096];
+    (void)root; (void)conf;
+    if (path == NULL || stream != SND_PCM_STREAM_PLAYBACK)
+        return -EINVAL;
+    struct clock_card *card = calloc(1, sizeof(*card));
+    snprintf(events, sizeof(events), "%s.txt", path);
+    card->samples = fopen(path, "ab");
+    card->events = fopen(events, "a");
+    if (card->samples == NULL || card->events == NULL)
+        return -EIO;
+    card->recorded = (snd_pcm_uframes_t)(ftell(card->samples) / 4);
+    card->rate_error = 1 + (error != NULL ? atof(error) : 0) / 1e6;
+    card->io.version = SND_PCM_IOPLUG_VERSION;
+    card->io.name = "clock";
+    card->io.callback = &callbacks;
+    card->io.private_data = card;
+    card->io.poll_fd = eventfd(1, EFD_NONBLOCK);
+    card->io.poll_events = POLLIN;
+    int result = snd_pcm_ioplug_create(&card->io, name, stream, mode);
+    if (result >= 0)
+        result = snd_pcm_ioplug_set_param_list(&card->io, SND_PCM_IOPLUG_HW_ACCESS, 1, access);
+    if (result >= 0)
+        result = snd_pcm_ioplug_set_param_list(&card->io, SND_PCM_IOPLUG_HW_FORMAT, 1, format);
+    if (result >= 0)
+        result = snd_pcm_ioplug_set_param_minmax(&card->io, SND_PCM_IOPLUG_HW_CHANNELS, 2, 2);
+    if (result >= 0)
+        result = snd_pcm_ioplug_set_param_minmax(&card->io, SND_PCM_IOPLUG_HW_RATE, 8000, 96000);
+    if (result >= 0)
+        result = snd_pcm_ioplug_set_param_minmax(&card->io, SND_PCM_IOPLUG_HW_BUFFER_BYTES, 1024, 65536);
+    if (result < 0)
+        return result;
+    *pcmp = card->io.pcm;
+    return 0;
+}
+SND_PCM_PLUGIN_SYMBOL(clockcard);

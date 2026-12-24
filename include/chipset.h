@@ -44,6 +44,7 @@ struct ChipsetState {
     uint32_t events; /* RIGEL_EVENT_* from the last sync/MMIO/reset operation */
     uint8_t ipl;
     bool memory_fault;
+    uint16_t intena, intreq; /* as INTENAR and INTREQR read, without the cost */
 };
 
 enum ChipsetPixelFormat {

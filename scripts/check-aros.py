@@ -124,13 +124,14 @@ def publish_stage(m68kemu=False, state_of_the_art=False):
     return stage, key, files
 
 
-def cases(variant, m68kemu=False):
+def cases(variant, m68kemu=False, options="WINDOW"):
     def activation(mode, label=None):
         return (f"C:chipset-activation-tests {mode}", f"activation-{label or mode}", f"ACTIVATION {mode} PASS")
     def emulated(mode, label=None):
         return (f"C:chipset-m68kemu-tests {mode}", f"m68k-{label or mode}", f"M68K INTEGRATION {mode} PASS")
-    if variant == "demo-full":
-        return [("C:ChipsetRun WINDOW C:JST StateOfTheArt.Slave", "sota-full", "CHIPSET RUN result=0")]
+    if variant in ("demo-full", "beacon"):
+        program = "SYS:Fixtures/beacon" if variant == "beacon" else "C:JST StateOfTheArt.Slave"
+        return [(f"C:ChipsetRun {options} {program}", "beacon" if variant == "beacon" else "sota-full", "CHIPSET RUN result=0")]
     if variant == "demo":
         return [("C:ChipsetRun C:JST StateOfTheArt.Slave TEST", "sota-test", "Test mode, exiting"),
                 ("C:ChipsetRun WINDOW C:JST StateOfTheArt.Slave TEST", "sota-test-window", "Test mode, exiting")]
@@ -184,6 +185,11 @@ def boot(guest, output, commands, watch=False):
     config = guest / "boot/linux/AROSBootstrap.conf"
     config.write_text(config.read_text() + "\nmemory 192\n")
     environment = dict(os.environ)
+    if any("SOUND" in command for command, _, _ in commands) and "ALSA_CONFIG_PATH" not in environment \
+            and not Path("/proc/asound/cards").exists() and not Path("/etc/asound.conf").exists() \
+            and not (Path.home() / ".asoundrc").exists():
+        environment["ALSA_CONFIG_PATH"] = str(ROOT / "scripts/alsa-pulse.conf")
+        print("No sound card or ALSA configuration on this host; using scripts/alsa-pulse.conf", flush=True)
     display = []
     if not watch:
         environment.pop("DISPLAY", None)
@@ -251,7 +257,7 @@ def guest_worker(run_dir, variant):
         layers.insert(0, stage / "stage-m68k-clients")
         if variant != "reference":
             layers.append(stage / "stage-m68kemu")
-    if variant in ("installed", "reference", "demo", "demo-full"):
+    if variant in ("installed", "reference", "demo", "demo-full", "beacon"):
         layers.append(stage / "stage-library")
     elif variant == "incompatible":
         layers.append(stage / "stage-incompatible")
@@ -266,10 +272,10 @@ def guest_worker(run_dir, variant):
             # Hide any future library in the reference lower layer, without
             # altering that layer. Today the reference has none.
             (guest / "Libs/chipset.library").unlink(missing_ok=True)
-        if m68kemu and not variant.startswith("demo"):
+        if m68kemu and not variant.startswith(("demo", "beacon")):
             silence(guest, variant)
-        results = boot(guest, output, cases(variant, m68kemu), manifest.get("watch", False))
-        if not variant.startswith("demo"):
+        results = boot(guest, output, cases(variant, m68kemu, manifest.get("options")), manifest.get("watch", False))
+        if not variant.startswith(("demo", "beacon")):
             before = (output / "activation-before.log").read_text()
             if "loaded_before=0 loaded_after=0" not in before:
                 raise RuntimeError("A disabled fresh context unexpectedly loaded the provider")
@@ -280,6 +286,9 @@ def guest_worker(run_dir, variant):
         (output / "results.json").write_text(json.dumps(results, indent=2) + "\n")
         if variant == "demo-full":
             print("demo-full: command returned; playback/presentation/audio remain unqualified", flush=True)
+            print(results[0]["report"], flush=True)
+        elif variant == "beacon":
+            print(results[0]["report"], flush=True)
         else:
             print(f"{variant}: {len(results)} checks passed", flush=True)
     finally:
@@ -310,8 +319,12 @@ def main():
     parser.add_argument("--state-of-the-art", action="store_true", help="also prepare and attempt JST's demo test mode")
     parser.add_argument("--playback", action="store_true", help="observe a bounded full demo attempt; does not imply qualification")
     parser.add_argument("--watch", action="store_true", help="playback on your own X display, until its window is closed")
+    parser.add_argument("--beacon", action="store_true", help="flash and beep on your own X display and sound output")
+    parser.add_argument("--no-sound", action="store_true", help="leave the sound out of --watch")
+    parser.add_argument("--sound", action="store_true", help="play sound with --playback too")
+    parser.add_argument("--limit", type=int, metavar="SECONDS", help="end --watch, --playback or --beacon after this much emulated time")
     parser.add_argument("--worker", type=Path, help=argparse.SUPPRESS)
-    parser.add_argument("--variant", choices=("absent", "incompatible", "installed", "reference", "demo", "demo-full"), help=argparse.SUPPRESS)
+    parser.add_argument("--variant", choices=("absent", "incompatible", "installed", "reference", "demo", "demo-full", "beacon"), help=argparse.SUPPRESS)
     parser.add_argument("--bootstrap", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.bootstrap is not None:
@@ -321,13 +334,16 @@ def main():
         disk_check()
         guest_worker(args.worker.resolve(strict=True), args.variant)
         return
-    if args.watch:
+    if args.beacon and not args.limit:
+        raise RuntimeError("--beacon needs --limit")
+    if args.watch or args.beacon:
         if not os.environ.get("DISPLAY"):
-            raise RuntimeError("--watch needs an X display (DISPLAY is not set)")
+            raise RuntimeError("--watch and --beacon need an X display (DISPLAY is not set)")
+    if args.watch:
         args.playback = True
     if args.playback:
         args.state_of_the_art = True
-    if args.state_of_the_art:
+    if args.state_of_the_art or args.beacon:
         args.m68kemu = True
     if args.pair is None:
         args.pair = Path(subprocess.check_output(["sh", str(ROOT / "scripts/pair.sh")], text=True).strip())
@@ -380,7 +396,9 @@ def main():
             "m68kemu": args.m68kemu,
             "state_of_the_art": args.state_of_the_art,
             "playback_observation": args.playback,
-            "watch": args.watch,
+            "watch": args.watch or args.beacon,
+            "options": " ".join(["WINDOW"] + ["SOUND"] * ((args.watch or args.beacon or args.sound) and not args.no_sound)
+                                + ([f"LIMIT {args.limit}"] if args.limit else [])),
         }
         (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
         print(f"AROS evidence: {run_dir}", flush=True)
@@ -389,6 +407,8 @@ def main():
             variants.append("demo")
         if args.playback:
             variants = ["demo-full"]
+        if args.beacon:
+            variants = ["beacon"]
         for variant in variants:
             disk_check()
             run("unshare", "-Urm", sys.executable, Path(__file__).resolve(),

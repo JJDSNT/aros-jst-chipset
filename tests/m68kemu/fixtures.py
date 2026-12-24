@@ -468,6 +468,46 @@ def paula(words, period, blocks, result, yields=False):
     return code.finish()
 
 
+def beacon():
+    """A white screen and a tone together, a tenth of every second. Runs until
+    stopped. The right side has a steady tone, where any gap can be heard.
+    scripts/measure-playback.py looks and listens."""
+    code = Code()
+    allocate(code)
+    code.words(0x24bc, 0x4040, 0xc0c0)
+    code.custom(0x09a, 0x7fff)
+    code.custom(0x096, 0x000f)
+    code.words(0x23ca)
+    code.long(0x00dff0a0)
+    code.words(0x23ca)
+    code.long(0x00dff0b0)
+    for base in (0x0a0, 0x0b0):  # both sides, 1000 Hz
+        code.custom(base + 4, 2)
+        code.custom(base + 6, 887)
+        code.custom(base + 8, 0 if base == 0x0a0 else 32)
+    code.custom(0x08e, 0x2c81)
+    code.custom(0x090, 0x2cc1)
+    code.custom(0x100, 0x0200)
+    code.custom(0x096, 0x8203)
+    code.label("loop")
+    for volume, colour, frames in ((64, 0x0fff, 5), (0, 0x0000, 45)):
+        code.words(0x3a3c, frames - 1)
+        code.custom(0x180, colour)
+        code.custom(0x0a8, volume)
+        code.label(f"frame{frames}")
+        code.custom(0x09c, 0x0020)
+        code.label(f"wait{frames}")
+        code.words(0x3039)
+        code.long(0x00dff01e)
+        code.words(0x0240, 0x0020)
+        code.relative(0x6700, f"wait{frames}")
+        code.relative(0x51cd, f"frame{frames}")
+    code.relative(0x6000, "loop")
+    code.words(0x7e00)
+    cleanup(code)
+    return code.finish()
+
+
 def main(output):
     output.mkdir(parents=True, exist_ok=True)
     for name, fixture in (("plain", plain), ("identity", identity),
@@ -476,6 +516,7 @@ def main(output):
                           ("cacheflush", cacheflush), ("lowmemory", lowmemory),
                           # 1000 Hz for a second; and three blocks of 0.35 seconds
                           ("sound", lambda: paula(2, 887, 1000, 51)),
+                          ("beacon", beacon),
                           ("paula", lambda: paula(2048, 300, 3, 52, True))):
         (output / name).write_bytes(fixture())
 

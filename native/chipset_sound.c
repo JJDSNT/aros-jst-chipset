@@ -112,11 +112,12 @@ static BOOL audible(void)
     return FALSE;
 }
 
-/* A block of silence shows whether the card plays, before the program starts. */
+/* A block of silence shows whether the card plays, before the program starts. It
+ * also takes the start: PulseAudio may need two seconds for it. */
 static BOOL card_plays(struct ChipsetSound *shared, struct AHIRequest *request)
 {
     send(shared, request, shared->samples[0], NULL);
-    for (int i = 0; i < 2 * TICKS_PER_SECOND && !CheckIO((struct IORequest *)request); i++)
+    for (int i = 0; i < 5 * TICKS_PER_SECOND && !CheckIO((struct IORequest *)request); i++)
         Delay(1);
     if (!CheckIO((struct IORequest *)request))
         AbortIO((struct IORequest *)request);

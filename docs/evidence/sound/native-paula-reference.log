@@ -1,0 +1,2 @@
+M68K fixture=paula path=RunFile stack=0 result=52 expected=52 ioerr=0 PASS
+M68K INTEGRATION paula PASS

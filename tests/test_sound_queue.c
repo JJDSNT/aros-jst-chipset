@@ -132,7 +132,9 @@ static void test_card_stands_still(void)
     CHECK(sound_queue_take(&queue, block));
     CHECK(queue.skipped > 0 && sound_queue_waiting(&queue) == SOUND_TARGET - 2 * SOUND_BLOCK);
     CHECK(queue.written - queue.played == SOUND_TARGET - SOUND_BLOCK);
-    CHECK(!sound_queue_take(&queue, block));
+    unsigned skipped = queue.skipped;
+    CHECK(sound_queue_take(&queue, block) && !sound_queue_take(&queue, block));
+    CHECK(queue.skipped == skipped);
 }
 
 int main(void)

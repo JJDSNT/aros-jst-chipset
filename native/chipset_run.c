@@ -16,10 +16,10 @@
 
 struct Library *M68KEmuBase;
 
-/* Sound is heard this many video frames after it was made: 100 ms in the queue
- * and about 60 in AHI and the host. The picture waits as long, so that the two
- * meet. Without sound, nothing waits. */
-#define PICTURE_DELAY 7
+/* Sound leaves AHI about this many video frames after it was made, as measured by
+ * scripts/measure-playback.py. The picture waits as long, so that the two meet.
+ * Without sound, nothing waits. */
+#define PICTURE_DELAY 6
 
 struct HeldPicture {
     struct ChipsetFrame frame;
@@ -34,7 +34,10 @@ struct Playback {
     struct ChipsetFrameSink sink;
     struct HeldPicture held[PICTURE_DELAY];
     ULONG frames;
+    uint64_t time_cck;
+    uint64_t limit_cck;     /* emulated time to end at, or 0 */
     LONG first, start;      /* ticks: the first frame, and emulated time zero */
+    LONG waited, behind;    /* ticks: spent waiting, and given up */
 };
 
 #define CCK_PER_SECOND 3546895u     /* PAL */
@@ -58,10 +61,13 @@ static void keep_time(struct Playback *playback, uint64_t time_cck)
         playback->start = now - emulated;
     }
     LONG ahead = playback->start + emulated - now;
-    if (ahead < -TICKS_PER_SECOND / 10 || ahead > TICKS_PER_SECOND)
+    if (ahead < -TICKS_PER_SECOND / 10 || ahead > TICKS_PER_SECOND) {
+        playback->behind -= ahead;
         playback->start = now - emulated;
-    else if (ahead > 0 && FindTask(NULL)->tc_Node.ln_Type == NT_PROCESS)
+    } else if (ahead > 0 && FindTask(NULL)->tc_Node.ln_Type == NT_PROCESS) {
+        playback->waited += ahead;
         Delay(ahead);
+    }
 }
 
 /* Shows the picture of PICTURE_DELAY frames ago and keeps this one. */
@@ -92,6 +98,7 @@ static BOOL play_output(void *opaque, const struct ChipsetOutput *output)
 {
     struct Playback *playback = opaque;
 
+    playback->time_cck = output->time_cck;
     if (playback->sound != NULL)
         playback->sink.sound_rate =
             chipset_sound_write(playback->sound, output->sound, output->sound_frames);
@@ -100,12 +107,12 @@ static BOOL play_output(void *opaque, const struct ChipsetOutput *output)
             chipset_window_frame(playback->window, output->frame)))
         return FALSE;
     keep_time(playback, output->time_cck);
-    return TRUE;
+    return playback->limit_cck == 0 || output->time_cck < playback->limit_cck;
 }
 
 /* The program does not start without the window or sound that was asked for. */
 static LONG run_presented(BPTR segment, CONST_STRPTR title, BOOL window, BOOL sound,
-    STRPTR arguments, ULONG length)
+    ULONG limit, STRPTR arguments, ULONG length)
 {
     static struct Playback playback;
     const char *reason = NULL;
@@ -118,6 +125,7 @@ static LONG run_presented(BPTR segment, CONST_STRPTR title, BOOL window, BOOL so
     if (window && (playback.window = chipset_window_open(title, &reason)) == NULL) {
         printf("ChipsetRun: %s\n", reason);
     } else {
+        playback.limit_cck = (uint64_t)limit * CCK_PER_SECOND;
         playback.sink = (struct ChipsetFrameSink){
             .task = FindTask(NULL), .opaque = &playback, .output = play_output,
             .sound_rate = sound ? CHIPSET_SOUND_RATE : 0
@@ -131,6 +139,9 @@ static LONG run_presented(BPTR segment, CONST_STRPTR title, BOOL window, BOOL so
             AROS_LCA(APTR, &playback.sink, A0), AROS_LCA(ULONG, FALSE, D0),
             struct Library *, M68KEmuBase, 8, M68kemu);
     }
+    BOOL limited = playback.limit_cck != 0 && playback.time_cck >= playback.limit_cck;
+    if (limited)
+        result = 0;
     LONG elapsed = playback.frames != 0 ? ticks_now() - playback.first : 0;
     if (playback.sound != NULL) {
         struct ChipsetSoundTotals totals;
@@ -150,8 +161,10 @@ static LONG run_presented(BPTR segment, CONST_STRPTR title, BOOL window, BOOL so
         if (totals.closed)
             result = 0;     /* ended on request; the program left no result */
     }
-    printf("ChipsetRun: %lu video frames in %ld.%02ld seconds\n", (unsigned long)playback.frames,
-        (long)(elapsed / TICKS_PER_SECOND), (long)(elapsed % TICKS_PER_SECOND * 2));
+    printf("ChipsetRun: %lu video frames in %ld.%02ld seconds, %ld%% of them idle, %ld ms behind%s\n", (unsigned long)playback.frames,
+        (long)(elapsed / TICKS_PER_SECOND), (long)(elapsed % TICKS_PER_SECOND * 2),
+        (long)(elapsed ? playback.waited * 100 / elapsed : 0), (long)playback.behind * 20,
+        limited ? ", ended by LIMIT" : "");
     for (int i = 0; i < PICTURE_DELAY; i++)
         free(playback.held[i].pixels);
     SetIoErr(saved_error);
@@ -160,13 +173,15 @@ static LONG run_presented(BPTR segment, CONST_STRPTR title, BOOL window, BOOL so
 
 int main(void)
 {
-    SIPTR values[4] = {0};
-    struct RDArgs *args = ReadArgs((CONST_STRPTR)"WINDOW/S,SOUND/S,FILE/A,ARGS/F", values, NULL);
+    SIPTR values[5] = {0};
+    struct RDArgs *args = ReadArgs((CONST_STRPTR)"WINDOW/S,SOUND/S,LIMIT/K/N,FILE/A,ARGS/F", values, NULL);
     if (args == NULL) {
         PrintFault(IoErr(), (CONST_STRPTR)"ChipsetRun");
         return 20;
     }
-    const char *tail = values[3] ? (const char *)values[3] : "";
+    const char *tail = values[4] ? (const char *)values[4] : "";
+    /* Emulated seconds after which to end the program, for measurements. */
+    ULONG limit = values[2] ? *(const LONG *)values[2] : 0;
     size_t length = strlen(tail);
     char *arguments = malloc(length + 2u);
     if (arguments == NULL) {
@@ -185,7 +200,7 @@ int main(void)
             AROS_LC1(ULONG, ChipsetExperimentABI, AROS_LCA(ULONG, CHIPSET_EXPERIMENT_VERSION, D0),
                 struct Library *, M68KEmuBase, 7, M68kemu) == CHIPSET_EXPERIMENT_MAGIC;
         if (capable) {
-            BPTR segment = LoadSeg((CONST_STRPTR)values[2]);
+            BPTR segment = LoadSeg((CONST_STRPTR)values[3]);
             if (segment) {
                 IPTR hunk = 0;
                 struct TagItem tags[] = {
@@ -194,9 +209,9 @@ int main(void)
                 if (GetSegListInfo(segment, tags) && hunk) {
                     /* DOS injects arguments into Input for native ReadArgs,
                      * then routes a 68k HUNK through m68kemu's RunHunk. */
-                    result = values[0] || values[1] ?
-                        run_presented(segment, (CONST_STRPTR)FilePart((CONST_STRPTR)values[2]),
-                            values[0] != 0, values[1] != 0, (STRPTR)arguments, length + 1u) :
+                    result = values[0] || values[1] || limit ?
+                        run_presented(segment, (CONST_STRPTR)FilePart((CONST_STRPTR)values[3]),
+                            values[0] != 0, values[1] != 0, limit, (STRPTR)arguments, length + 1u) :
                         RunCommand(segment, 65536, (STRPTR)arguments, length + 1u);
                 } else {
                     printf("ChipsetRun: FILE must be a 68k HUNK executable\n");

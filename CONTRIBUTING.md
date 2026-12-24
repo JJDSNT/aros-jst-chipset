@@ -12,7 +12,7 @@ says what works and what to work on next.
 | `include/`, `src/` | The adapter around Rigel: portable C, tested on Linux |
 | `native/` | `chipset.library` for AROS, its client code and the `ChipsetRun` command |
 | `integration/m68kemu/` | The patches for AROS's `rom/m68kemu`, and the files they add |
-| `tests/` | Adapter tests, AROS tests (`native/`) and 68k programs (`m68kemu/`) |
+| `tests/` | Adapter tests, AROS tests (`native/`), 68k programs (`m68kemu/`) and a test sound card (`host/`) |
 | `examples/state-of-the-art/` | Download and preparation of the reference demo |
 | `scripts/` | What the `Makefile` runs |
 | `deps/` | Pinned revisions |

@@ -74,11 +74,11 @@ also covers building inside an AROS source tree with `mmakefile.src`.
 
 ## What works
 
-**State of the Art runs with the original JST and shows its picture in an AROS window**,
-at about 50 frames a second on the development machine. There is no sound or keyboard
-input yet, and the picture has not been compared with an Amiga. See
+**State of the Art runs with the original JST, with its picture in an AROS window and its
+sound through AHI**, at full speed on the development machine. There is no keyboard
+input yet, and neither picture nor sound has been compared with an Amiga. See
 [docs/status.md](docs/status.md) for the tested scope, the next tasks and the open
-questions for m68kemu, and [the window](docs/video-window.md) for how the picture gets
+questions for m68kemu, and [the window](docs/video-window.md) and [the sound](docs/sound.md) for how they get
 there.
 
 ## Documentation
@@ -92,6 +92,7 @@ there.
 | [Integration investigation](docs/state-of-the-art-integration.md) | How the prototype works, the display boundary, and what is missing |
 | [Adapter](docs/adapter-experiment.md), [native provider](docs/native-experiment.md), [research brief](docs/research-brief.md) | Earlier stages and design background |
 | [Video window](docs/video-window.md) | How Rigel's picture reaches an AROS window, and the contracts |
+| [Sound](docs/sound.md) | How the emulated Paula reaches AHI, and how it stays in time |
 | [Evidence](docs/evidence/README.md) | Recorded test results |
 
 Related projects: [AROS/m68kemu](https://github.com/aros-development-team/AROS/tree/master/rom/m68kemu),

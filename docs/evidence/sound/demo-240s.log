@@ -1,0 +1,6 @@
+StateOfTheArt HD loader (WHDLoad)
+JST Using WHDLoad emulation interface
+ChipsetRun: sound 239610 ms, 5 gaps, 168 ms lost, 42998 to 44803 Hz
+ChipsetRun: 12014 frames received, 12014 presented
+ChipsetRun: 12020 video frames in 240.58 seconds, 23% of them idle, 580 ms behind, ended by LIMIT
+CHIPSET RUN result=0

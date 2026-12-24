@@ -4,9 +4,9 @@ This example uses **State of the Art (Spaceballs, 1992)** with the original
 JST executable and WHDLoad slave. It is the first real workload for the optional
 Rigel-backed `chipset.library` experiment on AROS m68kemu.
 
-**Current result, 2026-12-22:** the demo runs and shows its picture in
-[an AROS window](../../docs/video-window.md). There is no sound, the F10 exit is not
-connected, and the picture has not been compared with an Amiga.
+**Current result, 2026-12-24:** the demo runs and shows its picture in
+[an AROS window](../../docs/video-window.md), with [sound](../../docs/sound.md). The F10
+exit is not connected, and nothing has been compared with an Amiga.
 
 ## Prerequisites
 
@@ -145,8 +145,11 @@ make watch
 Close the AROS window to end it. The effective AROS command, in the demo's drawer, is:
 
 ```text
-C:ChipsetRun WINDOW C:JST StateOfTheArt.Slave
+C:ChipsetRun WINDOW SOUND C:JST StateOfTheArt.Slave
 ```
+
+Without a usable sound output this is refused, with the reason; use
+`make watch ARGS=--no-sound` then.
 
 `make playback` runs the same command on a virtual display with m68kemu's trace, and
 stops the guest after 120 seconds (`GUEST_TIMEOUT=230` changes this). The harness then
@@ -162,7 +165,7 @@ and cannot be relied on. Close the window instead.
 
 Independent fixtures validate narrower MMIO, Chip RAM, Copper, Blitter and
 IRQ boundaries. They do not establish that the demo exercises those paths
-correctly. Native audio output, CIA/input routing,
+correctly. CIA/input routing,
 blocking-wait scheduling, clean restoration and repeatability
 remain unfinished or unqualified. The
 [integration qualification matrix](../../docs/state-of-the-art-integration.md#qualification-scope)

@@ -9,6 +9,7 @@ Counts from successive stages overlap and must not be added as coverage totals.
 | [Host adapter](adapter-host.md) | Eight fixtures against real Rigel, including DMA/IRQ, plus ASan/UBSan/LSan | Passed; no AROS or CPU guest in this stage |
 | [Native provider](adapter-aros.md) and [raw manifest](native-aros/manifest.json) | Loading/ABI, explicit activation, mixed contexts, fixtures through the library, expunge/reload | 35 reports passed in three AROS guests |
 | [First module integration](m68kemu-first-pass/manifest.json) | Earlier 68k execution/MMIO/DMA/IRQ checkpoint | 49 reports passed; historical, superseded by the loader checkpoint |
+| [Sound through AHI](sound/README.md) | Demo for 4 minutes, timing for 10, 2026-12-24 | Sound and picture stay together; a few short gaps; not compared with an Amiga |
 | [Full demo in an AROS window](state-of-the-art-window/README.md) | `make watch`, 2026-12-22 | The picture is visible at about 50 frames a second; no sound or input |
 | [Full demo attempt after the low memory correction](state-of-the-art-running/README.md) | `make playback`, 2026-12-22 | The demo's code runs until the time limit; no picture or sound presented |
 | [Full demo attempt after the cache instruction correction](state-of-the-art-low-memory/README.md) | `make playback`, 2026-12-22 | The slave runs; stops at low memory use; no playback |

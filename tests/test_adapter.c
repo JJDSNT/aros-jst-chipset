@@ -357,6 +357,7 @@ static void test_sound(void)
     CHECK(crossings >= 975u && crossings <= 1000u);
     CHECK(peak > 5000 && peak < 7000 && other == 0);
     CHECK(chipset_state(f->chipset).ipl == 4u);
+    CHECK(chipset_state(f->chipset).intena == 0x4080u && (chipset_state(f->chipset).intreq & 0x0080u) != 0u);
     write_reg(f, chipset_state(f->chipset).time_cck, 0x09cu, 0x0080u);
     CHECK(chipset_state(f->chipset).ipl == 0u);
     fixture_close(f);

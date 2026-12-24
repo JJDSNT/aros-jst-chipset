@@ -61,7 +61,7 @@ the next boot.
 | `make check-aros` | The above, then tests them in four AROS guests |
 | `make demo` | The above, then prepares State of the Art and lets JST load it in `TEST` mode |
 | `make playback` | Runs the full demo on a virtual display, traced, until the time limit |
-| `make watch` | Shows the full demo in [an AROS window](video-window.md) on your own X display, until you close it |
+| `make watch` | Shows the full demo in [an AROS window](video-window.md) on your own X display, with [sound](sound.md), until you close it. `ARGS=--no-sound` leaves the sound out |
 
 The first build takes a few minutes, most of it in m68kemu's CPU core. Later
 builds compile only what changed. `make check-aros ARGS=--run-only` repeats the

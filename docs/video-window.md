@@ -2,7 +2,7 @@
 
 `ChipsetRun WINDOW FILE ARGS` shows the picture of the emulated chipset in a window
 on the default public screen. Without `WINDOW`, `ChipsetRun` behaves as before and
-nothing below is active. To see it, use `make watch`.
+nothing below is active. To see it, use `make watch`, which adds [sound](sound.md).
 
 This is a private experiment, like the rest of the interface. The names, structures
 and vectors here may change or disappear, and it is not a proposal for a graphics
@@ -14,7 +14,7 @@ driver or a public API.
 | --- | --- |
 | Rigel | Completes a frame and keeps it until the next one is ready |
 | `chipset.library` | `chipset_frame()` describes the last completed frame; no graphics code |
-| m68kemu provider | After each step that reports `RIGEL_EVENT_FRAME_READY`, calls the receiver registered for this program |
+| m68kemu provider | After each step that reports `RIGEL_EVENT_FRAME_READY`, calls the receiver registered for this program, with the picture and the sound made since |
 | `ChipsetRun` | Registers the receiver, holds the program to 50 frames a second, ends it on request |
 | `ChipsetRun window` process | Owns the window and its Intuition events, and draws |
 
@@ -32,7 +32,8 @@ checks this.) A receiver must refuse a format it does not know. The size may cha
 from one frame to the next, with the program's display window. The pixels belong to
 Rigel and are valid only until the next chipset operation.
 
-**Receiver** ([`native/chipset_frames.h`](../native/chipset_frames.h)). `frame()` runs on
+**Receiver** ([`native/chipset_frames.h`](../native/chipset_frames.h)). `output()` gets the
+emulated time, the picture (`NULL` if nothing was displayed) and any sound. It runs on
 the task that executes 68k code, between two instructions. It must copy what it wants to
 keep and must not call the chipset. Returning `FALSE` ends the program. m68kemu's
 private vector 8 registers a receiver for the programs started by one task; other
@@ -50,9 +51,9 @@ under `Forbid()`. The program therefore never waits for the window, and the wind
 reads a picture being written. There is no queue: a frame that was not collected in
 time is overwritten by the next. An Exec signal tells the window's process to look.
 
-**Pace.** `ChipsetRun` delays a program that is ahead of a 50 Hz PAL display. This
-depends on the clock only, never on the window. A program that is behind is not
-hurried afterwards.
+**Pace.** `ChipsetRun` delays a program whose emulated clock is ahead of real time (PAL,
+49.92 frames a second). This never depends on the window. A program that is behind
+catches up a short delay; after more than 100 ms, the lost time is given up.
 
 **Ending.** The close gadget sets a flag. At its next frame, the program's task sees it
 and ends the program, so nothing is interrupted halfway. `ChipsetRun` then removes the
@@ -82,4 +83,4 @@ opened, the program is not started and the reason is printed.
   screen or memory it still holds from AROS is not returned; m68kemu treats a
   program stopped by an error in the same way.
 - If the program is waiting inside a native AROS call, it ends when that call returns.
-- There is no sound or keyboard input yet.
+- There is no keyboard input yet.

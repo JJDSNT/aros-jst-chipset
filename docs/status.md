@@ -2,23 +2,25 @@
 
 The goal is complete playback of State of the Art with the original JST on AROS
 m68kemu, followed by a clean return to AROS. **It runs and
-is visible in [an AROS window](video-window.md), without sound.** It does not take
+is visible in [an AROS window](video-window.md), with [sound](sound.md).** It does not take
 keyboard input yet, so it cannot leave through the slave's exit key.
 
-Checked on 2026-12-22 with AROS `d02e9b6ff6`, hosted x86_64:
+Checked on 2026-12-24 with AROS `d02e9b6ff6`, hosted x86_64:
 
 | Part | Result |
 | --- | --- |
-| Adapter on Linux | 8 scenarios pass |
+| Adapter and sound queue on Linux | 11 tests pass |
 | `chipset.library` in AROS | Loading, explicit activation, refusal of missing or incompatible libraries, and unloading pass |
 | m68kemu integration | 68k programs pass for Chip RAM, registers, Copper, Blitter, interrupts and arguments |
 | `LoadView()` and `ActiView` | Pass for selected programs; AROS's own display is kept; other programs behave as before |
 | JST and the State of the Art slave | Load and return in `TEST` mode |
 | Rigel's picture in an AROS window | Passes with synthetic frames: colours, whole frames, a blocked window, closing |
-| Full demo | **Picture only**, about 50 frames a second on one machine; not compared with an Amiga |
+| Rigel's sound through AHI | Passes with a silent driver, a stalled card and no card. [Measured](evidence/sound/README.md): no drift in 10 minutes, a few short gaps |
+| m68kemu's own Paula bridge | Unchanged for programs that did not select the chipset |
+| Full demo | **Picture and sound** at full speed on one machine; not compared with an Amiga |
 | Other processors, timing accuracy | Not tested |
 
-`make demo` runs 62 checks for these parts; see the [recorded results](evidence/m68kemu-aros-d02e9b6/README.md).
+`make demo` runs 70 checks for these parts; see the [recorded results](evidence/sound/README.md).
 
 ## Known AROS problem
 
@@ -49,9 +51,8 @@ maintainers' view:
 
 Self-contained tasks:
 
-1. Paula audio output through AROS.
-2. Keyboard input to the emulated CIA, including the slave's F10 exit key.
-3. Chipset time while a native call blocks the program.
+1. Keyboard input to the emulated CIA, including the slave's F10 exit key.
+2. Chipset time while a native call blocks the program.
 
 Selected contexts use the m68kemu interpreter. The JIT is future work and is
 refused for them before any engine library is opened.

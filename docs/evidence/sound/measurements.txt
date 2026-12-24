@@ -1,0 +1,18 @@
+demo-full: command returned; playback/presentation/audio remain unqualified
+StateOfTheArt HD loader (WHDLoad)
+JST Using WHDLoad emulation interface
+ChipsetRun: sound 239610 ms, 5 gaps, 168 ms lost, 42998 to 44803 Hz
+ChipsetRun: 12014 frames received, 12014 presented
+ChipsetRun: 12020 video frames in 240.58 seconds, 23% of them idle, 580 ms behind, ended by LIMIT
+CHIPSET RUN result=0
+test card: 240.7 seconds, 0 underruns of AHI's driver
+ChipsetRun: sound 599730 ms, 21 gaps, 0 ms lost, 42998 to 44928 Hz
+ChipsetRun: 30043 frames received, 30043 presented
+ChipsetRun: 30049 video frames in 600.12 seconds, 21% of them idle, 120 ms behind, ended by LIMIT
+CHIPSET RUN result=0
+test card: 600.5 seconds, 0 underruns of AHI's driver
+601 flashes, 601 beeps, 600 pairs over 598 seconds
+sound after picture: median 3 ms, from -47 to 69, deviation 12.5
+first pairs: 5 -3 2 -12 -14 -15 -36 17 ms
+first tenth 4 ms, last tenth 4 ms
+steady tone: 600.2 seconds, 12 gaps [19, 20, 60, 69, 19, 89, 19, 19, 19, 49, 19, 59] ms

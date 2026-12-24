@@ -10,7 +10,7 @@
  * One task writes and one reads; neither ever waits for the other. */
 
 #define SOUND_RATE   44100u     /* what the card plays; AHI's own default */
-#define SOUND_BLOCK  1764u      /* 40 ms: the reader takes blocks, two at a time */
+#define SOUND_BLOCK  1323u      /* 30 ms: the reader takes blocks, two at a time */
 #define SOUND_TARGET 4410u      /* 100 ms: written and not yet played */
 #define SOUND_QUEUE  16384u     /* a power of two; 370 ms */
 #define SOUND_LATE   (5u * SOUND_BLOCK) /* more than this waiting is old sound */

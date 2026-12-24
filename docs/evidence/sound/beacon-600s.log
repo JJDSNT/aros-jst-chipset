@@ -1,0 +1,4 @@
+ChipsetRun: sound 599730 ms, 21 gaps, 0 ms lost, 42998 to 44928 Hz
+ChipsetRun: 30043 frames received, 30043 presented
+ChipsetRun: 30049 video frames in 600.12 seconds, 21% of them idle, 120 ms behind, ended by LIMIT
+CHIPSET RUN result=0

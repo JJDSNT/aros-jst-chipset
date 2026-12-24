@@ -125,6 +125,8 @@ struct ChipsetState chipset_state(const Chipset *chipset)
         state.events = chipset->events;
         state.ipl = chipset->ipl;
         state.memory_fault = chipset->memory_fault;
+        state.intena = rigel_get_intena(chipset->rigel);
+        state.intreq = rigel_get_intreq(chipset->rigel);
     }
     return state;
 }
