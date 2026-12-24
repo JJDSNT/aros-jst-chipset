@@ -2,8 +2,8 @@
 
 Updated 2026-12-24, after the owner's review. Tracks, not a fixed architecture.
 [Status](status.md) says what works today. **State** in the tables: *experiment* means built
-and switched off by default; *local* means finished on a branch that is not published.
-Milestones without a state are not started.
+and switched off by default; *done* means that the condition in the last column was met, with
+the limits stated in its evidence. Milestones without a state are not started.
 
 JST is the first consumer of the chipset, not the only one intended: native AROS
 programs should be able to use it too, on any processor AROS runs on.
@@ -38,7 +38,7 @@ This track does not block the others.
 
 | | Milestone | Depends on | Done when |
 | --- | --- | --- | --- |
-| J1 | Keyboard to the emulated CIA, with the slave's F10 exit. **Local**: waits for Rigel's part | Rigel: a key queue that waits for the program's acknowledge | F10 ends State of the Art through its slave, AROS's display and sound return, and it can be run again three times |
+| J1 | Keyboard to the emulated CIA, with the slave's F10 exit. **Works**; AROS's own screen and sound after the exit, and a real keyboard, are still to be checked | Rigel: a key queue that waits for the program's acknowledge | F10 ends State of the Art through its slave, AROS's display and sound return, and it can be run again three times |
 | J2 | Joystick and mouse | J1's path for events | A 68k fixture and one game read both ports |
 | J3 | Chipset time while a native call blocks the program | - | A fixture that waits in AROS still gets its interrupts on time |
 | J4 | Requirements declared by slaves, below | - | The declared requirements are shown, compared with what is available, and can be overridden |
@@ -167,9 +167,9 @@ program -> Paula serial port (Rigel) -> chipset.library -> MIDI process -> CAMD 
 
 | | Milestone | Depends on | Done when |
 | --- | --- | --- | --- |
-| S1 | Rigel: a correct serial port, with a stream of timed words. **Local** in Rigel | - | Tests from the Hardware Reference Manual pass; 60 seconds at 31250 baud lose nothing when read once a frame |
-| S2 | `chipset.library`: read and write the serial stream. **Local**: waits for Rigel's part | S1, L1's rules | The adapter, native and 68k fixtures pass; MIDI is not mentioned in the interface |
-| S3 | [`ChipsetRun MIDI`](midi.md): a process that sends to CAMD. **Local** | S2 | Notes, running status, interleaved clock and SysEx arrive complete, in order, byte for byte, and with the measured spacing; all notes off at the end; refused without CAMD |
+| S1 | Rigel: a correct serial port, with a stream of timed words. **Done** | - | Tests from the Hardware Reference Manual pass; 60 seconds at 31250 baud lose nothing when read once a frame |
+| S2 | `chipset.library`: read and write the serial stream. **Done** | S1, L1's rules | The adapter, native and 68k fixtures pass; MIDI is not mentioned in the interface |
+| S3 | [`ChipsetRun MIDI`](midi.md): a process that sends to CAMD. **Done**, with the spacing measured by an unreliable clock | S2 | Notes, running status, interleaved clock and SysEx arrive complete, in order, byte for byte, and with the measured spacing; all notes off at the end; refused without CAMD |
 | S4 | Heard through MIDIHub Synth | S3, the synth verified inside AROS | A 68k fixture plays General MIDI through a SoundFont, with its delay against Paula's sound measured |
 | S5 | A real program | S4 | One title below plays its music. With an MT-32 title, wrong instruments are accepted and stated |
 | S6 | MIDI input | S3 | Bytes arrive at the baud rate, never faster, with overruns as on hardware |
