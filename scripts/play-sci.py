@@ -76,14 +76,26 @@ def fresh(channel):
     return b"".join(bytes([0xb0 | channel, *pair]) for pair in ((123, 0), (121, 0), (7, 100), (11, EXPRESSION)))
 
 
-def arrange(game, numbers, seconds):
+def filtered(command, before, timed):
+    """The messages after another program, which reads and writes lines of time and bytes. The
+    song starts half a second later, when what the program sends at first is through."""
+    timed = [(time + 30, message) for time, message in timed]
+    lines = "".join(f"{time} {message.hex()}\n" for time, message in [*((0, m) for m in before), *timed])
+    result = subprocess.run([command], input=lines, text=True, stdout=subprocess.PIPE, check=True).stdout
+    messages = [(int(time), bytes.fromhex(message)) for time, message in map(str.split, result.splitlines())]
+    softer = [(20, bytes([0xb0 | channel, 11, 96])) for channel in range(16)]
+    return [m for m in messages if m[0] < 30] + softer + [m for m in messages if m[0] >= 30]
+
+
+def arrange(game, numbers, seconds, command=None, before=()):
     """What each picture sends, one song after another, and the glow of the screen."""
     frames, start, late = {0: [0, bytes.fromhex("f07e7f0901f7")]}, 25, 0
     for i in range(0, 16, 5):
         frames[5 + i] = [0, b"".join(fresh(channel) for channel in range(i, min(i + 5, 16)))]
     for number in numbers:
         end, notes, playing = 0, 0, set()
-        for time, message in messages(game[number]):
+        song = messages(game[number])
+        for time, message in filtered(command, before, song) if command else song:
             if seconds and time > seconds * 60:
                 break
             frame = start + round(time / 60 * FRAMES)
@@ -113,6 +125,8 @@ def main():
     parser.add_argument("--seconds", type=int, help="only the beginning of each song")
     parser.add_argument("--record", action="store_true", help="on the test card, without your screen or sound output")
     parser.add_argument("--no-paula", action="store_true", help="ChipsetRun without SOUND: MIDI only, 80 ms earlier")
+    parser.add_argument("--filter", help="a program that changes the messages before they are put into the 68k program")
+    parser.add_argument("--before", type=Path, help="with --filter: a file of SysEx messages that it gets first")
     args = parser.parse_args()
     game = songs(args.game)
     if not args.songs:
@@ -125,8 +139,9 @@ def main():
     synth = load("synth", "scripts/check-synth.py")
     synth.WORK.mkdir(parents=True, exist_ok=True)
     program = synth.WORK / "song"
+    before = [part + b"\xf7" for part in args.before.read_bytes().split(b"\xf7") if part] if args.before else []
     program.write_bytes(load("fixtures", "tests/m68kemu/fixtures.py").player(
-        arrange(game, args.songs, args.seconds), 0x012, paula=False))
+        arrange(game, args.songs, args.seconds, args.filter, before), 0x012, paula=False))
     synth.build_synth(None)
     environment, raw = dict(os.environ, SONG=str(program)), synth.WORK / "song.raw"
     if args.record:
