@@ -44,7 +44,7 @@ USER_LDFLAGS  := -L$(GENDIR)/$(CURDIR)/lib
     objdir=$(GENDIR)/$(CURDIR)/library uselibs="rigel stdc.static"
 
 %build_prog mmake=contrib-emu-chipset-run progname=ChipsetRun \
-    files="$(addprefix $(CHIPSET_SRC)/native/,chipset_run chipset_window chipset_sound chipset_sound_queue)" \
+    files="$(addprefix $(CHIPSET_SRC)/native/,chipset_run chipset_window chipset_sound chipset_sound_queue chipset_midi chipset_midi_stream)" \
     objdir=$(GENDIR)/$(CURDIR)/run targetdir=$(AROS_C)
 
 %common
