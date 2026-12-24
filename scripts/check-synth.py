@@ -92,7 +92,7 @@ def analyse(raw):
     print(f"recorded {len(synth) / RATE:.1f} s; loudest: Paula {loudest(paula)}, synthesizer {loudest(synth)}")
     wrapped = sum(abs(value) > 32767 for value in paula)
     if wrapped:
-        print(f"{wrapped} samples went past 16 bits in AHI's mixing and came out with the wrong sign")
+        print(f"{wrapped} samples went past 16 bits in the mix and came out with the wrong sign")
     passed &= wrapped == 0
     first = onset(paula, 0, len(paula), 1000)
     if first is None or loudest(synth) < 300:

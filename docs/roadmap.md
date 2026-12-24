@@ -261,13 +261,16 @@ S1 -> S2 -> S3 -> S4 -> S5      S2 follows L1's rules; S6 and S7 after S3
 | --- | --- |
 | Rigel's licence | MIT is preferred. Not granted yet: first an audit of authorship, origin and embedded parts, written in Rigel's repository. Third-party code keeps its own terms |
 | Recovery after a gap | Giving up the silent time is a candidate, as an experiment. Accepted only after measuring with a reliable clock |
-| MT-32 converter | In aros-midihub's roadmap, optional, own implementation |
+| MT-32 converter | In aros-midihub's roadmap only, optional, own implementation |
+| Public interface | [Seven points](public-api.md#decided-by-the-owner). Work on L1 and the first scene of L3 follows the owner's listening test |
+| Slaves' metadata (J4) | Automatic configuration approved where the slave declares enough. The user's choice wins |
+| Delay of MIDIHub Synth (S4b) | To be investigated there, for the benefit of all MIDI programs. Under 25 ms is a first aim, not at the cost of stability, sound quality or processor time |
+| Overflow when sounds are mixed | Stays open until its origin is demonstrated |
 | This machine's clock | Not to be changed. Recorded, with [a procedure](evidence/clock/README.md). Earlier times stay, marked provisional, without a correction factor |
 | Work that goes on meanwhile | J1, S1, S2 to S4, L1, planning of L3 and L4, J4. Audio does not hold them back |
 
 Still open:
 
-1. Answers to the questions in [the interface draft](public-api.md#questions-for-the-owner).
-2. The steps before Rigel's licence that its audit lists.
-3. A plain Linux machine, and an Amiga or recordings, for Q1, Q3 and Q4.
-4. Which commercial titles are available for S5.
+1. The steps before Rigel's licence that its audit lists.
+2. A plain Linux machine, and an Amiga or recordings, for Q1, Q3 and Q4.
+3. Which commercial titles are available for S5.

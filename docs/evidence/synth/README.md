@@ -45,4 +45,6 @@ Runs: [first](run1.log), [second](run2.log), one after the other on an idle mach
 
 A real sound card, long pieces, many voices, programs that change instruments often, other
 SoundFonts, and other processors. With loud notes, the sum of Paula and synthesizer went past 16 bits
-in AHI's mixer and came out with the wrong sign for single samples. The check now looks for that; the program plays softer.
+somewhere on the way
+to the card and came out with the wrong sign for single samples. AHI's mixer is suspected, not proven, and this stays
+open. The check looks for it; the program now plays softer, which avoids it and does not solve it.

@@ -150,12 +150,16 @@ A separate block, `chipset.library/--background--`, holds the rules above. **Acc
 `gendoc.py` reads all blocks without errors, every function has one, and the tests compile
 every example.
 
-## Questions for the owner
+## Decided by the owner
 
-Nothing is made public before these are answered. The recommendation is ours, the decision is not.
+On 2026-12-24:
 
-| | Question | Recommended | The alternative, and its price |
-| --- | --- | --- | --- |
-| 1 | Is `chipset.library` the public name? | **Yes**, with "emulated Amiga chipset" in its version string and in the first line of its Autodocs. It is in use, short, and names what a program gets | A name such as `vchipset.library` cannot be taken for the real hardware, but changes the m68kemu patch, paths and tests. It is cheap now and impossible after version 1 |
-| 2 | Registers by offset, or a `struct Custom` in memory? | **By offset.** A write takes effect at once, in order and at a known time, on every processor. The names of `hardware/custom.h` still serve, through `offsetof()` | A structure would look like Amiga code, but plain memory notices no writes. It would need a call after each change, or memory protection, which AROS does not offer everywhere |
-| 3 | 512 KiB of Chip RAM when none is requested? | **Yes, for native programs**: valid for OCS and ECS, and small | 1 MiB is what `ChipsetRun` uses for JST, and it would go on asking for it explicitly. As a default it would make OCS without a size an error |
+1. The public name is **`chipset.library`**.
+2. Registers are accessed **by offset**, with the hardware's meaning and side effects.
+3. Chip RAM is **512 KiB** unless the program asks for another size when it creates the chipset.
+4. The interface is independent of JST and m68kemu, allows several independent chipsets, and shows nothing of
+   Rigel's internals.
+5. Configuration, life cycle, passing of time, registers, memory, and input and output are separate groups
+   of functions.
+6. Every public function has an Autodoc in the style of AmigaOS and AROS.
+7. The first native demonstration uses the public interface only.
