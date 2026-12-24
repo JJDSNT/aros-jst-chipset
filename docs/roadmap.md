@@ -1,8 +1,9 @@
 # Roadmap
 
-Updated 2026-12-24. This is a proposal in three tracks, not a fixed architecture. The
-milestones of tracks J, L and S are **not started**, nor are the corrections in Q2, and
-wait for the owner's review. [Status](status.md) says what works today.
+Updated 2026-12-24, after the owner's review. Tracks, not a fixed architecture.
+[Status](status.md) says what works today. **State** in the tables: *experiment* means built
+and switched off by default; *local* means finished on a branch that is not published.
+Milestones without a state are not started.
 
 JST is the first consumer of the chipset, not the only one intended: native AROS
 programs should be able to use it too, on any processor AROS runs on.
@@ -26,7 +27,7 @@ This track does not block the others.
 | | Milestone | Done when |
 | --- | --- | --- |
 | Q1 | Causes of gaps and of lost sound, two separate faults. [Findings](evidence/sound/gaps.md): known on this machine | The same tools give an explained cause for each gap with a correct system clock, and on Linux running directly on hardware |
-| Q2a | Recovery after a gap: give up the silent time instead of cutting sound later | No sound is cut after a gap, picture and sound stay within 25 ms, the delay does not grow, and ten minutes with added delays, another card rate and a stopped card stay stable |
+| Q2a | Recovery after a gap: give up the silent time instead of cutting sound later. **Experiment**: [`GIVETIME`](evidence/sound/recovery.md) | No sound is cut after a gap, picture and sound stay within 25 ms, the delay does not grow, and ten minutes with added delays, another card rate and a stopped card stay stable |
 | Q2b | Fewer gaps: cheaper frames first, then steadier ones, a larger reserve last | The tolerated delay is stated and shown with added delays; no rule exists only for WSL |
 | Q3 | A real sound device | Recorded from a real output, with its delay measured, on WSL and on plain Linux |
 | Q4 | Compare with a reference Amiga | Levels, filter, modulation and stereo compared on recordings of the same programs. Needs a real Amiga or trusted recordings |
@@ -37,7 +38,7 @@ This track does not block the others.
 
 | | Milestone | Depends on | Done when |
 | --- | --- | --- | --- |
-| J1 | Keyboard to the emulated CIA, with the slave's F10 exit | Rigel: a key queue that waits for the program's acknowledge | F10 ends State of the Art through its slave, AROS's display and sound return, and it can be run again three times |
+| J1 | Keyboard to the emulated CIA, with the slave's F10 exit. **Local**: waits for Rigel's part | Rigel: a key queue that waits for the program's acknowledge | F10 ends State of the Art through its slave, AROS's display and sound return, and it can be run again three times |
 | J2 | Joystick and mouse | J1's path for events | A 68k fixture and one game read both ports |
 | J3 | Chipset time while a native call blocks the program | - | A fixture that waits in AROS still gets its interrupts on time |
 | J4 | Requirements declared by slaves, below | - | The declared requirements are shown, compared with what is available, and can be overridden |
@@ -76,16 +77,29 @@ So the possible use is narrow and still worthwhile:
 4. **The user's own choice** wins over all of these, except where the emulation cannot do
    it, which is reported.
 
-Open questions: who reads the header (JST already does, and an unmodified JST has no way
-to pass it on; `ChipsetRun` could read the file itself, but would have to understand
-JST's arguments), and the exact flag bits, which must come from `whdload.i`. Reading a
-slave must not become a way to activate the chipset.
+**Who reads the header.** An unmodified JST reads it but has no way to pass it on, and
+`ChipsetRun` should not have to understand JST's arguments. So the proposal is that the user
+names the slave, for example `ChipsetRun SLAVE StateOfTheArt.Slave C:JST StateOfTheArt.Slave`:
+
+- `ChipsetRun` reads that file, prints what it declares, and refuses AGA or more than 1 MiB of
+  Chip RAM, with the reason, unless told to go on.
+- Without `SLAVE` nothing is read. The option configures a chipset that `ChipsetRun` was already
+  asked for, so it does not become a way to activate one.
+- It is useful to *choose* something only after J5. Until then it can only warn.
+
+`scripts/slave-info.py` shows the same facts on Linux. PAL or NTSC can only be a user's option in
+WHDLoad too. Six flag bits are confirmed, by State of the Art's source beside its header and by the
+tests in JST: `Disk` 0, `NoError` 1, `EmulTrap` 2, `Req68020` 4, `ReqAGA` 5, `ClearMem` 12. The rest
+follow the documentation's order and need `whdload.i`.
+
+**Accepted when** the six headers of a test set (none, 68020, AGA, large Chip RAM, optional memory,
+Kickstart), made by us, are read as declared, a damaged one is refused, and the user's choice wins.
 
 ## Track L: the chipset for native programs
 
 | | Milestone | Depends on | Done when |
 | --- | --- | --- | --- |
-| L1 | Interface draft: configuration, errors, streams, versioning | - | Reviewed by the owner. The m68kemu provider works on it without losing speed |
+| L1 | Interface draft: configuration, errors, streams, versioning. **[Written](public-api.md)**, for review | - | Reviewed by the owner. The m68kemu provider works on it without losing speed |
 | L2 | Two or more chipsets at once | L1 | Two contexts in different tasks give the same picture and sound as each alone, next to a JST program |
 | L3 | Chipset Playground, a native demonstration | L1 draft, L2 for its last scene | It runs without m68kemu, uses only public headers, closes cleanly and reports what is missing |
 | L4 | Autodocs for every public function | L1, corrected by L3 | AROS's `gendoc.py` produces them without errors, and every example is compiled by the tests |
@@ -153,13 +167,13 @@ program -> Paula serial port (Rigel) -> chipset.library -> MIDI process -> CAMD 
 
 | | Milestone | Depends on | Done when |
 | --- | --- | --- | --- |
-| S1 | Rigel: a correct serial port, with a stream of timed words | - | Tests from the Hardware Reference Manual pass; 60 seconds at 31250 baud lose nothing when read once a frame |
+| S1 | Rigel: a correct serial port, with a stream of timed words. **Local** in Rigel | - | Tests from the Hardware Reference Manual pass; 60 seconds at 31250 baud lose nothing when read once a frame |
 | S2 | `chipset.library`: read and write the serial stream | S1, L1's rules | The adapter, native and 68k fixtures pass; MIDI is not mentioned in the interface |
 | S3 | `ChipsetRun MIDI`: a process that sends to CAMD | S2 | Notes, running status, interleaved clock and SysEx arrive complete, in order, byte for byte, and with the measured spacing; all notes off at the end; refused without CAMD |
 | S4 | Heard through MIDIHub Synth | S3, the synth verified inside AROS | A 68k fixture plays General MIDI through a SoundFont, with its delay against Paula's sound measured |
 | S5 | A real program | S4 | One title below plays its music. With an MT-32 title, wrong instruments are accepted and stated |
 | S6 | MIDI input | S3 | Bytes arrive at the baud rate, never faster, with overruns as on hardware |
-| S7 | Optional: MT-32 to General MIDI converter | S3 for real data; its core needs neither Rigel nor JST | See below |
+| S7 | Optional: MT-32 to General MIDI converter | S3 for real data; its core needs neither Rigel nor JST | See below. Belongs to aros-midihub |
 | S8 | Optional, not planned: MT-32 emulation | S3 | Munt is the known engine. It needs the owner's own MT-32 ROM images and is LGPL |
 
 **Rigel's serial port today** sends and receives bytes, raises its interrupts and carries
@@ -207,64 +221,11 @@ General MIDI demonstration is our own player.
 
 ### S7: MT-32 to General MIDI
 
-ScummVM shows that this works well enough to be useful. What it does was read in its
-source as a functional reference
-([generic driver](https://doxygen.scummvm.org/d6/d1d/class_midi_driver___m_t32_g_m.html),
-[Sierra's driver](https://github.com/scummvm/scummvm/blob/master/engines/sci/sound/drivers/midi.cpp)).
-There are two different methods:
-
-1. **Generic.** A fixed table from the 128 factory instruments to General MIDI programs.
-   Right for programs that use the factory instruments, wrong once they are replaced.
-2. **By the game's own instruments.** Sierra's games load their own patches, timbres and
-   rhythm set into the MT-32. ScummVM reads these from the game's files, and looks up the
-   ten-letter name of each custom timbre in a table made by hand.
-
-**What a converter can learn from the stream alone.** The same data goes to the MT-32 as
-SysEx, so a converter that listens from the start can keep a copy of its memory:
-
-| In the SysEx stream | Address | Gives |
-| --- | --- | --- |
-| Patch memory | `05 00 00` | Which timbre each program number uses, key shift, bender range |
-| Timbre memory | `08 00 00` | Custom timbres: name and synthesis parameters |
-| Rhythm setup | `03 01 10` | Which sound each drum key plays |
-| System area | `10 00 00` | Reverb, channels, master volume |
-
-So the main limit is not the missing game file. These are:
-
-- It must have seen all SysEx since the program started. Started late, only the generic
-  table is left.
-- A custom timbre needs an entry for its name. An unknown one can only be guessed from its
-  parameters, or left as a stated default. Sound effects often have no equivalent at all.
-- What ScummVM knows from the engine is not in the stream: which game it is, the game's
-  own General MIDI data where it has any, and the balance between instruments. Titles
-  may need small profiles, chosen by the user.
-- Programs other than Sierra's may change timbres during the music.
-- Even a perfect mapping is an approximation: other instruments, not the MT-32's.
-
-Other differences to convert: panning is reversed, the bender range is 12 semitones and
-not 2, the MT-32 uses channels 2 to 10 by default, and drum keys differ in part.
-
-**Assessment: feasible, and independent.** A CAMD receiver that keeps the MT-32's memory
-and sends to another CAMD destination, chosen by the user in MIDIHub's routing. Rigel,
-`chipset.library`, `ChipsetRun` and JST do not know that it exists, and it serves any other
-source as well. Its core is plain C that tests can feed with recorded streams.
-
-| | Step | Done when |
-| --- | --- | --- |
-| a | Copy of the MT-32's memory, from SysEx with checked checksums | Recorded and artificial streams give the expected memory; damaged ones change nothing |
-| b | Generic table, panning, bender range, drum keys | A tune with factory instruments plays with the chosen programs |
-| c | Custom timbres by name, unknown ones reported | One Sierra title plays, with a list of what was not mapped |
-| d | Optional profiles in a text file | A user can correct a mapping without compiling |
-
-**Licences.** ScummVM is GPL version 3 or later and MIDIHub is MIT. No code or table may
-be taken from it, nor translated line by line: its choice of an instrument for each name
-is its authors' work. The MT-32's addresses and formats are facts, to be taken from
-Roland's manual. The tables must be made by listening and from the manual, by someone not
-working from ScummVM's, with their origin recorded. Loading ScummVM's tables at run time
-does not solve this for distribution.
-
-This belongs to aros-midihub. Nothing was changed there; it needs an entry in its own
-roadmap once the owner agrees.
+Accepted by the owner for **aros-midihub's own roadmap**, as an optional CAMD program: it receives,
+converts, and sends to a destination that the user chooses. Rigel, `chipset.library`,
+`ChipsetRun` and JST do not know that it exists. Its plan, limits and licence rules are in
+`docs/mt32-gm-converter.md` there. ScummVM, the functional reference, is GPL version 3 or later, so
+neither code nor tables are taken from it.
 
 ## Order and parallel work
 
@@ -281,7 +242,7 @@ S1 -> S2 -> S3 -> S4 -> S5      S2 follows L1's rules; S6 and S7 after S3
 - **Track L does not wait for track Q.** The interface, Autodocs and Chipset Playground need
   the sound stream that already works, not its final qualification.
 - **One after the other:** L1, J5 and S2 all change `include/chipset.h` and the provider.
-- **Suggested first step:** Q2a, J1 and S1, while L1 is written as a document.
+- **Next:** S2 on S1, then S3; J5 once L1 is agreed.
 
 ## Risks
 
@@ -289,15 +250,24 @@ S1 -> S2 -> S3 -> S4 -> S5      S2 follows L1's rules; S6 and S7 after S3
 | --- | --- | --- |
 | Emulating and presenting takes about 17 of the 20 ms of a frame on the development machine, and nearly all of it once its slow clock is put right | Every addition can cause gaps | Measure the demo before and after each milestone |
 | The interface is frozen too early | Native programs break, or the JST integration is held back | Keep it private until L5 |
-| Rigel has no licence file | Others may not be allowed to distribute it or programs containing it | The owner decides before L5 |
+| Rigel has no licence file | Others may not be allowed to distribute it or programs containing it | MIT after the audit's open points; before L5 |
 | Music for the MT-32 on a General MIDI SoundFont | It works, but sounds wrong | Say so; our own General MIDI player is the public demonstration; S7 improves it later |
 | MIDIHub's synth is unverified inside AROS | S4 is delayed | S3 is tested with a CAMD receiver of our own |
-| Results from WSL2 only | Wrong conclusions about cause | Repeat on plain Linux |
+| Results from WSL2 only, with a clock that is not reliable | Wrong conclusions about cause, wrong times | `scripts/check-clock.py` before each measurement; repeat on plain Linux |
 
-## Needs a decision by the owner
+## Decisions
 
-1. The licence for Rigel.
-2. Whether `chipset.library` stays the name of the public interface for native programs.
-3. Correcting the clock of the WSL2 machine, and a plain Linux machine, and an Amiga or recordings, for Q1, Q3 and Q4.
+| | Decided on 2026-12-24 |
+| --- | --- |
+| Rigel's licence | MIT is preferred. Not granted yet: first an audit of authorship, origin and embedded parts, written in Rigel's repository. Third-party code keeps its own terms |
+| Recovery after a gap | Giving up the silent time is a candidate, as an experiment. Accepted only after measuring with a reliable clock |
+| MT-32 converter | In aros-midihub's roadmap, optional, own implementation |
+| This machine's clock | Not to be changed. Recorded, with [a procedure](evidence/clock/README.md). Earlier times stay, marked provisional, without a correction factor |
+| Work that goes on meanwhile | J1, S1, S2 to S4, L1, planning of L3 and L4, J4. Audio does not hold them back |
+
+Still open:
+
+1. Answers to the questions in [the interface draft](public-api.md#questions-for-the-owner).
+2. The steps before Rigel's licence that its audit lists.
+3. A plain Linux machine, and an Amiga or recordings, for Q1, Q3 and Q4.
 4. Which commercial titles are available for S5.
-5. Whether S7 enters aros-midihub's roadmap.
