@@ -29,7 +29,7 @@ stream's rate follows the card: a controller changes it by at most 2.5% to keep 
 of sound waiting ([`chipset_sound_queue.c`](../native/chipset_sound_queue.c)). Neither the
 emulation nor the picture is ever slowed down or hurried for the sound.
 
-- Blocks are 30 ms, and AHI holds two. `ahi.device` follows only one linked request,
+- Blocks are 40 ms, two of AHI's passes, and AHI holds two ([why](sound-buffering.md)). `ahi.device` follows only one linked request,
   so more than two would not help.
 - If the queue is empty, silence is played and counted as a gap. Afterwards the program catches
   up; with the experimental option `GIVETIME` it goes on

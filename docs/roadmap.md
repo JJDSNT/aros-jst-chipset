@@ -28,10 +28,11 @@ This track does not block the others.
 | --- | --- | --- |
 | Q1 | Causes of gaps and of lost sound, two separate faults. [Findings](evidence/sound/gaps.md): known on this machine | The same tools give an explained cause for each gap with a correct system clock, and on Linux running directly on hardware |
 | Q2a | Recovery after a gap: give up the silent time instead of cutting sound later. **Experiment**: [`GIVETIME`](evidence/sound/recovery.md) | No sound is cut after a gap, picture and sound stay within 25 ms, the delay does not grow, and ten minutes with added delays, another card rate and a stopped card stay stable |
-| Q2b | Fewer gaps: cheaper frames first, then steadier ones, a larger reserve last. **Cheaper frames: [done](evidence/performance/README.md)** by synchronizing by events; the gaps that remain have [another cause, with alternatives to decide on](sound-buffering.md) | The tolerated delay is stated and shown with added delays; no rule exists only for WSL |
-| Q3 | A real sound device | Recorded from a real output, with its delay measured, on WSL and on plain Linux |
+| Q2b | Fewer gaps: cheaper frames first, then steadier ones, a larger reserve last. **Cheaper frames: [done](evidence/performance/README.md)** by synchronizing by events; the gaps that remain had [another cause](sound-buffering.md); blocks of 40 ms are the answer chosen | The tolerated delay is stated and shown with added delays; no rule exists only for WSL |
+| Q3 | A real sound device, and the queue on SMP. [Nothing of the decision](sound-buffering.md#still-open) has been measured there | Recorded from a real output, with its delay measured, on WSL and on plain Linux; no gaps on a **native** AROS with a real card, beside another program with sound |
 | Q4 | Compare with a reference Amiga | Levels, filter, modulation and stereo compared on recordings of the same programs. Needs a real Amiga or trusted recordings |
 | Q5 | Less delay between creation and presentation, now about 120 ms | A lower figure without more gaps than before. After Q2b |
+| Q7 | Streaming from a ring that **AHI's public contract** supports. Later; needs AHI's maintainers | AHI documents the position and late changes of the data, or offers another way that shares the card |
 | Q6 | Checks left from the clean clone of 2026-12-24 | **Done on 2026-12-24.** The full demo ran for a minute from a fresh clone of the published revision. `mmakefile.src` built in a new AROS tree after one correction, and its files passed 15 checks in a guest |
 
 ### Rules for making it faster
@@ -131,6 +132,8 @@ format, written as **a possible contribution to the WHDLoad/JST ecosystem**, not
 | | Milestone | Depends on | Done when |
 | --- | --- | --- | --- |
 | L1 | Interface: configuration, errors, streams, versioning. **[Implemented in part](public-api.md)**: no ports, serial, OCS or NTSC yet | - | Reviewed by the owner. The m68kemu provider works on it without losing speed |
+| L1b | The rest of the public interface: **joystick and mouse, serial, OCS and NTSC**, each on its own | L1 | A native test for each; what is not there still answers `CHIPSETERR_Unsupported` |
+| R1 | **Rigel's PAL timing**: 312 or 313 lines, the LOF bit in `VPOSW`, `rigel_get_frame_cycles()`. The reference is the original hardware: the Hardware Reference Manual, and a measurement on an Amiga | - | Each claim has a source or a measurement, and a test in Rigel; the pictures of the sample programs are compared before and after |
 | L2 | Two or more chipsets at once | L1 | Two contexts in different tasks give the same picture and sound as each alone, next to a JST program |
 | L3 | Chipset Playground, a native demonstration | L1 draft, L2 for its last scene | It runs without m68kemu, uses only public headers, closes cleanly and reports what is missing |
 | L4 | Autodocs for every public function | L1, corrected by L3 | AROS's `gendoc.py` produces them without errors, and every example is compiled by the tests |
@@ -144,7 +147,7 @@ does not compete with a physical chipset.
 
 - Pictures without interlace always have 312 lines (50.08 Hz): Rigel ignores the LOF bit that a program
   writes to `VPOSW`. An Amiga started by Kickstart is believed to make 313 (49.92 Hz). To be confirmed
-  before any change in Rigel.
+  before any change in Rigel: item R1.
 - ECS and PAL are fixed. Chip RAM must be exactly 512 KiB or 1 MiB.
 - There is no joystick, mouse or serial access.
 - Chip RAM is big-endian. A native program on x86 must store Copper lists, bitplanes and

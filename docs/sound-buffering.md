@@ -1,7 +1,8 @@
 # Handing sound to AHI: what others do, and what suits us
 
-2026-12-24. **An investigation for a decision; nothing here has been adopted.** ChipsetRun still sends two blocks of 30 ms
-unless the variable `CHIPSETRUN_SOUND` asks for one of the experiments. [Their results](#the-experiment) come first in importance.
+2026-12-24. **Decided by the owner:** ChipsetRun sends two linked blocks of **40 ms** (`blocks40` below), and the shared ring
+stays an experiment, `CHIPSETRUN_SOUND=ring`. [The results](#the-experiment) and [what is still open](#still-open) are below.
+The first sections describe the blocks of 30 ms used until then.
 
 ## The problem
 
@@ -68,8 +69,8 @@ All four keep the same reserve, 100 ms, and the same control of the rate.
 
 | `CHIPSETRUN_SOUND` | How |
 | --- | --- |
-| `blocks` | Two linked requests of 30 ms: as until now |
-| `blocks40` | The same with 40 ms, two of AHI's passes |
+| `blocks` | Two linked requests of 30 ms: as before the decision |
+| `blocks40` | The same with 40 ms, two of AHI's passes. **The ordinary way now** |
 | `ring` | Two linked requests of 186 ms over **one circular memory**. The program writes each sample 100 ms ahead of the mixer's position, which it reads from `io_Actual`. Uses unit 0, shared |
 | `hook` | Low-level AHI. The `PlayerFunc` takes each pass from the same circular memory |
 
@@ -119,7 +120,7 @@ runs in `make check-aros`, so a change in AHI would be noticed. It has **not** b
 | Card stands still | Above 150 ms the surplus is dropped, back to 100 ms |
 | More programs than channels | AHI mutes the request with the least priority and counts on in `io_Actual`: read in the source, not tested |
 
-## Comparison and recommendation
+## Comparison and decision
 
 | | For | Against |
 | --- | --- | --- |
@@ -127,8 +128,16 @@ runs in `make check-aros`, so a change in AHI would be noticed. It has **not** b
 | `ring` | The most even in every test, and shares the card | Relies on two undocumented properties of `ahi.device` |
 | `hook` | Best recovery | Takes the card for itself |
 
-**Recommendation, for the owner to decide:** `blocks40` as the ordinary way, since it keeps to the contract on any AHI. `ring` stays an experiment until
-AROS's AHI maintainers are willing to document the two properties, or offer an official way to ask for the position. A larger reserve remains not recommended.
+**Decision (owner, 2026-12-24):** `blocks40` is the ordinary way, since it keeps to the contract on any AHI. `ring` stays an experiment.
+The reserve is still 100 ms; a larger one remains not recommended.
+
+### Still open
+
+| Pending | Why |
+| --- | --- |
+| Listening and measuring on **real sound hardware** | Everything here ran on hosted AROS, with a test card, WSLg or AHI's silent driver. Real cards mix in interrupts, and their steps are different |
+| **SMP** | The ring's `Forbid()` does not protect it there. The blocks' queue has one writer and one reader, but was not tested on SMP either |
+| Streaming from a ring with a **public contract of AHI** | Needs AHI to promise `io_Actual` during playback and late changes of the data, or to offer the position and a way to share the card with a `PlayerFunc`. A subject for AHI's maintainers; the ring is not to become the ordinary way before |
 
 ## For other AROS programs
 

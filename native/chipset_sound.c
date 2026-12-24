@@ -27,10 +27,12 @@ static uint32_t microseconds(void)
     return (uint32_t)((((UQUAD)now.ev_hi << 32) | now.ev_lo) * 1000000 / frequency);
 }
 
-/* How sound reaches AHI. BLOCKS is what ChipsetRun does. The others are an experiment,
- * chosen with the variable CHIPSETRUN_SOUND; see docs/sound-buffering.md. */
-enum Strategy { BLOCKS, BLOCKS40, RING, HOOK };
-static const char *const strategies[] = {"blocks", "blocks40", "ring", "hook"};
+/* How sound reaches AHI. BLOCKS40 is what ChipsetRun does, and needs only what AHI
+ * documents. The variable CHIPSETRUN_SOUND chooses another: "blocks", the 30 ms of before,
+ * to compare; "ring", an experiment; "hook", rejected because it takes the sound card for
+ * itself. See docs/sound-buffering.md. */
+enum Strategy { BLOCKS40, BLOCKS, RING, HOOK };
+static const char *const strategies[] = {"blocks40", "blocks", "ring", "hook"};
 
 #define HALF (SOUND_QUEUE / 2u)     /* RING: 186 ms in each request */
 #define PASS (SOUND_RATE / 50u)     /* HOOK: what AHI mixes at once */
