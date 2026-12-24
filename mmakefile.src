@@ -19,7 +19,8 @@ RIGEL_SRC      := $(PORTSDIR)/rigel/rigel-$(RIGEL_REVISION)
 #MM- contrib-emu-chipset : contrib-emu-chipset-library contrib-emu-chipset-run
 #MM contrib-emu-chipset-library : contrib-emu-chipset-rigel
 #MM contrib-emu-chipset-rigel : includes linklibs contrib-emu-chipset-fetch
-#MM contrib-emu-chipset-run : includes linklibs kernel-m68kemu-includes
+# AHI installs its headers itself, so they are not among "includes".
+#MM contrib-emu-chipset-run : includes linklibs kernel-m68kemu-includes workbench-devs-AHI-subsystem
 
 USER_CFLAGS   := $(CFLAGS_GNU11)
 USER_INCLUDES := -I$(CHIPSET_SRC)/include -I$(CHIPSET_SRC)/native \
