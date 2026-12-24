@@ -49,7 +49,27 @@ maintainers' view:
   `ActiView` and passes 68k memory to native code. The patch corrects this only for
   programs that selected the chipset.
 
-Self-contained tasks:
+### Sound: integrated, not yet qualified
+
+The emulated Paula plays through AHI, and that integration is complete. The sound
+subsystem as a whole is not qualified until these are done:
+
+1. **Root cause of the underruns and overruns.** The [long runs](evidence/sound/README.md)
+   had a few irregular gaps, and the demo lost 168 ms of sound once. Record when each
+   video frame and sound block was handed over, and compare with delays of the host.
+2. **A real sound device.** All measurements used a test card that records what AHI's
+   driver delivers. Listen to and record a real output, under WSL and on a Linux host
+   with its own card.
+3. **Fidelity against a reference Amiga.** Compare recordings of the same program:
+   levels, the audio filter (nominal values now), modulation and stereo.
+4. **Lower audiovisual delay.** Sound and picture appear about 120 ms after they were
+   made. Look at the 100 ms queue target, the block size and AHI's low-level interface.
+   Item 1 comes first, because a shorter queue leaves less room for delays.
+
+Corrections to Paula itself belong in Rigel, which must stay independent of AROS and
+AHI; everything about devices, buffers and delay belongs here.
+
+### Other self-contained tasks
 
 1. Keyboard input to the emulated CIA, including the slave's F10 exit key.
 2. Chipset time while a native call blocks the program.

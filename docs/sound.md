@@ -71,6 +71,9 @@ needs ALSA's PulseAudio plugin.
 
 ## Limits
 
+The integration is complete, but the sound subsystem is not finally qualified. The
+[open items](status.md#sound-integrated-not-yet-qualified) are listed in the status.
+
 - The measured delay ends at AHI's driver. A real card, PulseAudio or WSL adds its own,
   which is not compensated.
 - Tested on hosted x86_64 only, and not compared with an Amiga. The audio filter uses
