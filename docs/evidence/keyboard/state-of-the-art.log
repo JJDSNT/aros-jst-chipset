@@ -1,0 +1,24 @@
+== key after 8 s
+StateOfTheArt HD loader (WHDLoad)
+JST Using WHDLoad emulation interface
+ChipsetRun: 475 frames received, 475 presented
+ChipsetRun: 475 video frames in 9.96 seconds, 31% of them idle, 440 ms behind
+CHIPSET RUN result=0
+result 0, 2000 ms after the key
+KEY PASS
+== key after 12 s
+StateOfTheArt HD loader (WHDLoad)
+JST Using WHDLoad emulation interface
+ChipsetRun: 704 frames received, 704 presented
+ChipsetRun: 704 video frames in 14.52 seconds, 33% of them idle, 440 ms behind
+CHIPSET RUN result=0
+result 0, 2580 ms after the key
+KEY PASS
+== key after 16 s
+StateOfTheArt HD loader (WHDLoad)
+JST Using WHDLoad emulation interface
+ChipsetRun: 929 frames received, 929 presented
+ChipsetRun: 929 video frames in 19.04 seconds, 33% of them idle, 460 ms behind
+CHIPSET RUN result=0
+result 0, 3080 ms after the key
+KEY PASS

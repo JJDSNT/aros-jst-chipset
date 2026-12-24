@@ -150,6 +150,8 @@ static BOOL play_output(void *opaque, const struct ChipsetOutput *output)
         !(playback->sound != NULL ? show_later(playback, output->frame) :
             chipset_window_frame(playback->window, output->frame)))
         return FALSE;
+    if (playback->window != NULL)
+        chipset_window_keys(playback->window, &playback->sink);
     TRACE('W', 0, playback->sink.sound_rate);
     keep_time(playback, output->time_cck);
     TRACE('K', playback->behind, 0);

@@ -1,0 +1,16 @@
+M68K fixture=keyboard path=RunFile stack=0 result=53 expected=53 ioerr=0 PASS
+M68K KEYBOARD sent=40 left=0
+M68K INTEGRATION keyboard PASS
+
+dark 198, light 199, mixed 0
+200 frames during a stall took 1 ticks
+key 59
+key 20
+key d9
+key a0
+key 45
+key 60
+key c5
+key e0
+602 received, 138 presented
+WINDOW PASS

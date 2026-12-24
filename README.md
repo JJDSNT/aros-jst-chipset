@@ -75,8 +75,8 @@ also covers building inside an AROS source tree with `mmakefile.src`.
 ## What works
 
 **State of the Art runs with the original JST, with its picture in an AROS window and its
-sound through AHI**, at full speed on the development machine. There is no keyboard
-input yet, and neither picture nor sound has been compared with an Amiga. See
+sound through AHI**, at full speed on the development machine. F10 ends it, as its
+author intended. Neither picture nor sound has been compared with an Amiga. See
 [docs/status.md](docs/status.md) for the tested scope, the next tasks and the open
 questions for m68kemu, and [the window](docs/video-window.md) and [the sound](docs/sound.md) for how they get
 there.

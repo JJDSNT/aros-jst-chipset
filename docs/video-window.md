@@ -83,4 +83,20 @@ opened, the program is not started and the reason is printed.
   screen or memory it still holds from AROS is not returned; m68kemu treats a
   program stopped by an error in the same way.
 - If the program is waiting inside a native AROS call, it ends when that call returns.
-- There is no keyboard input yet.
+- Keys reach the program while the window is active: see [below](#keyboard). There is no
+  joystick or mouse yet.
+
+## Keyboard
+
+While the window is active, its raw keys go to the emulated keyboard. They travel as on an
+Amiga: over CIA-A's serial line, one at a time, each after the program has acknowledged the
+one before. The slave's exit key, F10 for State of the Art, therefore works without any
+special treatment here.
+
+- AROS's key repetition is not passed on, since an Amiga keyboard does not repeat.
+- Keys held when the window stops being active are released.
+- `m68kemu` takes keys once for each video frame, so they arrive up to 20 ms later.
+- Without `WINDOW` there is no keyboard. The power-up codes and the reset by
+  Ctrl-Amiga-Amiga are not emulated.
+
+[Evidence](evidence/keyboard/README.md).

@@ -116,6 +116,8 @@ def main():
         "-Wall", "-Wextra", "-Werror", "-I", ROOT / "native", ROOT / "tests/native/test_sound.c",
         ROOT / "native/chipset_sound.c", ROOT / "native/chipset_sound_queue.c",
         "-o", clients / "C/chipset-sound-tests")
+    run(c_compiler, "-O2", "-std=gnu11", "-fno-pic", "-fno-pie", "-Wa,-mrelax-relocations=no",
+        "-Wall", "-Wextra", "-Werror", ROOT / "tests/native/press_key.c", "-o", clients / "C/chipset-press-key")
     run(sys.executable, ROOT / "tests/m68kemu/fixtures.py", clients / "Fixtures")
     print(f"Private module: {output}", flush=True)
 

@@ -468,6 +468,59 @@ def paula(words, period, blocks, result, yields=False):
     return code.finish()
 
 
+def keyboard():
+    """Forty key codes through the level 2 autovector, each acknowledged by hand:
+    0x20 down, 0x20 up, 0x21 down... Returns 53 when all came in that order."""
+    code = Code()
+    ciaa = 0x00bfe001
+    code.words(0x2c78, 4, 0x4eae, -132, 0x40c4, 0x007c, 0x0700)  # Forbid; SR in D4
+    code.words(0x2a38, 0x0068)  # save autovector 2 in D5
+    code.relative(0x41fa, "handler")
+    code.words(0x21c8, 0x0068, 0x7e00, 0x7600)  # D7 = codes received, D3 = wrong ones
+    code.words(0x13fc, 0x0088)
+    code.long(ciaa + 0xd00)  # ICR: enable SP
+    code.custom(0x09c, 0x0008)
+    code.custom(0x09a, 0xc008)
+    code.words(0x027c, 0xf8ff)
+    code.label("wait")
+    code.words(0x0c47, 40)  # the receiver of the frames ends a wait without end
+    code.relative(0x6500, "wait")
+    code.words(0x007c, 0x0700, 0x21c5, 0x0068, 0x46c4, 0x4eae, -138)  # Permit
+    code.words(0x7035, 0x4a43)  # 53, TST.W D3
+    code.relative(0x6700, "done")
+    code.words(0x707f)
+    code.label("done")
+    code.words(0x4e75)
+    code.label("handler")
+    code.words(0x1039)
+    code.long(ciaa + 0xd00)  # reading ICR clears it
+    code.words(0x0800, 3)  # BTST #3,D0
+    code.relative(0x6700, "leave")
+    code.words(0x1239)
+    code.long(ciaa + 0xc00)
+    code.words(0x4601, 0xe219)  # NOT.B D1; ROR.B #1,D1
+    code.words(0x3007, 0xe248, 0x0600, 0x0020)  # D0 = D7 / 2 + 0x20
+    code.words(0x0807, 0)  # odd: a release
+    code.relative(0x6700, "compare")
+    code.words(0x0000, 0x0080)
+    code.label("compare")
+    code.words(0xb200)  # CMP.B D0,D1
+    code.relative(0x6700, "right")
+    code.words(0x5243)
+    code.label("right")
+    code.words(0x5247, 0x08f9, 6)  # count; BSET #6,CRA
+    code.long(ciaa + 0xe00)
+    code.words(0x343c, 200)  # over 85 microseconds
+    code.label("pulse")
+    code.relative(0x51ca, "pulse")
+    code.words(0x08b9, 6)
+    code.long(ciaa + 0xe00)
+    code.label("leave")
+    code.custom(0x09c, 0x0008)
+    code.words(0x4e73)
+    return code.finish()
+
+
 def beacon():
     """A white screen and a tone together, a tenth of every second. Runs until
     stopped. The right side has a steady tone, where any gap can be heard.
@@ -516,7 +569,7 @@ def main(output):
                           ("cacheflush", cacheflush), ("lowmemory", lowmemory),
                           # 1000 Hz for a second; and three blocks of 0.35 seconds
                           ("sound", lambda: paula(2, 887, 1000, 51)),
-                          ("beacon", beacon),
+                          ("beacon", beacon), ("keyboard", keyboard),
                           ("paula", lambda: paula(2048, 300, 3, 52, True))):
         (output / name).write_bytes(fixture())
 

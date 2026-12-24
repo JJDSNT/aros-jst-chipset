@@ -17,6 +17,7 @@ static const struct ChipsetProvider *provider;
 #define chipset_frame provider->frame
 #define chipset_sound_rate provider->sound_rate
 #define chipset_sound_read provider->sound_read
+#define chipset_key provider->key
 #endif
 
 #define CHECK(expr) do { \
@@ -363,6 +364,38 @@ static void test_sound(void)
     fixture_close(f);
 }
 
+/* Two keys at once: the second waits for the program's acknowledgement. */
+static void test_keyboard(void)
+{
+    static const uint8_t codes[] = {0x59u, 0xd9u};
+    struct Fixture *f = fixture_open(0x80000u);
+    uint32_t value = 0u;
+
+    CHECK(!chipset_key(NULL, 0x59u, true) && !chipset_key(f->chipset, 0x78u, true));
+    write_reg(f, 0u, 0x09au, 0xc008u);
+    CHECK(chipset_write(f->chipset, 0u, 0x00bfed01u, 1u, 0x88u) == CHIPSET_ACCESS_HANDLED);
+    CHECK(chipset_key(f->chipset, 0x59u, true) && chipset_key(f->chipset, 0x59u, false));
+    for (size_t i = 0; i < 2u; ++i) {
+        uint64_t now = chipset_state(f->chipset).time_cck, end = now + 10000u;
+        while (chipset_state(f->chipset).ipl == 0u && now < end) {
+            uint64_t next = chipset_state(f->chipset).next_deadline_cck;
+            now = next > now && next < end ? next : now + 1u;
+            CHECK(chipset_sync(f->chipset, now));
+        }
+        CHECK(chipset_state(f->chipset).ipl == 2u);
+        CHECK(chipset_read(f->chipset, now, 0x00bfed01u, 1u, &value) == CHIPSET_ACCESS_HANDLED && (value & 0x08u) != 0u);
+        CHECK(chipset_read(f->chipset, now, 0x00bfec01u, 1u, &value) == CHIPSET_ACCESS_HANDLED);
+        value = ~value & 0xffu;
+        CHECK((((value >> 1) | (value << 7)) & 0xffu) == codes[i]);
+        CHECK(chipset_write(f->chipset, now, 0x00bfee01u, 1u, 0x40u) == CHIPSET_ACCESS_HANDLED);
+        now += 302u;
+        CHECK(chipset_write(f->chipset, now, 0x00bfee01u, 1u, 0u) == CHIPSET_ACCESS_HANDLED);
+        write_reg(f, now, 0x09cu, 0x0008u);
+        CHECK(chipset_state(f->chipset).ipl == 0u);
+    }
+    fixture_close(f);
+}
+
 static void test_lifecycle(void)
 {
     for (size_t i = 0; i < 16u; ++i) {
@@ -395,6 +428,7 @@ int main(int argc, char **argv)
         {"mmio", test_mmio}, {"irq", test_irq},
         {"blitter", test_blitter}, {"copper", test_copper},
         {"timing", test_timing}, {"frame", test_frame}, {"sound", test_sound},
+        {"keyboard", test_keyboard},
         {"lifecycle", test_lifecycle}
     };
     if (argc == 2) {

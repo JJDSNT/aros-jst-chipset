@@ -14,7 +14,7 @@ struct M68KChipsetProvider {
     struct ChipsetConnection connection;
     Chipset *chipset;
     struct M68KEmuContext *host;
-    const struct ChipsetFrameSink *sink;
+    struct ChipsetFrameSink *sink;
     ULONG sound_rate;
     WORD sound[2 * 2048];       /* more than two video frames at 48 kHz */
     struct ChipsetState state;  /* after the last operation */
@@ -61,7 +61,7 @@ AROS_LH2(ULONG, ChipsetExperimentFrames,
     AROS_LIBFUNC_EXIT
 }
 
-static const struct ChipsetFrameSink *own_sink(void)
+static struct ChipsetFrameSink *own_sink(void)
 {
     struct ChipsetFrameSink *sink;
     Forbid();
@@ -248,11 +248,26 @@ BOOL m68k_provider_write(struct M68KEmuContext *ctx, ULONG addr, UBYTE size, ULO
     return TRUE;
 }
 
-/* One video frame's picture and sound. FALSE when the program must end. */
-static BOOL hand_over(struct M68KChipsetProvider *provider)
+static void take_keys(struct M68KEmuContext *ctx, struct M68KChipsetProvider *provider)
+{
+    struct ChipsetFrameSink *sink = provider->sink;
+    ULONG taken = 0;
+    while (taken < sink->key_count && taken < sizeof(sink->keys) &&
+           provider->connection.provider->key(provider->chipset,
+               sink->keys[taken] & 0x7f, !(sink->keys[taken] & 0x80)))
+        taken++;
+    if (taken == 0)
+        return;
+    sink->key_count -= taken;
+    memmove(sink->keys, sink->keys + taken, sink->key_count);
+    take_state(ctx, provider);      /* the deadline has changed */
+}
+
+/* One video frame's picture and sound, and the keys. FALSE when the program must end. */
+static BOOL hand_over(struct M68KEmuContext *ctx, struct M68KChipsetProvider *provider)
 {
     const struct ChipsetProvider *ops = provider->connection.provider;
-    const struct ChipsetFrameSink *sink = provider->sink;
+    struct ChipsetFrameSink *sink = provider->sink;
     struct ChipsetFrame frame;
     struct ChipsetOutput output = {
         .time_cck = provider->time_cck,
@@ -267,6 +282,8 @@ static BOOL hand_over(struct M68KChipsetProvider *provider)
     if (provider->sound_rate != 0 && sink->sound_rate != provider->sound_rate &&
         sink->sound_rate != 0 && ops->sound_rate(provider->chipset, sink->sound_rate))
         provider->sound_rate = sink->sound_rate;
+    if (sink->key_count != 0)
+        take_keys(ctx, provider);
     return TRUE;
 }
 
@@ -299,7 +316,7 @@ void m68k_provider_cycles(struct M68KEmuContext *ctx, UQUAD cpu_cycles)
         provider->time_cck = next;
         take_state(ctx, provider);
         if (provider->sink != NULL && (provider->state.events & RIGEL_EVENT_FRAME_READY)) {
-            if (!hand_over(provider)) {
+            if (!hand_over(ctx, provider)) {
                 m68k_log(ctx, "chipset: the receiver of the frames ended the program");
                 m68k_program_stop(ctx, FALSE);
                 return;

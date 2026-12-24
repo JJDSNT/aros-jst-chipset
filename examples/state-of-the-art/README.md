@@ -5,8 +5,8 @@ JST executable and WHDLoad slave. It is the first real workload for the optional
 Rigel-backed `chipset.library` experiment on AROS m68kemu.
 
 **Current result, 2026-12-24:** the demo runs and shows its picture in
-[an AROS window](../../docs/video-window.md), with [sound](../../docs/sound.md). The F10
-exit is not connected, and nothing has been compared with an Amiga.
+[an AROS window](../../docs/video-window.md), with [sound](../../docs/sound.md). F10
+ends it. Nothing has been compared with an Amiga.
 
 ## Prerequisites
 
@@ -160,13 +160,12 @@ test of the demo's exit. Both print a run directory with `demo-full/boot.log` an
 
 ## Exit and remaining qualification
 
-The slave's intended exit key is **F10**. Its input path is not validated here
-and cannot be relied on. Close the window instead.
+Press **F10**, the slave's own exit key, while the window is active, or close the window.
+`make demo` tests the key.
 
 Independent fixtures validate narrower MMIO, Chip RAM, Copper, Blitter and
 IRQ boundaries. They do not establish that the demo exercises those paths
-correctly. CIA/input routing,
-blocking-wait scheduling, clean restoration and repeatability
+correctly. Blocking-wait scheduling and clean restoration
 remain unfinished or unqualified. The
 [integration qualification matrix](../../docs/state-of-the-art-integration.md#qualification-scope)
 keeps those distinctions explicit. The goal remains complete audiovisual

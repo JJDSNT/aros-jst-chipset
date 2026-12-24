@@ -5,7 +5,7 @@
 
 /* Private native experiment. Callers must hold chipset.library open until all
  * contexts, function pointers and callbacks have ceased to be in use. */
-#define CHIPSET_PROVIDER_ABI 3u
+#define CHIPSET_PROVIDER_ABI 4u
 
 struct ChipsetProvider {
     uint32_t abi;
@@ -22,6 +22,7 @@ struct ChipsetProvider {
     bool (*frame)(const Chipset *chipset, struct ChipsetFrame *frame);
     bool (*sound_rate)(Chipset *chipset, uint32_t rate_hz);
     uint32_t (*sound_read)(Chipset *chipset, int16_t *out, uint32_t max_frames);
+    bool (*key)(Chipset *chipset, uint8_t code, bool pressed);
 };
 
 #endif

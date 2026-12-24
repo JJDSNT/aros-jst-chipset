@@ -190,6 +190,12 @@ uint32_t chipset_sound_read(Chipset *chipset, int16_t *out, uint32_t max_frames)
     return rigel_audio_read(chipset->rigel, out, max_frames);
 }
 
+bool chipset_key(Chipset *chipset, uint8_t code, bool pressed)
+{
+    return chipset != NULL && chipset->rigel != NULL && code <= 0x77u &&
+        rigel_keyboard_inject(chipset->rigel, code, pressed);
+}
+
 static enum ChipsetAccess access_result(rigel_mmio_result_t result)
 {
     switch (result) {

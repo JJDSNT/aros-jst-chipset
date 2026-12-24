@@ -1,6 +1,7 @@
 #include "chipset_window.h"
 
 #include <cybergraphx/cybergraphics.h>
+#include <devices/inputevent.h>
 #include <dos/dostags.h>
 #include <exec/memory.h>
 #include <intuition/intuition.h>
@@ -17,6 +18,8 @@
 /* The largest frame Rigel completes. */
 #define FRAME_WIDTH   1024
 #define FRAME_HEIGHT  312
+/* Above these AROS has codes for a mouse wheel and media keys. */
+#define KEY_CODES     0x68
 
 struct Picture {
     ULONG *pixels;                      /* 0x00RRGGBB, rows without gaps */
@@ -39,6 +42,10 @@ struct ChipsetWindow {
     struct Picture *incoming, *newest, *shown;
     BOOL fresh;                         /* newest has not been collected */
     ULONG received, presented;
+    /* Written by the presenter, read by the owner. The counts run freely. */
+    volatile UBYTE keys[256];
+    volatile ULONG keys_written, keys_read;
+    UBYTE held[KEY_CODES];              /* the presenter's */
 };
 
 static BOOL blank(const struct Picture *picture)
@@ -99,6 +106,23 @@ static void present(struct ChipsetWindow *shared, struct Window *window, UBYTE *
     shared->presented++;
 }
 
+static void put_key(struct ChipsetWindow *shared, UBYTE code)
+{
+    BOOL up = (code & IECODE_UP_PREFIX) != 0;
+    UBYTE key = code & ~IECODE_UP_PREFIX;
+
+    /* Only changes: no repetition, and no release of an unknown press. */
+    if (key >= KEY_CODES || shared->held[key] == !up)
+        return;
+    /* A program that ignores its keyboard fills this. Keep room for releases. */
+    if (shared->keys_written - shared->keys_read >= sizeof(shared->keys) - (up ? 0 : KEY_CODES))
+        return;
+    shared->held[key] = !up;
+    shared->keys[shared->keys_written % sizeof(shared->keys)] = code;
+    __sync_synchronize();
+    shared->keys_written++;
+}
+
 static struct Window *open_window(struct ChipsetWindow *shared, ULONG *divisor)
 {
     struct Window *window = NULL;
@@ -122,7 +146,7 @@ static struct Window *open_window(struct ChipsetWindow *shared, ULONG *divisor)
             WA_PubScreen, (IPTR)screen,
             WA_CloseGadget, TRUE, WA_DragBar, TRUE, WA_DepthGadget, TRUE,
             WA_Activate, TRUE, WA_SmartRefresh, TRUE, WA_NoCareRefresh, TRUE,
-            WA_IDCMP, IDCMP_CLOSEWINDOW,
+            WA_IDCMP, IDCMP_CLOSEWINDOW | IDCMP_RAWKEY | IDCMP_INACTIVEWINDOW,
             TAG_DONE);
         if (window == NULL)
             shared->reason = "the window could not be opened";
@@ -157,6 +181,11 @@ static void presenter(void)
             while ((message = (struct IntuiMessage *)GetMsg(window->UserPort)) != NULL) {
                 if (message->Class == IDCMP_CLOSEWINDOW)
                     shared->closed = TRUE;
+                else if (message->Class == IDCMP_RAWKEY)
+                    put_key(shared, message->Code);
+                else if (message->Class == IDCMP_INACTIVEWINDOW)
+                    for (UBYTE key = 0; key < KEY_CODES; key++)
+                        put_key(shared, key | IECODE_UP_PREFIX);
                 ReplyMsg((struct Message *)message);
             }
             if (!(signals & shared->frame_signal) || shared->quit || !collect(shared))
@@ -202,6 +231,15 @@ BOOL chipset_window_frame(struct ChipsetWindow *shared, const struct ChipsetFram
     Permit();
     Signal(shared->presenter, shared->frame_signal);
     return TRUE;
+}
+
+void chipset_window_keys(struct ChipsetWindow *shared, struct ChipsetFrameSink *sink)
+{
+    while (shared->keys_read != shared->keys_written && sink->key_count < sizeof(sink->keys)) {
+        __sync_synchronize();
+        sink->keys[sink->key_count++] = shared->keys[shared->keys_read % sizeof(shared->keys)];
+        shared->keys_read++;
+    }
 }
 
 struct ChipsetWindow *chipset_window_open(CONST_STRPTR title, const char **reason)

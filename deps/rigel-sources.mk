@@ -85,6 +85,7 @@ RIGEL_FILES := \
     src/cia/cia_timers \
     src/cia/cia_tod \
     src/cia/cia_ports \
+    src/cia/keyboard \
     src/rtc/rtc \
     src/bus/rigel_bus \
     src/bus/chip_ram_if \

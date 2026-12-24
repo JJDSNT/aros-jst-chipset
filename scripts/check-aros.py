@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / ".work"
 BUILD = ROOT / ".work/native"
 RUNS = ROOT / ".work/runs"
-SCENARIOS = ("default", "selection", "mmio", "irq", "blitter", "copper", "timing", "frame", "sound", "lifecycle")
+SCENARIOS = ("default", "selection", "mmio", "irq", "blitter", "copper", "timing", "frame", "sound", "keyboard", "lifecycle")
 # What the build and guests use from a pair; any AROS revision providing it may be tried.
 PAIR_FILES = ("bin/x86_64-aros-gcc", "bin/x86_64-aros-g++", "bin/x86_64-aros-ar", "bin/x86_64-aros-ranlib",
               "guest/Developer/lib/libautoinit.a", "guest/boot/linux/AROSBootstrap",
@@ -134,7 +134,10 @@ def cases(variant, m68kemu=False, options="WINDOW"):
         return [(f"C:ChipsetRun {options} {program}", "beacon" if variant == "beacon" else "sota-full", "CHIPSET RUN result=0")]
     if variant == "demo":
         return [("C:ChipsetRun C:JST StateOfTheArt.Slave TEST", "sota-test", "Test mode, exiting"),
-                ("C:ChipsetRun WINDOW C:JST StateOfTheArt.Slave TEST", "sota-test-window", "Test mode, exiting")]
+                ("C:ChipsetRun WINDOW C:JST StateOfTheArt.Slave TEST", "sota-test-window", "Test mode, exiting"),
+                # F10, the slave's own key to leave; LIMIT only ends a run that ignores it
+                *((f"C:chipset-press-key {seconds} 59 C:ChipsetRun WINDOW LIMIT 40 C:JST StateOfTheArt.Slave",
+                   f"sota-key-{seconds}", "KEY PASS") for seconds in (8, 12, 16))]
     if variant == "reference":
         return [activation("disabled", "before"), emulated("default"), emulated("view-default"), emulated("paula"), activation("disabled", "after")]
     commands = [activation("disabled", "before"), activation("invalid")]
@@ -158,7 +161,7 @@ def cases(variant, m68kemu=False, options="WINDOW"):
             commands.append(("C:chipset-sound-tests missing", "sound-missing", "SOUND PASS"))
         else:
             commands += [emulated("selected"), ("C:chipset-window-tests", "window", "WINDOW PASS"),
-                         ("C:chipset-sound-tests", "sound", "SOUND PASS"), emulated("sound"), emulated("paula"), emulated("view"), emulated("engine"), emulated("default", "default-after")]
+                         ("C:chipset-sound-tests", "sound", "SOUND PASS"), emulated("sound"), emulated("keyboard"), emulated("paula"), emulated("view"), emulated("engine"), emulated("default", "default-after")]
     return commands
 
 

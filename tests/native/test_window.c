@@ -1,5 +1,6 @@
 /* ChipsetRun's window with synthetic frames: no m68kemu, Rigel or demo. */
 #include <cybergraphx/cybergraphics.h>
+#include <devices/input.h>
 #include <intuition/intuition.h>
 #include <proto/cybergraphics.h>
 #include <proto/dos.h>
@@ -155,6 +156,61 @@ static void test_stalled(struct ChipsetWindow *shared, struct Window *window)
     CHECK(alike(shown(window, 500, 500), 0x00c040));
 }
 
+static void press(struct IOStdReq *input, UWORD code, UWORD qualifier)
+{
+    struct InputEvent event = {.ie_Class = IECLASS_RAWKEY, .ie_Code = code, .ie_Qualifier = qualifier};
+    input->io_Command = IND_WRITEEVENT;
+    input->io_Data = &event;
+    input->io_Length = sizeof(event);
+    CHECK(DoIO((struct IORequest *)input) == 0);
+}
+
+static BOOL typed(struct ChipsetWindow *shared, const UBYTE *codes, ULONG count)
+{
+    struct ChipsetFrameSink sink = {0};
+    Delay(10);
+    chipset_window_keys(shared, &sink);
+    for (ULONG i = 0; i < sink.key_count; i++)
+        printf("key %02x\n", sink.keys[i]);
+    return sink.key_count == count && memcmp(sink.keys, codes, count) == 0;
+}
+
+/* Keys as a keyboard driver reports them, through Intuition to the program. */
+static void test_keys(struct ChipsetWindow *shared, struct Window *window)
+{
+    struct MsgPort *port = CreateMsgPort();
+    struct IOStdReq *input = CreateIORequest(port, sizeof(*input));
+    static const UBYTE order[] = {0x59, 0x20, 0xd9, 0xa0}, held[] = {0x45, 0x60}, released[] = {0xc5, 0xe0};
+
+    CHECK(OpenDevice((CONST_STRPTR)"input.device", 0, (struct IORequest *)input, 0) == 0);
+    ActivateWindow(window);
+    Delay(10);
+    press(input, 0x59, 0);
+    press(input, 0x20, 0);
+    press(input, 0x20, IEQUALIFIER_REPEAT);
+    press(input, 0x59 | IECODE_UP_PREFIX, 0);
+    press(input, 0x20 | IECODE_UP_PREFIX, 0);
+    press(input, 0x7a, 0);                          /* a mouse wheel */
+    CHECK(typed(shared, order, sizeof(order)));
+    /* Escape and Shift are held while another window becomes active. */
+    press(input, 0x45, 0);
+    press(input, 0x60, IEQUALIFIER_LSHIFT);
+    CHECK(typed(shared, held, sizeof(held)));
+    struct Window *other = OpenWindowTags(NULL, WA_Width, 100, WA_Height, 60, WA_Activate, TRUE, TAG_DONE);
+    CHECK(other != NULL);
+    CHECK(typed(shared, released, sizeof(released)));
+    press(input, 0x45 | IECODE_UP_PREFIX, 0);
+    press(input, 0x60 | IECODE_UP_PREFIX, 0);
+    press(input, 0x21, 0);
+    press(input, 0x21 | IECODE_UP_PREFIX, 0);
+    CHECK(typed(shared, NULL, 0));
+    if (other != NULL)
+        CloseWindow(other);
+    CloseDevice((struct IORequest *)input);
+    DeleteIORequest(input);
+    DeleteMsgPort(port);
+}
+
 static void test_close(struct ChipsetWindow *shared, struct Window *window)
 {
     struct MsgPort *replies = CreateMsgPort();
@@ -189,6 +245,7 @@ int main(void)
             test_colours(shared, window);
             test_whole(shared, window);
             test_stalled(shared, window);
+            test_keys(shared, window);
             test_close(shared, window);
         }
         chipset_window_close(shared, &totals);

@@ -65,9 +65,9 @@ experimental context fixed the actual blitter test. Unselected contexts retain
 | Display ownership (`LoadView`, `ActiView`) | Passed a 68k fixture, with a native check that AROS's own display is kept |
 | Bitplanes, sprites and visible frames | Seen in the demo through [an AROS window](video-window.md); not compared with an Amiga |
 | Paula audio DMA/output | The demo plays through [AHI](sound.md), measured for gaps and timing; not compared with an Amiga |
-| CIA/input and F10 | No end-to-end demo qualification; native routing and specific tests pending |
+| CIA/input and F10 | F10 ends the demo through its slave, [three times in a row](evidence/keyboard/README.md); joystick and mouse pending |
 | CPU/chipset synchronization | Interpreter cycle accounting implemented; fidelity, blocking waits and performance unqualified; selected JIT/auto refused |
-| Exit, restoration and repeatability | Loader return and library lifecycle fixtures pass; full demo F10, native view/audio restoration and repeated resource checks pending |
+| Exit, restoration and repeatability | Loader return and library lifecycle fixtures pass; the demo returns after F10 and runs again; a look at the native view, its sound and resources afterwards is pending |
 
 Full OCS/ECS/AGA fidelity and broad WHDLoad compatibility remain longer-term
 questions, not established capabilities. Native library fixtures also do not
@@ -184,8 +184,8 @@ Limits and open points:
 ## Current state: the demo is visible
 
 [The current attempt](evidence/state-of-the-art-window/README.md) shows the demo in
-[an AROS window](video-window.md). [Sound](sound.md) was added later. What is missing is
-keyboard input and the slave's own exit.
+[an AROS window](video-window.md). [Sound](sound.md) and [the keyboard](video-window.md#keyboard), with the slave's own exit,
+were added later.
 
 ### Where to look
 
@@ -200,10 +200,9 @@ Edit the tracked patch or the files beside it. The prepared sources below
 ## Next experiments and completion criteria
 
 1. Decide the display boundary with the maintainers (see the question above).
-2. Complete input-to-CIA/guest
-   routing (including F10), and advancement while native calls block. Then
+2. Complete joystick and mouse input, and advancement while native calls block. Then
    compare actual audiovisual output and timing with an Amiga reference.
-3. Qualify F10 exit, native display/audio restoration, context/resource cleanup,
+3. Qualify native display/audio restoration, context/resource cleanup,
    repeat runs and ordinary unselected 68k/native applications alongside them.
    Add subsystem-specific tests for anything the demo does not exercise.
 

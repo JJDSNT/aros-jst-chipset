@@ -97,6 +97,13 @@ bool chipset_sound_rate(Chipset *chipset, uint32_t rate_hz);
  * dropping the oldest: read at least once for each video frame. */
 uint32_t chipset_sound_read(Chipset *chipset, int16_t *out, uint32_t max_frames);
 
+/* A key of the emulated keyboard, by its raw code (0 to 0x77), went down or up.
+ * Report a held key once. The program receives the codes in this order over the
+ * keyboard's serial line, each after it has acknowledged the one before; this
+ * changes the next deadline. False without a Rigel core, for another code, or
+ * while 32 are waiting: try again later. */
+bool chipset_key(Chipset *chipset, uint8_t code, bool pressed);
+
 /* Synchronize before MMIO, using CPU-visible addresses and logical big-endian
  * values. An unhandled read preserves *value. Only UNMAPPED permits forwarding
  * to another backend; UNSUPPORTED/ERROR must be handled by the host. Ordinary

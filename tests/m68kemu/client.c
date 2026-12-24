@@ -136,6 +136,38 @@ static BOOL sound(ULONG rate)
         heard.peak > 5000 && heard.peak < 7000;
 }
 
+/* Twenty keys pressed and released at once: more than the sink holds, and more
+ * than the chipset does.
+ * The program returns 53 when they arrived in order through its interrupt. */
+static ULONG keys_sent;
+
+static BOOL type(void *opaque, const struct ChipsetOutput *output)
+{
+    (void)opaque;
+    while (keys_sent < 40 && heard.sink.key_count < sizeof(heard.sink.keys)) {
+        heard.sink.keys[heard.sink.key_count++] = (keys_sent / 2 + 0x20) | (keys_sent & 1 ? 0x80 : 0);
+        keys_sent++;
+    }
+    return output->time_cck < 10 * 3546895ull;
+}
+
+static BOOL keyboard(void)
+{
+    memset(&heard, 0, sizeof(heard));
+    keys_sent = 0;
+    heard.sink.task = FindTask(NULL);
+    heard.sink.output = type;
+    AROS_LC2(ULONG, ChipsetExperimentFrames,
+        AROS_LCA(APTR, &heard.sink, A0), AROS_LCA(ULONG, TRUE, D0),
+        struct Library *, M68KEmuBase, 8, M68kemu);
+    BOOL ran = execute("keyboard", 53, 0, FALSE);
+    AROS_LC2(ULONG, ChipsetExperimentFrames,
+        AROS_LCA(APTR, &heard.sink, A0), AROS_LCA(ULONG, FALSE, D0),
+        struct Library *, M68KEmuBase, 8, M68kemu);
+    printf("M68K KEYBOARD sent=%lu left=%lu\n", (unsigned long)keys_sent, (unsigned long)heard.sink.key_count);
+    return ran && keys_sent == 40 && heard.sink.key_count == 0;
+}
+
 int main(int argc, char **argv)
 {
     if (argc != 2)
@@ -173,6 +205,8 @@ int main(int argc, char **argv)
         ok = execute("view", 103, 0, FALSE) && takeover(FALSE);
     } else if (strcmp(mode, "sound") == 0) {
         ok = choose("rigel") && sound(44100) && sound(0) && sound(1);
+    } else if (strcmp(mode, "keyboard") == 0) {
+        ok = choose("rigel") && keyboard();
     } else if (strcmp(mode, "paula") == 0) {
         /* m68kemu's own bridge to audio.device. The reference must agree. */
         ok = execute("paula", 52, 0, FALSE);
