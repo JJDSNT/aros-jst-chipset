@@ -1,0 +1,72 @@
+late ms  gaps  silent ms  cuts  cut ms  worst sound-picture ms  over 25 ms for ms  policy
+     60   1.0         77   0.0       0                      81               2748  cut what waits over 150 ms (today)
+     60   1.0         77   3.6      40                      71               1770  cut the length of the silence at once
+     60   1.0         77   0.0       0                      81               2748  never cut, catch up by the rate
+     60   1.0         77   0.0       0                       4                  0  give up the silent time
+     60   1.0         77   0.0       0                      36               1236  give up what is still late when sound returns
+     60   1.0         77   0.0       0                       4                  0  both (experiment)
+     90   1.0        103   0.9      81                     121               3470  cut what waits over 150 ms (today)
+     90   1.0        103   5.2      64                     100               1910  cut the length of the silence at once
+     90   1.0        103   0.0       0                     121               4228  never cut, catch up by the rate
+     90   1.0        103   0.0       0                       4                  0  give up the silent time
+     90   1.0        103   0.0       0                      48               1766  give up what is still late when sound returns
+     90   1.0        103   0.0       0                       4                  0  both (experiment)
+    120   1.0        142   0.0       0                      43               1726  cut what waits over 150 ms (today)
+    120   1.0        142   1.0       9                      25                526  cut the length of the silence at once
+    120   1.0        142   0.0       0                      43               1726  never cut, catch up by the rate
+    120   1.0        142   0.0       0                       4                  0  give up the silent time
+    120   1.0        142   0.0       0                      28                766  give up what is still late when sound returns
+    120   1.0        142   0.0       0                       4                  0  both (experiment)
+    150   1.0        172   0.0       0                      33               1268  cut what waits over 150 ms (today)
+    150   1.0        172   1.0       9                      25                496  cut the length of the silence at once
+    150   1.0        172   0.0       0                      33               1268  never cut, catch up by the rate
+    150   1.0        172   0.0       0                       4                  0  give up the silent time
+    150   1.0        172   0.0       0                      28                786  give up what is still late when sound returns
+    150   1.0        172   0.0       0                       4                  0  both (experiment)
+
+ gaps  silent ms  lost ms  behind ms  most waiting ms  apart: worst, at the end (ms)  policy
+60 ms late every 5 s
+ 28.8       2175      144          0              155             91             32  cut what waits over 150 ms (today)
+ 20.0       1400        0       1400              140             12              3  give up the silent time
+ 20.0       1225        0       1043              126             33              4  give up what is still late when sound returns
+ 20.0       1360        0       1361              140             13              2  both (experiment)
+120 ms late every second
+ 94.5      12200        0      10770              120             47             28  cut what waits over 150 ms (today)
+ 93.0      12535        0      12535              120             28              3  give up the silent time
+100.0      12545        0      11046              120             33              6  give up what is still late when sound returns
+ 93.0      12705        0      12736              120             25              3  both (experiment)
+120 ms late every 0.3 s for 30 s
+ 96.0      11000        0      11249              120             47              4  cut what waits over 150 ms (today)
+101.0      12540        0      12540              120             32              3  give up the silent time
+ 95.0      11045        0      11374              120             31              3  give up what is still late when sound returns
+101.0      12600        0      12651              120             23              4  both (experiment)
+24 ms a frame for 30 s
+ 67.5       4465        0       4952              119            125              2  cut what waits over 150 ms (today)
+ 85.2       5955        0       6382              135             68              2  give up the silent time
+ 74.5       4465        0       5046              118             29              2  give up what is still late when sound returns
+ 74.5       4475        0       5077              118             27              2  both (experiment)
+21 ms a frame for 60 s
+ 36.2       2275        0       2718              135            140              4  cut what waits over 150 ms (today)
+ 45.5       2795        0       3612              132             94              3  give up the silent time
+ 37.8       2275        0       3272              135             67              3  give up what is still late when sound returns
+ 37.8       2275        0       3287              131             67              3  both (experiment)
+card stops for 200 ms
+  0.0          0      196          0              272             12              2  cut what waits over 150 ms (today)
+  0.0          0      196          0              272             12              2  give up the silent time
+  0.0          0      196          0              272             12              2  give up what is still late when sound returns
+  0.0          0      196          0              272             12              2  both (experiment)
+card stops for 4 s
+  0.0          0     3897          0              372           3697              2  cut what waits over 150 ms (today)
+  0.0          0     3897          0              372           3697              2  give up the silent time
+  0.0          0     3897          0              372           3697              2  give up what is still late when sound returns
+  0.0          0     3897          0              372           3697              2  both (experiment)
+card 1% fast, 90 ms late every 5 s
+ 20.0       2060     1713          0              168            144             14  cut what waits over 150 ms (today)
+ 20.0       1945        0       1945              125             34             16  give up the silent time
+ 20.0       2090        0       1774              140             71             12  give up what is still late when sound returns
+ 20.0       1945        0       1945              125             34             16  both (experiment)
+card 1% slow, 90 ms late every 5 s
+ 20.0       2195     1697          0              166            108             20  cut what waits over 150 ms (today)
+ 20.0       1990        0       1990              129             20             16  give up the silent time
+ 20.0       2310        0       1614              136             35             26  give up what is still late when sound returns
+ 20.0       2000        0       2002              130             20             16  both (experiment)

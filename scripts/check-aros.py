@@ -322,6 +322,7 @@ def main():
     parser.add_argument("--beacon", action="store_true", help="flash and beep on your own X display and sound output")
     parser.add_argument("--no-sound", action="store_true", help="leave the sound out of --watch")
     parser.add_argument("--sound", action="store_true", help="play sound with --playback too")
+    parser.add_argument("--give-time", action="store_true", help="with sound: the experimental recovery after a gap")
     parser.add_argument("--limit", type=int, metavar="SECONDS", help="end --watch, --playback or --beacon after this much emulated time")
     parser.add_argument("--worker", type=Path, help=argparse.SUPPRESS)
     parser.add_argument("--variant", choices=("absent", "incompatible", "installed", "reference", "demo", "demo-full", "beacon"), help=argparse.SUPPRESS)
@@ -398,6 +399,7 @@ def main():
             "playback_observation": args.playback,
             "watch": args.watch or args.beacon,
             "options": " ".join(["WINDOW"] + ["SOUND"] * ((args.watch or args.beacon or args.sound) and not args.no_sound)
+                                + ["GIVETIME"] * args.give_time
                                 + ([f"LIMIT {args.limit}"] if args.limit else [])),
         }
         (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")

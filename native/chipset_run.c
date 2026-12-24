@@ -39,6 +39,9 @@ struct Playback {
     uint64_t limit_cck;     /* emulated time to end at, or 0 */
     LONG first, start;      /* ticks: the first frame, and emulated time zero */
     LONG waited, behind;    /* ticks: spent waiting, and given up */
+    BOOL give_time;         /* experiment: see give_silence() */
+    LONG given;             /* ticks: given up during the present gap in the sound */
+    uint32_t silence;       /* microseconds: what give_silence() has dealt with */
 };
 
 #define CCK_PER_SECOND 3546895u     /* PAL */
@@ -64,10 +67,40 @@ static void keep_time(struct Playback *playback, uint64_t time_cck)
     LONG ahead = playback->start + emulated - now;
     if (ahead < -TICKS_PER_SECOND / 10 || ahead > TICKS_PER_SECOND) {
         playback->behind -= ahead;
+        if (playback->sound != NULL && !chipset_sound_playing(playback->sound))
+            playback->given -= ahead;
         playback->start = now - emulated;
     } else if (ahead > 0 && FindTask(NULL)->tc_Node.ln_Type == NT_PROCESS) {
         playback->waited += ahead;
         Delay(ahead);
+    }
+}
+
+/* After a gap the card has been silent, yet the sound of that time is still made. By
+ * catching up with real time, the program would end up ahead of what is heard, until
+ * the surplus is cut. Instead real time is taken to have stood still for the silence,
+ * and the program goes on from there. Nothing that is emulated changes: only the
+ * real time at which the emulated time zero is taken to have been. */
+static void give_silence(struct Playback *playback, uint64_t time_cck)
+{
+    const uint32_t tick = 1000000 / TICKS_PER_SECOND;
+    uint32_t silence = chipset_sound_silence(playback->sound) - playback->silence;
+
+    if (silence < tick)
+        return;                             /* no new gap, or a rest of the last one */
+    LONG ticks = silence / tick;
+    playback->silence += ticks * tick;
+    ticks -= playback->given;               /* keep_time() was first */
+    playback->given = 0;
+    if (ticks > 0) {
+        playback->start += ticks;
+        playback->behind += ticks;
+    }
+    /* The queue is as full as it should be: nothing is left to catch up. */
+    LONG late = ticks_now() - playback->start - (LONG)(time_cck * TICKS_PER_SECOND / CCK_PER_SECOND);
+    if (late > 0) {
+        playback->start += late;
+        playback->behind += late;
     }
 }
 
@@ -107,9 +140,12 @@ static BOOL play_output(void *opaque, const struct ChipsetOutput *output)
 #ifdef CHIPSET_TRACE
     TRACE('Y', chipset_trace_yardstick(), 0);
 #endif
-    if (playback->sound != NULL)
+    if (playback->sound != NULL) {
         playback->sink.sound_rate =
             chipset_sound_write(playback->sound, output->sound, output->sound_frames);
+        if (playback->give_time)
+            give_silence(playback, output->time_cck);
+    }
     if (playback->window != NULL &&
         !(playback->sound != NULL ? show_later(playback, output->frame) :
             chipset_window_frame(playback->window, output->frame)))
@@ -134,7 +170,7 @@ static void print_trace(void)
 
 /* The program does not start without the window or sound that was asked for. */
 static LONG run_presented(BPTR segment, CONST_STRPTR title, BOOL window, BOOL sound,
-    ULONG limit, STRPTR arguments, ULONG length)
+    BOOL give_time, ULONG limit, STRPTR arguments, ULONG length)
 {
     static struct Playback playback;
     const char *reason = NULL;
@@ -147,6 +183,7 @@ static LONG run_presented(BPTR segment, CONST_STRPTR title, BOOL window, BOOL so
     if (window && (playback.window = chipset_window_open(title, &reason)) == NULL) {
         printf("ChipsetRun: %s\n", reason);
     } else {
+        playback.give_time = give_time;
         playback.limit_cck = (uint64_t)limit * CCK_PER_SECOND;
         playback.sink = (struct ChipsetFrameSink){
             .task = FindTask(NULL), .opaque = &playback, .output = play_output,
@@ -198,15 +235,15 @@ static LONG run_presented(BPTR segment, CONST_STRPTR title, BOOL window, BOOL so
 
 int main(void)
 {
-    SIPTR values[5] = {0};
-    struct RDArgs *args = ReadArgs((CONST_STRPTR)"WINDOW/S,SOUND/S,LIMIT/K/N,FILE/A,ARGS/F", values, NULL);
+    SIPTR values[6] = {0};
+    struct RDArgs *args = ReadArgs((CONST_STRPTR)"WINDOW/S,SOUND/S,GIVETIME/S,LIMIT/K/N,FILE/A,ARGS/F", values, NULL);
     if (args == NULL) {
         PrintFault(IoErr(), (CONST_STRPTR)"ChipsetRun");
         return 20;
     }
-    const char *tail = values[4] ? (const char *)values[4] : "";
+    const char *tail = values[5] ? (const char *)values[5] : "";
     /* Emulated seconds after which to end the program, for measurements. */
-    ULONG limit = values[2] ? *(const LONG *)values[2] : 0;
+    ULONG limit = values[3] ? *(const LONG *)values[3] : 0;
     size_t length = strlen(tail);
     char *arguments = malloc(length + 2u);
     if (arguments == NULL) {
@@ -225,7 +262,7 @@ int main(void)
             AROS_LC1(ULONG, ChipsetExperimentABI, AROS_LCA(ULONG, CHIPSET_EXPERIMENT_VERSION, D0),
                 struct Library *, M68KEmuBase, 7, M68kemu) == CHIPSET_EXPERIMENT_MAGIC;
         if (capable) {
-            BPTR segment = LoadSeg((CONST_STRPTR)values[3]);
+            BPTR segment = LoadSeg((CONST_STRPTR)values[4]);
             if (segment) {
                 IPTR hunk = 0;
                 struct TagItem tags[] = {
@@ -235,8 +272,8 @@ int main(void)
                     /* DOS injects arguments into Input for native ReadArgs,
                      * then routes a 68k HUNK through m68kemu's RunHunk. */
                     result = values[0] || values[1] || limit ?
-                        run_presented(segment, (CONST_STRPTR)FilePart((CONST_STRPTR)values[3]),
-                            values[0] != 0, values[1] != 0, limit, (STRPTR)arguments, length + 1u) :
+                        run_presented(segment, (CONST_STRPTR)FilePart((CONST_STRPTR)values[4]),
+                            values[0] != 0, values[1] != 0, values[2] != 0, limit, (STRPTR)arguments, length + 1u) :
                         RunCommand(segment, 65536, (STRPTR)arguments, length + 1u);
                 } else {
                     printf("ChipsetRun: FILE must be a 68k HUNK executable\n");

@@ -50,7 +50,10 @@ uint32_t sound_queue_steer(struct SoundQueue *queue, uint32_t now)
     int64_t excess = (int64_t)unplayed - (int64_t)part - (int64_t)SOUND_TARGET;
 
     queue->average += (excess * PULL - queue->average) / SMOOTH;
-    queue->drift = limited(queue->drift + excess * LEARN);
+    /* A card that stands still says nothing about its speed. What was learned
+     * from it would slow the sound for long afterwards, and cause gaps. */
+    if (excess < (int64_t)SOUND_TARGET)
+        queue->drift = limited(queue->drift + excess * LEARN);
     queue->rate = (uint32_t)(SOUND_RATE -
         (int64_t)SOUND_RATE * limited(queue->average + queue->drift) / UNIT);
     if (queue->rate < queue->lowest)

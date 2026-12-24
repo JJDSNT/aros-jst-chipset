@@ -135,6 +135,8 @@ static void test_card_stands_still(void)
     unsigned skipped = queue.skipped;
     CHECK(sound_queue_take(&queue, block) && !sound_queue_take(&queue, block));
     CHECK(queue.skipped == skipped);
+    /* And it learned nothing about the card's speed from this. */
+    CHECK(queue.drift > -60000 && queue.drift < 60000);
 }
 
 int main(void)

@@ -154,6 +154,7 @@ def main():
     parser.add_argument("--demo", action="store_true", help="State of the Art instead of the beacon: gaps only")
     parser.add_argument("--trace", action="store_true", help="x86 only: explain each gap; the first run must build")
     parser.add_argument("--delays", action="store_true", help="with --trace: hold frames up by 10 to 100 ms, to see what the queue tolerates")
+    parser.add_argument("--give-time", action="store_true", help="with the experimental recovery after a gap")
     parser.add_argument("--run-only", action="store_true", help="reuse the existing build")
     args = parser.parse_args()
     sound = WORK / f"sound-{args.display.strip(':')}.raw"
@@ -183,6 +184,7 @@ def main():
                                ALSA_CLOCK_FILE=str(sound), ALSA_CLOCK_PPM=str(args.ppm))
             command = [sys.executable, str(ROOT / "scripts/check-aros.py"), "--watch" if args.demo else "--beacon",
                        "--limit", str(args.seconds)] + (["--run-only"] if args.run_only else [])
+            command += ["--give-time"] if args.give_time else []
             if args.trace:
                 environment["CHIPSET_TRACE"] = str(counts_per_ms()) if args.delays else "on"
                 with probe.open("w") as output:

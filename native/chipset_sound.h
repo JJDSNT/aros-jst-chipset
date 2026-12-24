@@ -24,6 +24,10 @@ struct ChipsetSoundTotals {
 struct ChipsetSound *chipset_sound_open(BOOL silence, const char **reason);
 /* One video frame's sound. Never waits. Returns the rate to go on with. */
 ULONG chipset_sound_write(struct ChipsetSound *sound, const int16_t *frames, ULONG count);
+/* Microseconds of silence in all the gaps that have ended; it wraps. It grows inside
+ * chipset_sound_write(), when that has filled the queue again. */
+uint32_t chipset_sound_silence(const struct ChipsetSound *sound);
+BOOL chipset_sound_playing(const struct ChipsetSound *sound);
 /* Returns after ahi.device was given back. */
 void chipset_sound_close(struct ChipsetSound *sound, struct ChipsetSoundTotals *totals);
 

@@ -1,0 +1,76 @@
+== ab-today
+ChipsetRun: sound 74880 ms, 71 gaps, 0 ms lost, 42998 to 45202 Hz
+ChipsetRun: 3751 frames received, 3751 presented
+ChipsetRun: 3757 video frames in 82.72 seconds, 6% of them idle, 7640 ms behind, ended by LIMIT
+Linux's clock runs at 0.9274 of the hardware's
+processor yardstick: usually 0.056 ms; beside 752 frames emulated over 25% slower than usual, 1.43 times that, beside the others 1.05
+AROS waited for a processor: 3 ms in all; machine held up over 5 ms: 7 times, at most 12 ms
+delay of  10 ms added 3 times: a gap after 1
+delay of  20 ms added 3 times: a gap after 0
+delay of  30 ms added 4 times: a gap after 2
+delay of  40 ms added 4 times: a gap after 1
+delay of  50 ms added 4 times: a gap after 2
+delay of  60 ms added 4 times: a gap after 1
+delay of  70 ms added 4 times: a gap after 2
+delay of  80 ms added 4 times: a gap after 2
+delay of  90 ms added 3 times: a gap after 3
+delay of 100 ms added 3 times: a gap after 1
+sound after picture: median 1 ms, from -73 to 73, deviation 34.1
+steady tone: 82.6 seconds, 71 gaps [39, 60, 69, 59, 79, 69, 59, 59, 79, 59, 120, 79, 69, 79, 59, 60, 69, 79, 79, 89] ms
+== ab-give
+ChipsetRun: sound 75240 ms, 65 gaps, 0 ms lost, 43579 to 45202 Hz
+ChipsetRun: 3751 frames received, 3751 presented
+ChipsetRun: 3757 video frames in 80.72 seconds, 11% of them idle, 5720 ms behind, ended by LIMIT
+Linux's clock runs at 0.9223 of the hardware's
+processor yardstick: usually 0.057 ms; beside 195 frames emulated over 25% slower than usual, 1.16 times that, beside the others 1.04
+AROS waited for a processor: 0 ms in all; machine held up over 5 ms: 0 times, at most 0 ms
+delay of  10 ms added 3 times: a gap after 0
+delay of  20 ms added 3 times: a gap after 0
+delay of  30 ms added 4 times: a gap after 1
+delay of  40 ms added 4 times: a gap after 1
+delay of  50 ms added 4 times: a gap after 1
+delay of  60 ms added 4 times: a gap after 2
+delay of  70 ms added 4 times: a gap after 2
+delay of  80 ms added 4 times: a gap after 3
+delay of  90 ms added 3 times: a gap after 3
+delay of 100 ms added 3 times: a gap after 2
+sound after picture: median -4 ms, from -67 to 52, deviation 26.5
+steady tone: 80.6 seconds, 65 gaps [80, 59, 129, 59, 119, 99, 59, 49, 69, 79, 79, 110, 109, 90, 109, 89, 79, 79, 79, 79] ms
+== ab2-give
+ChipsetRun: sound 59970 ms, 17 gaps, 0 ms lost, 43740 to 44674 Hz
+ChipsetRun: 2999 frames received, 2999 presented
+ChipsetRun: 3005 video frames in 61.26 seconds, 12% of them idle, 1260 ms behind, ended by LIMIT
+Linux's clock runs at 0.9209 of the hardware's
+processor yardstick: usually 0.051 ms; beside 85 frames emulated over 25% slower than usual, 1.21 times that, beside the others 1.13
+AROS waited for a processor: 0 ms in all; machine held up over 5 ms: 0 times, at most 0 ms
+delay of  10 ms added 3 times: a gap after 0
+delay of  20 ms added 2 times: a gap after 0
+delay of  30 ms added 3 times: a gap after 0
+delay of  40 ms added 3 times: a gap after 1
+delay of  50 ms added 3 times: a gap after 1
+delay of  60 ms added 3 times: a gap after 2
+delay of  70 ms added 3 times: a gap after 2
+delay of  80 ms added 3 times: a gap after 3
+delay of  90 ms added 3 times: a gap after 3
+delay of 100 ms added 3 times: a gap after 3
+sound after picture: median 1 ms, from -38 to 25, deviation 15.1
+steady tone: 61.2 seconds, 17 gaps [59, 59, 59, 59, 69, 49, 79, 109, 39, 79, 59, 20, 119, 90, 79, 59, 90] ms
+== ab2-today
+ChipsetRun: sound 59370 ms, 11 gaps, 0 ms lost, 42998 to 44498 Hz
+ChipsetRun: 2999 frames received, 2999 presented
+ChipsetRun: 3005 video frames in 60.16 seconds, 9% of them idle, 120 ms behind, ended by LIMIT
+Linux's clock runs at 0.9250 of the hardware's
+processor yardstick: usually 0.054 ms; beside 78 frames emulated over 25% slower than usual, 1.18 times that, beside the others 1.10
+AROS waited for a processor: 0 ms in all; machine held up over 5 ms: 1 times, at most 7 ms
+delay of  10 ms added 3 times: a gap after 0
+delay of  20 ms added 2 times: a gap after 0
+delay of  30 ms added 3 times: a gap after 1
+delay of  40 ms added 3 times: a gap after 0
+delay of  50 ms added 3 times: a gap after 1
+delay of  60 ms added 3 times: a gap after 1
+delay of  70 ms added 3 times: a gap after 2
+delay of  80 ms added 3 times: a gap after 2
+delay of  90 ms added 3 times: a gap after 1
+delay of 100 ms added 3 times: a gap after 2
+sound after picture: median -5 ms, from -60 to 60, deviation 27.7
+steady tone: 60.1 seconds, 11 gaps [39, 59, 69, 49, 79, 69, 39, 59, 59, 99, 59] ms

@@ -31,6 +31,7 @@ struct ChipsetSound {
     volatile BOOL quit, playing;
     LONG error;
     ULONG blocks, gaps;
+    volatile uint32_t silent_time;      /* microseconds, see chipset_sound_silence() */
     int16_t samples[2][SOUND_BLOCK * 2];
 };
 
@@ -55,6 +56,7 @@ static void send(struct ChipsetSound *shared, struct AHIRequest *request, int16_
 static void play(struct ChipsetSound *shared, struct MsgPort *port, struct AHIRequest *requests[2])
 {
     BOOL out[2] = {FALSE, FALSE};
+    uint32_t silent_since = 0;
     int next = 0;                       /* they are sent, and return, in turn */
 
     while (!shared->quit) {
@@ -76,12 +78,16 @@ static void play(struct ChipsetSound *shared, struct MsgPort *port, struct AHIRe
         if (shared->playing && !out[0] && !out[1]) {
             shared->playing = FALSE;
             shared->gaps++;
+            silent_since = microseconds();
             TRACE('G', shared->gaps, sound_queue_waiting(&shared->queue));
         }
         if (!shared->playing) {
             if (sound_queue_waiting(&shared->queue) < SOUND_TARGET)
                 continue;
-            sound_queue_block_started(&shared->queue, microseconds());
+            uint32_t now = microseconds();
+            if (shared->gaps != 0)
+                shared->silent_time += now - silent_since;
+            sound_queue_block_started(&shared->queue, now);
             shared->playing = TRUE;
         }
         while (!out[next] && sound_queue_take(&shared->queue, shared->samples[next])) {
@@ -217,6 +223,16 @@ ULONG chipset_sound_write(struct ChipsetSound *shared, const int16_t *frames, UL
     sound_queue_write(&shared->queue, frames, count);
     Signal(shared->player, shared->data_signal);
     return shared->playing ? sound_queue_steer(&shared->queue, microseconds()) : shared->queue.rate;
+}
+
+uint32_t chipset_sound_silence(const struct ChipsetSound *shared)
+{
+    return shared->silent_time;
+}
+
+BOOL chipset_sound_playing(const struct ChipsetSound *shared)
+{
+    return shared->playing;
 }
 
 void chipset_sound_close(struct ChipsetSound *shared, struct ChipsetSoundTotals *totals)

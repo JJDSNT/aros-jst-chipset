@@ -31,10 +31,13 @@ emulation nor the picture is ever slowed down or hurried for the sound.
 
 - Blocks are 30 ms, and AHI holds two. `ahi.device` follows only one linked request,
   so more than two would not help.
-- If the queue is empty, silence is played and counted as a gap.
+- If the queue is empty, silence is played and counted as a gap. Afterwards the program catches
+  up; with the experimental option `GIVETIME` it goes on
+  [from where the sound stopped](evidence/sound/recovery.md) instead.
 - If the card stops, the program goes on; what no longer fits is dropped and counted.
 - With `SOUND`, the picture waits `PICTURE_DELAY` (6) frames, the measured time from a
-  sample's creation until AHI's driver plays it.
+  sample's creation until AHI's driver plays it. Measured with an
+  [unreliable clock](evidence/clock/README.md), so provisional.
 
 `ChipsetRun` prints the gaps, the sound lost and the range of rates when it ends.
 
